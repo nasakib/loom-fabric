@@ -45,6 +45,9 @@ dev = [
     "black>=23.9.0",
     "ruff>=0.1.0",
 ]
+embeddings = [
+    "onnxruntime>=1.18.0",
+]
 
 [project.scripts]
 fabric = "loom.cli.main:app"
