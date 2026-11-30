@@ -457,6 +457,11 @@ class UsefulComputeWorkEngine:
 
     def run_rotating_test_audit(self, force: bool = False, min_interval_s: float = 180.0) -> Optional[Dict[str, Any]]:
         """Runs one real pytest target from ROTATING_TEST_TARGETS and caches exact pass/fail counts."""
+        # Background cycles may own a subprocess pytest run; a test process must
+        # not recursively spawn another pytest run (it is slow and poisons the
+        # evolution SCI with artifacts of the nesting).
+        if not force and os.environ.get("PYTEST_CURRENT_TEST"):
+            return None
         now = time.time()
         last_t = float(self.state.get("last_test_run_epoch", 0.0))
         if not force and (now - last_t) < min_interval_s:

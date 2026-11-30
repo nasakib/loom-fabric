@@ -26,6 +26,8 @@ from pathlib import Path
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple, Callable, Iterable
 
+from loom.security import get_master_token
+
 # Ensure UTF-8 output streams on Windows
 if sys.platform == "win32":
     try:
@@ -229,7 +231,7 @@ class ClusterTelemetryHUD:
             import urllib.request
             req = urllib.request.Request(
                 "http://192.168.99.1:5555/api/status",
-                headers={"X-Fabric-Token": "G-GzcZEzqteW241i720XeH5UNT73T6qk"}
+                headers={"X-Fabric-Token": get_master_token()}
             )
             with urllib.request.urlopen(req, timeout=1.5) as resp:
                 if resp.status == 200:

@@ -25,6 +25,8 @@ import time
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 
+from loom.security import get_master_token
+
 logger = logging.getLogger("loom.clothos.clothos/agent/master_operator")
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
@@ -227,7 +229,7 @@ class FabricMasterOperator:
                 resp = httpx.post(
                     "http://192.168.99.1:5555/api/admin/shell/exec",
                     json={"command": cmd},
-                    headers={"X-Fabric-Token": "G-GzcZEzqteW241i720XeH5UNT73T6qk"},
+                    headers={"X-Fabric-Token": get_master_token()},
                     timeout=10.0,
                 )
                 if resp.status_code == 200:

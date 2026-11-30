@@ -40,6 +40,8 @@ import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
+from loom.security import get_master_token
+
 import httpx
 
 logger = logging.getLogger("loom.clothos.clothos/personas/brand")
@@ -383,7 +385,7 @@ merkle_hash: "{insight.merkle_hash}"
                 resp = client.post(
                     f"http://{target_ip}:5555/api/agent/dispatch_tool",
                     json={"action": task_type, "parameters": payload},
-                    headers={"X-Fabric-Token": "G-GzcZEzqteW241i720XeH5UNT73T6qk"}
+                    headers={"X-Fabric-Token": get_master_token()}
                 )
                 if resp.status_code == 200:
                     return {"status": "SUCCESS", "result": resp.json()}

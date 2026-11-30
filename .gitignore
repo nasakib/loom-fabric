@@ -167,6 +167,9 @@ platforms/**/target/
 # debug sessions. Never tracked. Delete with `python -m tools.clean_runtime_state`.
 
 # Runtime state generated under the loom/ tree by autonomous cycles/tests
+.loom_master_token
+data/crystallized_vault/MEM_HEAL_*.json
+data/uploads/
 loom/clothos_root/
 loom/deliverables/art/
 loom/deliverables/diagnostics/

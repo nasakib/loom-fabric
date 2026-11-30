@@ -1,19 +1,24 @@
 """
-Tests for ClothOS Desktop Startup & Legacy Cleanup Manager
-Verifies shortcut creation, port check, and clean startup logic.
+Tests for ClothOS Desktop Startup & Legacy Cleanup Manager.
+
+These tests exercise the installer against temporary directories so they do not
+depend on (or mutate) the developer machine's real Desktop/Startup folders.
 """
 
-import os
+import socket
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
+from guis import desktop_startup_manager as dsm
 from guis.desktop_startup_manager import (
     is_port_listening,
     get_workspace_root,
     get_desktop_dirs,
     get_startup_dir,
-    PORT_CLOTHOS_DAEMON,
-    PORT_GUI_SERVER
 )
+
 
 class TestDesktopStartupManager(unittest.TestCase):
 
@@ -33,28 +38,52 @@ class TestDesktopStartupManager(unittest.TestCase):
         self.assertTrue(startup.exists(), f"Startup dir does not exist: {startup}")
 
     def test_service_ports_active(self):
-        # We verified earlier that both 8087 (ClothOS daemon) and 8090 (GUI server) are up
-        self.assertTrue(is_port_listening(PORT_CLOTHOS_DAEMON), "ClothOS daemon on port 8087 is not listening")
-        self.assertTrue(is_port_listening(PORT_GUI_SERVER), "GUI server on port 8090 is not listening")
+        # Verify the probe against a socket this test owns instead of assuming
+        # the developer machine has ClothOS daemons running on 8087/8090.
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+            listener.bind(("127.0.0.1", 0))
+            listener.listen(1)
+            port = listener.getsockname()[1]
+            self.assertTrue(is_port_listening(port))
+        self.assertFalse(is_port_listening(port))
 
     def test_startup_vbs_installed(self):
-        startup = get_startup_dir()
-        vbs = startup / "ClothOS_Antigravity_Startup.vbs"
-        self.assertTrue(vbs.exists(), "ClothOS_Antigravity_Startup.vbs was not installed to Startup")
-        content = vbs.read_text(encoding="utf-8")
-        self.assertIn("desktop_startup_manager.py", content)
-        self.assertIn("--on-startup", content)
+        with tempfile.TemporaryDirectory() as tmp:
+            startup = Path(tmp) / "Startup"
+            startup.mkdir(parents=True, exist_ok=True)
+            with mock.patch.object(dsm, "get_startup_dir", return_value=startup):
+                dsm.install_to_startup()
+
+            vbs = startup / "ClothOS_Antigravity_Startup.vbs"
+            self.assertTrue(vbs.exists(), "install_to_startup did not create the VBS")
+            content = vbs.read_text(encoding="utf-8")
+            self.assertIn("desktop_startup_manager.py", content)
+            self.assertIn("--on-startup", content)
 
     def test_legacy_autostart_removed(self):
-        startup = get_startup_dir()
-        legacy_vbs = startup / "ClothOS_AutoStart.vbs"
-        self.assertFalse(legacy_vbs.exists(), "Legacy ClothOS_AutoStart.vbs was not removed!")
+        with tempfile.TemporaryDirectory() as tmp:
+            startup = Path(tmp) / "Startup"
+            startup.mkdir(parents=True, exist_ok=True)
+            legacy_vbs = startup / "ClothOS_AutoStart.vbs"
+            legacy_vbs.write_text("old startup", encoding="utf-8")
+
+            with mock.patch.object(dsm, "get_startup_dir", return_value=startup), \
+                 mock.patch.object(dsm, "get_desktop_dirs", return_value=[]):
+                dsm.clean_legacy_artifacts()
+
+            self.assertFalse(legacy_vbs.exists(), "Legacy AutoStart VBS was not removed")
 
     def test_modern_shortcuts_exist(self):
-        for d in get_desktop_dirs():
-            shortcuts = [f.name for f in d.glob("ClothOS*.lnk")]
-            self.assertTrue(any("Command Center" in s for s in shortcuts), f"Missing Command Center shortcut on {d}")
-            self.assertTrue(any("Desktop HUD" in s for s in shortcuts), f"Missing Desktop HUD shortcut on {d}")
+        with tempfile.TemporaryDirectory() as tmp:
+            desktop = Path(tmp) / "Desktop"
+            desktop.mkdir(parents=True, exist_ok=True)
+            with mock.patch.object(dsm, "get_desktop_dirs", return_value=[desktop]):
+                dsm.create_modern_shortcuts()
+
+            shortcuts = [f.name for f in desktop.glob("ClothOS*.lnk")]
+            self.assertTrue(any("Command Center" in s for s in shortcuts))
+            self.assertTrue(any("Desktop HUD" in s for s in shortcuts))
+
 
 if __name__ == "__main__":
     unittest.main()

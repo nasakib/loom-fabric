@@ -50,6 +50,8 @@ from pathlib import Path
 
 from typing import Any, Dict, List, Optional, Tuple
 
+from loom.security import get_master_token
+
 # Rich terminal formatting
 
 from rich.console import Console
@@ -10890,7 +10892,7 @@ class ClothOSAgentREPL:
 
         console.print(f"[bold cyan]⚡ [Remote Terminal @ {target_node} ({bridge_ip})][/bold cyan] [dim]{cmd}[/dim]")
 
-        headers = {"Content-Type": "application/json", "X-Fabric-Token": "G-GzcZEzqteW241i720XeH5UNT73T6qk"}
+        headers = {"Content-Type": "application/json", "X-Fabric-Token": get_master_token()}
 
         payload = json.dumps({"command": cmd, "target_node": "local", "timeout_sec": 45}).encode("utf-8")
 
@@ -11002,7 +11004,7 @@ class ClothOSAgentREPL:
 
                 core_files.append(extra)
 
-        token = "G-GzcZEzqteW241i720XeH5UNT73T6qk"
+        token = get_master_token()
 
         headers = {"X-Fabric-Token": token}
 
@@ -12805,7 +12807,7 @@ class ClothOSAgentREPL:
 
                     bridge_ip = live_peers[target].get("ip", bridge_ip)
 
-                headers = {"Content-Type": "application/json", "X-Fabric-Token": "G-GzcZEzqteW241i720XeH5UNT73T6qk"}
+                headers = {"Content-Type": "application/json", "X-Fabric-Token": get_master_token()}
 
                 payload = json.dumps({"command": sub_cmd, "target_node": "local", "timeout_sec": 30}).encode("utf-8")
 

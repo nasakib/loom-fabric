@@ -37,6 +37,8 @@ from typing import Callable, Dict, List, Optional
 import urllib.request
 import urllib.error
 
+from loom.security import get_master_token
+
 # Botanical Meadow & Floral Breeze Palette with Royal Purple Accents
 CLR_OBSIDIAN = "#07120a"      # Deep Forest Night Canvas
 CLR_SURFACE = "#0d1e12"       # Meadow Surface
@@ -56,7 +58,7 @@ CLR_CRIMSON = "#ef4444"       # Error / Offline
 CLR_TEXT = "#f0fdf4"          # Pure Spring White
 CLR_MUTED = "#bbf7d0"         # Pale Foliage Muted Text
 
-MASTER_TOKEN = "G-GzcZEzqteW241i720XeH5UNT73T6qk"
+MASTER_TOKEN = get_master_token()
 MANAGED_PORTS = [8000, 8002, 8080, 8081, 8085, 8086, 8087, 8088, 8089, 8090, 5555]
 
 
@@ -431,7 +433,7 @@ class CrossPlatformClusterController:
                         "--head",
                         "--node-ip-address=192.168.99.2",
                         "--port=6379",
-                        "--redis-password=G-GzcZEzqteW241i720XeH5UNT73T6qk",
+                        f"--redis-password={MASTER_TOKEN}",
                         "--dashboard-host=0.0.0.0",
                         "--dashboard-port=8265",
                         "--disable-usage-stats",

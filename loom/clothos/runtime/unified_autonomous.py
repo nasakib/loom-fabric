@@ -54,6 +54,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 import httpx
 import numpy as np
 
+from loom.security import get_master_token
+
 # ClothOS Core Subsystems
 from loom.clothos.hal import get_hal
 from loom.clothos.process_manager import PriorityRing, ProcessState, Signal, get_process_manager
@@ -102,7 +104,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [Clo
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 PEER_IP = "192.168.99.2"
-TOKEN = "G-GzcZEzqteW241i720XeH5UNT73T6qk"
+TOKEN = get_master_token()
 
 
 @dataclass

@@ -17,11 +17,13 @@ import time
 from typing import Any, Dict, List, Optional
 import httpx
 
+from loom.security import get_master_token
+
 logger = logging.getLogger("loom.fabric.cluster_discovery")
 
 PEER_IP = "192.168.99.2"
 SHUTTLE_URL = f"http://{PEER_IP}:5555"
-MASTER_TOKEN = "G-GzcZEzqteW241i720XeH5UNT73T6qk"
+MASTER_TOKEN = get_master_token()
 
 
 @dataclass

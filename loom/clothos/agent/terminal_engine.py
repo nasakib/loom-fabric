@@ -18,6 +18,8 @@ import subprocess
 from pathlib import Path
 from typing import Dict, Any, Optional, List, Callable
 
+from loom.security import get_master_token
+
 try:
     import psutil
     HAS_PSUTIL = True
@@ -279,7 +281,7 @@ class TerminalTaskEngine:
         except Exception:
             pass
 
-        headers = {"Content-Type": "application/json", "X-Fabric-Token": "G-GzcZEzqteW241i720XeH5UNT73T6qk"}
+        headers = {"Content-Type": "application/json", "X-Fabric-Token": get_master_token()}
         payload = json.dumps({"command": cmd, "target_node": "local", "timeout_sec": timeout}).encode("utf-8")
         try:
             req = urllib.request.Request(f"http://{bridge_ip}:5555/api/admin/exec", data=payload, headers=headers)

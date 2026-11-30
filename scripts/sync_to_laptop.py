@@ -1,7 +1,13 @@
 import json
+import sys
 import urllib.request
+from pathlib import Path
 
-dl_cmd = 'Invoke-WebRequest -Uri "http://192.168.99.1:5555/api/storage/file/laptop_openclaw.json" -Headers @{"X-Fabric-Token"="G-GzcZEzqteW241i720XeH5UNT73T6qk"} -OutFile "C:\\Users\\natsa\\.openclaw\\openclaw.json"'
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from loom.security import get_master_token
+
+_token = get_master_token()
+dl_cmd = f'Invoke-WebRequest -Uri "http://192.168.99.1:5555/api/storage/file/laptop_openclaw.json" -Headers @{{"X-Fabric-Token"="{_token}"}} -OutFile "C:\\Users\\natsa\\.openclaw\\openclaw.json"'
 
 payload = {
     "command": dl_cmd,
@@ -13,7 +19,7 @@ payload = {
 req = urllib.request.Request(
     "http://192.168.99.2:5555/api/admin/exec",
     data=json.dumps(payload).encode("utf-8"),
-    headers={"Content-Type": "application/json", "X-Fabric-Token": "G-GzcZEzqteW241i720XeH5UNT73T6qk"}
+    headers={"Content-Type": "application/json", "X-Fabric-Token": _token}
 )
 
 try:

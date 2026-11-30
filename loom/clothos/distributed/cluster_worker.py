@@ -34,6 +34,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 
+from loom.security import get_master_token
+
 logger = logging.getLogger("loom.clothos.clothos/distributed/cluster_worker")
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
@@ -41,7 +43,7 @@ DOCUMENTS_ROOT = WORKSPACE_ROOT.parent
 
 PEER_NODE1_IP = "192.168.99.1"
 PEER_NODE2_IP = "192.168.99.2"
-MASTER_TOKEN = "G-GzcZEzqteW241i720XeH5UNT73T6qk"
+MASTER_TOKEN = get_master_token()
 
 
 @dataclass

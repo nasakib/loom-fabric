@@ -14,10 +14,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from loom.security import get_master_token
 from typing import Dict, List, Optional
 from pydantic import BaseModel, Field, field_validator
 
-LOOM_VERSION: str = "0.2.0"
+LOOM_VERSION: str = "0.3.0"
 
 
 class NodeEndpointConfig(BaseModel):
@@ -119,8 +120,8 @@ class TorqueSecurityConfig(BaseModel):
         description="Regular expressions for detecting sensitive tokens and secrets.",
     )
     ray_auth_token: str = Field(
-        default="G-GzcZEzqteW241i720XeH5UNT73T6qk",
-        description="Cluster-wide authentication token for Ray GCS, Job Submission, and ZeroMQ Bus.",
+        default_factory=lambda: get_master_token(),
+        description="Cluster-wide authentication token for Ray GCS, Job Submission, and ZeroMQ Bus (env LOOM_MASTER_TOKEN).",
     )
     cloud_fallback_threshold_seconds: float = Field(
         default=300.0,

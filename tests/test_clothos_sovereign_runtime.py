@@ -2,13 +2,37 @@
 
 import pytest
 from pathlib import Path
+
+import loom.clothos.runtime.sovereign_runtime as sr
 from loom.clothos.sovereign_runtime import ClothOSSovereignRuntime
+
+_MODEL_FILES = (
+    "qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+    "deepseek-r1-distill-qwen-7b-q4_k_m.gguf",
+    "qwen2.5-3b-instruct-q4_k_m.gguf",
+)
 
 
 class TestClothOSSovereignRuntime:
     @pytest.fixture(autouse=True)
-    def setup_runtime(self):
+    def setup_runtime(self, tmp_path, monkeypatch):
+        # Isolate the runtime from the developer machine: the real GGUF weights
+        # and the ONNX MiniLM model are runtime assets, not repository fixtures.
+        models = tmp_path / "models"
+        models.mkdir()
+        for name in _MODEL_FILES:
+            (models / name).write_bytes(b"GGUF\x00test-fixture")
+        embeddings = tmp_path / "embeddings"
+        embeddings.mkdir()
+
+        monkeypatch.setattr(sr, "MODELS_DIR", models)
+        monkeypatch.setattr(sr, "BROWSERS_DIR", tmp_path / "browsers")
+        monkeypatch.setattr(sr, "VOICE_DIR", tmp_path / "voice")
+        monkeypatch.setattr(sr, "EMBEDDINGS_DIR", embeddings)
+        monkeypatch.setattr(sr, "ARTIFACTS_DIR", tmp_path / "artifacts")
+
         self.runtime = ClothOSSovereignRuntime.get_instance()
+        self.runtime._onnx_session = None
 
     def test_sovereign_status_returns_complete_telemetry(self):
         status = self.runtime.get_sovereign_status()
