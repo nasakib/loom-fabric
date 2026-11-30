@@ -60,9 +60,22 @@ pip install -e .
 
 ### 2. Launch the Gateway & UI
 ```powershell
-.\Start-ClothOS-System.ps1
+.\start.bat
 ```
-The central dashboard is accessible at `http://127.0.0.1:8087/`. `.\Launch-ClothOS-Desktop.bat` is an alternative launcher.
+`start.bat` is the single canonical entry point. It starts Ollama if present,
+starts the ClothOS server on `http://127.0.0.1:8087/`, waits for `/api/health`,
+and opens the browser. Useful switches:
+
+```powershell
+.\start.bat -Restart          # restart the server if already running
+.\start.bat -NoBrowser        # headless / server-only
+.\start.bat -Silent           # autostart mode (no banner, no browser)
+.\start.bat -NoOllama         # skip Ollama
+```
+
+`Start-ClothOS-System.ps1` is the same engine for existing shortcuts and
+scheduled tasks. `.\Launch-ClothOS-Desktop.bat` remains an alternative GUI
+launcher.
 
 **Streamlined `ClothOS` + `Loom` + `OpenCode`:** see `ClothOS-Streamlined.md`; `.\ClothOS-OpenCode.bat` delegates to `opencode`.
 

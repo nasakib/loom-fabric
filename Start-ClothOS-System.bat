@@ -1,2 +1,4 @@
 @echo off
-powershell -NoProfile -ExecutionPolicy Bypass -File "c:\Users\natsa\Documents\loom-fabric\Start-ClothOS-System.ps1"
+rem Compatibility wrapper: the canonical entry point is start.bat.
+call "%~dp0start.bat" %*
+exit /b %ERRORLEVEL%

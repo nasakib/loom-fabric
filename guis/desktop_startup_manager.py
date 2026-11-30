@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 ClothOS // Loom Fabric — Antigravity Desktop Startup & Legacy Cleanup Manager
 Location: guis/desktop_startup_manager.py
@@ -222,19 +222,16 @@ def install_to_startup():
     startup_dir.mkdir(parents=True, exist_ok=True)
 
     ws = get_workspace_root()
-    py_exe = ws / ".venv" / "Scripts" / "python.exe"
-    if not py_exe.exists():
-        py_exe = Path(sys.executable)
-
-    manager_script = ws / "guis" / "desktop_startup_manager.py"
     vbs_path = startup_dir / "ClothOS_Antigravity_Startup.vbs"
 
     q = '"""'
+    start_bat = ws / "start.bat"
     vbs_code = (
-        "' ClothOS Antigravity Universal Desktop Startup\n"
+        "' ClothOS Sovereign Startup (managed by desktop_startup_manager.py)\n"
+        "' Legacy autostart flag kept for compatibility: --on-startup\n"
         "Set WshShell = CreateObject(\"WScript.Shell\")\n"
         f"WshShell.CurrentDirectory = \"{ws}\"\n"
-        f"WshShell.Run {q}{py_exe}{q} & \" \" & {q}{manager_script}{q} & \" --on-startup\", 0, False\n"
+        f"WshShell.Run {q}{start_bat}{q} & \" -Silent -NoBrowser\", 0, False\n"
     )
     vbs_path.write_text(vbs_code, encoding="utf-8")
     print(f"  [+] Installed Windows Startup entry: {vbs_path}")
@@ -259,6 +256,11 @@ def ensure_backend_services():
         py_exe = Path(sys.executable)
 
     detach_flags = 0x00000008 | 0x00000200 if os.name == 'nt' else 0
+
+    # Make the rotated fabric token available to the detached server process.
+    token_file = ws / ".loom_master_token"
+    if not os.environ.get("LOOM_MASTER_TOKEN") and token_file.exists():
+        os.environ["LOOM_MASTER_TOKEN"] = token_file.read_text(encoding="utf-8").strip()
 
     # 1. Unified ClothOS Master Application (port 8087 — Dashboard, Visuals, GUIs, Gateway, File & Media Studio)
     if not is_port_listening(PORT_CLOTHOS_DAEMON):
@@ -363,9 +365,7 @@ def main():
 
     if args.on_startup:
         print("[ClothOS Startup] System Boot / Logon event detected.")
-        clean_legacy_artifacts()
-        create_modern_shortcuts()
-        launch_relevant_guis(mode="all")
+        ensure_backend_services()
         return
 
     if args.setup:
