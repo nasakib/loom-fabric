@@ -1364,7 +1364,9 @@ class LoomFabricCommandCenter(tk.Tk):
             lines.append(f"{'MODEL':<18} | {'BENCHMARK (MMLU/CODE)':<22} | {'HARDWARE FIT':<26} | {'EST. SPEED':<12} | {'STATUS'}")
             lines.append("-" * 95)
             for r in recs:
-                bench_str = f"MMLU: {r.benchmark.mmlu_score:.0f}% / Code: {r.benchmark.humaneval_coding:.0f}%"
+                mmlu = f"{r.benchmark.mmlu_score:.0f}%" if r.benchmark.mmlu_score is not None else "n/a"
+                code = f"{r.benchmark.humaneval_coding:.0f}%" if r.benchmark.humaneval_coding is not None else "n/a"
+                bench_str = f"MMLU: {mmlu} / Code: {code}" if r.benchmark_known else "MMLU: n/a / Code: n/a"
                 status_str = "INSTALLED" if r.is_installed else "NOT PULLED"
                 lines.append(f"{r.preset.id:<18} | {bench_str:<22} | {r.fit_status:<26} | {r.estimated_speed_tps:<5.1f} tps  | {status_str}")
                 lines.append(f"   ↳ Rationale: {r.recommendation_reason}\n")

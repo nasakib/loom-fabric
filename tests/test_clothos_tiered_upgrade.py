@@ -24,12 +24,12 @@ from loom.governance.ring_p0 import (
     PARENT_ENTITY,
     SUBSIDIARY_ENTITY,
 )
-from loom.base12.codec import (
+from loom.radix.dozenal.codec import (
     Base12Codec,
     DozenalFixedPoint,
     DozenalSymbolSet,
 )
-from loom.base16.codec import (
+from loom.radix.hexadecimal.codec import (
     Base16Codec,
     DmaPacketHeader,
     Endianness,

@@ -3,7 +3,7 @@ Pure Geometric Simplex Substrate, Logos Sieve, WDM Router & Target Forge Pipelin
 (`loom/clothos/simplex_substrate.py`).
 
 Unifies post-CMOS quaternary photonic simulation on x64 / dual-GPU hosts with
-RV64 / TPU-ready matrix-blocked Base-16 DMA framing (`loom.base16.codec`),
+RV64 / TPU-ready matrix-blocked hexadecimal DMA framing (`loom.radix.hexadecimal.codec`),
 concurrent Wavelength Division Multiplexing (WDM) modality lanes, Logos Sieve
 formal axiom & discriminative falsehood filtering (optional Z3 SMT when
 installed + exact Base-16 / interval algebraic verification on x64 Ryzen/CPU),
@@ -25,7 +25,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-from loom.base16.codec import Base16Codec, DmaPacketHeader, Endianness
+from loom.radix.hexadecimal.codec import Base16Codec, DmaPacketHeader, Endianness
 
 try:
     import z3

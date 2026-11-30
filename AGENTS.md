@@ -65,3 +65,19 @@ flowchart TD
   1. Direct file IO, git commits, terminal subshell processes.
   2. Standard Python/pip installations.
   3. Unit test execution via pytest.
+
+---
+
+## 4. Companion documents
+
+These documents are referenced by every section above and together form the canonical contract for reasoning about and editing this codebase:
+
+| Document | Purpose |
+| :--- | :--- |
+| [`AGENTS.md`](AGENTS.md) | (this file) Co‑reasoning & mathematical axioms. |
+| [`DEVELOPER.md`](DEVELOPER.md) | 7‑layer modular topology and four constitutional laws. |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Onboarding, day‑to‑day workflow, layered dependency rules. |
+| [`docs/architecture/MAP.md`](docs/architecture/MAP.md) | Which sub‑package owns which concern; canonical vs deprecated paths. |
+| [`docs/STYLE.md`](docs/STYLE.md) | Module shape, type hints, naming, fixtures, deprecation policy. |
+
+When you make a change that touches more than one sub‑package or alters a public API, **update `docs/architecture/MAP.md` in the same commit**. A PR that introduces a new public symbol without updating MAP is rejected.

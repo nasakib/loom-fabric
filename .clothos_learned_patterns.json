@@ -1,16 +1,63 @@
 {
-  "generation": 26,
-  "timestamp": 1793268264.1397486,
-  "truth_radiance": 0.9470000000000001,
-  "caliper_epsilon": 5e-06,
-  "systolic_tflops": 275.0,
-  "invariants": [
-    "INVARIANT_GEN_26_CONVERGENCE",
-    "LANDAUER_BOUND_SATISFIED",
-    "KURAMOTO_COHERENCE_GE_0.95"
-  ],
-  "registered_tool_count": 171,
-  "last_self_study_epoch": 1793268601.9010797,
+  "data_analysis_sop": {
+    "description": "Standard flow for analyzing and modeling any tabular dataset",
+    "steps": [
+      "Call `data_inspect` to understand rows, columns, and data types",
+      "Call `data_visualize_ascii` to check numerical distributions",
+      "Call `data_forecast_signal` or `data_fit_model` for predictive insights",
+      "Use `data_query_sql` for ad-hoc relational aggregations"
+    ],
+    "recommended_tools": [
+      "data_inspect",
+      "data_visualize_ascii",
+      "data_forecast_signal",
+      "data_query_sql"
+    ]
+  },
+  "riscv_hardware_sop": {
+    "description": "Pipeline for developing, inspecting, and benchmarking RISC-V kernels",
+    "steps": [
+      "Call `riscv_generate` to generate kernel (matmul, tpu_systolic, vector_add)",
+      "Call `riscv_inspect` to verify opcode breakdown and register usage",
+      "Call `dev_write_file` or `sandbox_promote` to stage the assembly file"
+    ],
+    "recommended_tools": [
+      "riscv_generate",
+      "riscv_inspect",
+      "file_traverse",
+      "dev_write_file"
+    ]
+  },
+  "sandbox_safety_sop": {
+    "description": "Safely testing speculative code changes without polluting host repository",
+    "steps": [
+      "Ensure mode is SANDBOX (`sandbox_toggle` with enable_sandbox=True)",
+      "Execute or write code inside the sandbox chamber",
+      "Review diff against workspace with `sandbox_diff`",
+      "Promote to live workspace with `sandbox_promote` only when verified"
+    ],
+    "recommended_tools": [
+      "sandbox_toggle",
+      "sandbox_diff",
+      "sandbox_promote",
+      "polyglot_exec"
+    ]
+  },
+  "task_offloading_sop": {
+    "description": "Offloading long-running tasks to background autonomous runner or Node 2 to preserve tokens",
+    "steps": [
+      "Call `runner_enqueue` with task description and target execution mode",
+      "Monitor progress via `runner_status` without consuming cloud tokens",
+      "Verify results asynchronously"
+    ],
+    "recommended_tools": [
+      "runner_enqueue",
+      "runner_status",
+      "dyad_status"
+    ]
+  },
+  "registered_tool_count": 229,
+  "last_self_study_epoch": 1796049637.510506,
   "active_tools": [
     "polyglot_exec",
     "sandbox_toggle",
@@ -98,8 +145,6 @@
     "jarvis_briefing",
     "jarvis_speak",
     "jarvis_notify",
-    "model_train_self",
-    "model_knowledge_status",
     "generate_music",
     "generate_video",
     "generate_visual_art",
@@ -134,6 +179,8 @@
     "python_repl",
     "doc_parse",
     "read_document",
+    "analyze_file",
+    "inspect_file",
     "team_deliberate",
     "search_internet",
     "web_search",
@@ -182,17 +229,64 @@
     "skill_research",
     "skill_improve",
     "crystallize_calculation",
-    "execute_crystallized_kernel"
-  ],
-  "ratified_skills": [
-    {
-      "id": "test_vector_norm",
-      "name": "Vector Euclidean Norm",
-      "version": "1.1.0",
-      "domain": "MATH",
-      "validation_count": 2,
-      "ratified_at": "2026-10-29T06:13:56.224493",
-      "updated_at": "2026-10-29T06:14:12.881677"
-    }
+    "execute_crystallized_kernel",
+    "text_generation",
+    "generate_text",
+    "llm_generate",
+    "complete_text",
+    "text_gen",
+    "compute_embeddings",
+    "text_embeddings",
+    "semantic_similarity",
+    "text_similarity",
+    "cosine_similarity",
+    "variational_inference",
+    "active_inference_update",
+    "free_energy_calc",
+    "spectral_analysis",
+    "matrix_svd",
+    "spectral_decomposition",
+    "information_theory_metrics",
+    "shannon_entropy_calc",
+    "kl_divergence",
+    "software_genetics_evolve",
+    "code_genetics",
+    "truth_imagination",
+    "grounded_imagination",
+    "temporal_cognition",
+    "prospective_planning",
+    "biomolecular_analyze",
+    "protein_analysis",
+    "image_generation",
+    "generate_image",
+    "svg_render",
+    "audio_synth",
+    "music_synth",
+    "synthesize_audio",
+    "launch_vulkan_dual_gpu",
+    "vulkan_launch",
+    "clothos_factory_floor",
+    "factory_floor",
+    "foundry_floor",
+    "assembly_floor",
+    "prompt_developer",
+    "prompt_dev",
+    "prompt_studio",
+    "metaprompt",
+    "clothos_browser",
+    "headless_browser",
+    "render_webpage",
+    "clothos_voice",
+    "voice_speak",
+    "synthesize_voice",
+    "clothos_sovereign_status",
+    "sovereign_status",
+    "offline_runtime_status",
+    "nexus_audit",
+    "nexus_deceit_scan",
+    "nexus_formal_verify",
+    "nexus_ujit_eval",
+    "nexus_typemetric_sync",
+    "nexus_mesh_status"
   ]
 }

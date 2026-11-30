@@ -35,9 +35,8 @@ from loom.clothos.sdk import (
     P1,
     P4,
     clothos,
-    PriorityRing,
-    Signal,
 )
+from loom.clothos.kernel.process_manager import PriorityRing, Signal
 from loom.clothos.success_gauge import success_gauge
 from loom.clothos.fs import cloth_fs
 

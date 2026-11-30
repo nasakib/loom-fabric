@@ -28,8 +28,8 @@ from typing import Any, Callable, Dict, List, Optional
 
 from loom.hardware.fabric_modem import LoomFabricModem, ModemState
 from loom.fabric.tile_mesh import HeterogeneousTileMesh, TileClass, TileStatus
-from loom.base12.codec import Base12Codec, DozenalSymbolSet
-from loom.base16.codec import Base16Codec
+from loom.radix.dozenal.codec import Base12Codec, DozenalSymbolSet
+from loom.radix.hexadecimal.codec import Base16Codec
 from loom.atgc.codec import AtgcCodec
 from loom.governance.ring_p0 import RingP0GovernanceController
 

@@ -1,0 +1,53 @@
+[
+  {
+    "username": "root",
+    "uid": 0,
+    "gid": 0,
+    "full_name": "System Administrator",
+    "home_dir": "/root",
+    "shell": "/bin/bash",
+    "salt": "eaf6f0b5ceebb464",
+    "password_hash": "f18582d50166ada5604e64a8ffaa7728df5811c46b498be95c71a055f1acf3cd",
+    "groups": [
+      "root",
+      "wheel",
+      "sudo"
+    ],
+    "ring_level": "P0",
+    "created_at": "2026-11-30 14:29:13Z"
+  },
+  {
+    "username": "clothos",
+    "uid": 1000,
+    "gid": 1000,
+    "full_name": "ClothOS Primary Operator",
+    "home_dir": "/home/clothos",
+    "shell": "/bin/bash",
+    "salt": "ab37c93690b542fb",
+    "password_hash": "942d7562c85ba460604f1b91c21e15ef9f33018d69b4297d8fdb5f281fec7cfc",
+    "groups": [
+      "clothos",
+      "sudo",
+      "audio",
+      "video",
+      "docker"
+    ],
+    "ring_level": "P1",
+    "created_at": "2026-11-30 14:29:13Z"
+  },
+  {
+    "username": "alice",
+    "uid": 1001,
+    "gid": 1001,
+    "full_name": "Alice Developer",
+    "home_dir": "/home/alice",
+    "shell": "/bin/bash",
+    "salt": "6956da88f7a3fc36",
+    "password_hash": "3751e008fc4e2957b82285ec21b9119b5d1188baa7aa2683bda699a88ad085c8",
+    "groups": [
+      "alice"
+    ],
+    "ring_level": "P3",
+    "created_at": "2026-11-30 14:47:00Z"
+  }
+]

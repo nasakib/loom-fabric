@@ -173,6 +173,19 @@ class LoomSettings(BaseModel):
     ray_init_timeout_seconds: int = Field(default=30, ge=5, description="Timeout for connecting to the Ray cluster head.")
     inference_timeout_seconds: int = Field(default=300, ge=30, description="Global timeout for generation requests.")
 
+    # Canonical radix. 16 = hexadecimal (default); 12 = legacy dozenal; see loom.radix.
+    radix_base: int = Field(default=16, ge=2, le=60, description=(
+        "Canonical arithmetic base used by PolymorphicRadixEngine and rotary "
+        "embeddings. 16 (hexadecimal) is the primary substrate. 12 (dozenal) "
+        "remains exposed for entropy-sensitive rotary embeddings but is no "
+        "longer the default. See loom.radix for the implementation split."
+    ))
+    radix_alphabet: str = Field(default="0123456789ABCDEF", description=(
+        "Alphabet for radix representation. Defaults to uppercase hex. Any "
+        "string with length >= radix_base is accepted; remaining characters "
+        "after base position are unused."
+    ))
+
     @property
     def worker_native_url(self) -> str:
         """Returns the native worker HTTP endpoint URL."""

@@ -1,0 +1,49 @@
+{
+  "title": "ClothOS Dual-Track Bootable Images Registry",
+  "last_updated": "2026-11-30 14:46:59Z",
+  "total_images": 2,
+  "images": [
+    {
+      "architecture": "riscv64gc+rvv+rocc_tpu",
+      "target_name": "ClothOS Sovereign RISC-V (RV64GCV) + TPU",
+      "image_filename": "clothos-rv64-tpu.img",
+      "image_path": "C:\\Users\\natsa\\Documents\\loom-fabric\\loom\\deliverables\\bootable_images\\clothos-rv64-tpu.img",
+      "size_bytes": 4194304,
+      "sha256_checksum": "c6263add17668e12265411c41d316b5fb1883b0b1249039bf674f30a4da423a2",
+      "header_magic": "0x4942534F (OpenSBI) + 0x7F454C46 (RV64 ELF)",
+      "entry_point": "0x80200000",
+      "validated": true,
+      "features": [
+        "RV64GC Base + RVV 1.0 (512-bit vector registers)",
+        "RoCC TPU Custom Opcodes (TPU_LOAD_WEIGHTS, TPU_MATMUL_ACC, TPU_LANDAUER_COOL)",
+        "Hardware PMP Zero-Trust Enclave (4 MiB NAPOT)",
+        "OpenSBI v1.4 Firmware Boot Compatibility"
+      ],
+      "timestamp": "2026-11-30 14:46:59Z"
+    },
+    {
+      "architecture": "x86_64+x86_32_multiboot",
+      "target_name": "ClothOS Host Crucible (x86_64 Multiboot)",
+      "image_filename": "clothos-x86_64.iso",
+      "image_path": "C:\\Users\\natsa\\Documents\\loom-fabric\\loom\\deliverables\\bootable_images\\clothos-x86_64.iso",
+      "size_bytes": 4194304,
+      "sha256_checksum": "7d9716036997d8787eeaa1a70a139d48e8d799b22db642ee81d8562edc86b853",
+      "header_magic": "0x1BADB002 (Multiboot 1.0)",
+      "entry_point": "0x00100000 (1 MiB)",
+      "validated": true,
+      "features": [
+        "Multiboot 1.0 specification compliant (GRUB / QEMU -kernel)",
+        "16-bit Real -> 32-bit Protected -> 64-bit Long Mode staging",
+        "4-Level Paging (PML4) with Supervisor-Only RehydrationVault pages",
+        "Local APIC Timer & IOAPIC Interrupt Routing",
+        "PCIe Bus Enumeration with VirtIO Net/Block driver bindings"
+      ],
+      "timestamp": "2026-11-30 14:46:59Z"
+    }
+  ],
+  "verification_status": {
+    "riscv_tpu_validated": true,
+    "x86_multiboot_validated": true,
+    "both_passed": true
+  }
+}

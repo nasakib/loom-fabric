@@ -1,7 +1,7 @@
 # ClothOS Fabric Modem & Fiber Optics Networking Architecture
 
 **System:** ClothOS / Loom Fabric Cyber-Physical Operating System  
-**Entity:** Vector Core Holdings, LLC / Apostrophie  
+**Entity:** Vector Core Holdings, LLC / ClothOS  
 **Root of Trust (Ring P0):** Najmos Sakib (`p0_operator_wallet`)  
 **Document Classification:** Engineering Architecture & Hardware Specification  
 **Status:** Approved for Hardware Prototype & Fiber Deployment  

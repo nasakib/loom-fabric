@@ -42,6 +42,8 @@ import enum
 import math
 from typing import Any, Dict, List, Optional, Tuple, Union
 
+from loom.config import get_settings
+
 
 class RadixMode(int, enum.Enum):
     BINARY_BASE2 = 2
@@ -372,3 +374,114 @@ polymorphic_radix_engine = PolymorphicRadixEngine()
 
 def get_polymorphic_radix_engine() -> PolymorphicRadixEngine:
     return polymorphic_radix_engine
+
+
+# ---------------------------------------------------------------------------
+# Canonical substrate (whole-system default = hexadecimal, configurable).
+# ---------------------------------------------------------------------------
+
+def default_radix_base() -> int:
+    """Return the runtime's configured canonical radix base (default 16)."""
+    return int(get_settings().radix_base)
+
+
+def default_radix_alphabet() -> str:
+    """Return the alphabet string for the configured canonical radix."""
+    return str(get_settings().radix_alphabet)
+
+
+def to_radix(
+    val: float,
+    base: Optional[int] = None,
+    precision: int = 4,
+    alphabet: Optional[str] = None,
+) -> str:
+    """Convert a float to a string in the requested ``base``.
+
+    Defaults to :func:`default_radix_base` (16) and an alphabet supplied by
+    :func:`default_radix_alphabet`. Used by callers that need a radix-neutral
+    conversion without committing to dozenal or hexadecimal specifically.
+    """
+    if base is None:
+        base = default_radix_base()
+    if alphabet is None:
+        alphabet = default_radix_alphabet()
+    if not (2 <= base <= min(len(alphabet), 60)):
+        raise ValueError(f"base={base} outside alphabet limits (length={len(alphabet)})")
+
+    if math.isnan(val):
+        return "NaN"
+    if math.isinf(val):
+        return ("-Inf" if val < 0 else "Inf") + f"_{base}"
+    sign = "-" if val < 0 else ""
+    n = abs(val)
+    int_part = int(math.floor(n))
+    frac_part = n - int_part
+
+    if int_part == 0:
+        int_str = "0"
+    else:
+        chars = []
+        curr = int_part
+        while curr > 0:
+            chars.append(alphabet[curr % base])
+            curr //= base
+        int_str = "".join(reversed(chars))
+
+    if precision <= 0 or frac_part < 1e-9:
+        return f"{sign}{int_str}_{base}"
+
+    frac_chars: List[str] = []
+    curr_frac = frac_part
+    for _ in range(precision):
+        curr_frac *= base
+        d = int(math.floor(curr_frac))
+        frac_chars.append(alphabet[min(d, base - 1)])
+        curr_frac -= d
+        if curr_frac < 1e-9:
+            break
+
+    return f"{sign}{int_str}.{''.join(frac_chars)}_{base}"
+
+
+def from_radix(s: str, base: Optional[int] = None, alphabet: Optional[str] = None) -> float:
+    """Parse a string produced by :func:`to_radix` (or any radix string with ``_<base>`` suffix)."""
+    if base is None:
+        base = default_radix_base()
+    if alphabet is None:
+        alphabet = default_radix_alphabet()
+    clean = s.strip().rstrip("_0123456789").strip()
+    # Strip optional trailing "_<base>" suffix
+    if "_" in clean:
+        head, _, suffix = clean.rpartition("_")
+        try:
+            int(suffix)
+            clean = head
+        except ValueError:
+            pass
+    if not clean:
+        return 0.0
+    sign = -1.0 if clean.startswith("-") else 1.0
+    if clean[0] in "+-":
+        clean = clean[1:]
+
+    def char_to_val(c: str) -> int:
+        if c in alphabet:
+            return alphabet.index(c)
+        # Fall back to natural integer digits for safety.
+        if c.isdigit():
+            return int(c)
+        raise ValueError(f"Invalid character {c!r} for radix {base}")
+
+    parts = clean.split(".")
+    int_part_str = parts[0]
+    frac_part_str = parts[1] if len(parts) > 1 else ""
+
+    val = 0.0
+    for c in int_part_str:
+        val = val * base + char_to_val(c)
+    mult = 1.0 / base
+    for c in frac_part_str:
+        val += char_to_val(c) * mult
+        mult /= base
+    return sign * val

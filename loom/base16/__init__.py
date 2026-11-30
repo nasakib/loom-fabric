@@ -1,15 +1,26 @@
-# Copyright (c) 2026 Najmos Sakib / VectorCore Holdings, LLC.
-# SPDX-License-Identifier: AGPL-3.0-or-later
 """
-Loom Base-16 Subsystem: Nibble-Aligned Framing, CRC32, and Hex Codecs.
-"""
+Backward-compatibility shim for ``loom.base16`` (`loom/base16/__init__.py`).
 
-from loom.base16.codec import (
+Canonical location: :mod:`loom.radix.hexadecimal`.  This module is preserved
+for one minor release to give existing code time to migrate.  New code should
+import from :mod:`loom.radix.hexadecimal` directly.
+"""
+from __future__ import annotations
+
+import warnings as _warnings
+
+from loom.radix.hexadecimal import (  # noqa: F401
     Base16Codec,
     DmaPacketHeader,
     Endianness,
     HEX_LOWER,
     HEX_UPPER,
+)
+
+_warnings.warn(
+    "`loom.base16` is deprecated; import from `loom.radix.hexadecimal` instead.",
+    DeprecationWarning,
+    stacklevel=2,
 )
 
 __all__ = [

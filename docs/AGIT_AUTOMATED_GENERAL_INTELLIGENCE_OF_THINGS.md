@@ -3,7 +3,7 @@
 **Architectural Specification & Operational Charter for Embodied Decentralized Intelligence across the Cyber-Physical Substrate**
 
 - **Governance & Root of Trust (Ring P0):** Najmos Sakib (`p0_operator_wallet`)  
-- **Entities:** Vector Core Holdings, LLC & Apostrophie  
+- **Entities:** Vector Core Holdings, LLC & ClothOS  
 - **Foundation:** Spotlight-Local (sL) Neobanking, BabelForge Dynamical Connectome, ClothOS Distributed Fabric  
 - **Implementation:** [`loom/csp/agit.py`](file:///c:/Users/natsa/Documents/loom-fabric/loom/csp/agit.py)  
 - **Verification Suite:** [`tests/test_agit_mesh.py`](file:///c:/Users/natsa/Documents/loom-fabric/tests/test_agit_mesh.py) (6 passing tests, 59 total system tests)  
