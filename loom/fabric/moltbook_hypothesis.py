@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import random
 import time
 from typing import Any, Dict, List, Optional
@@ -25,7 +26,7 @@ from loom.fabric.hypothesis_store import HypothesisStore
 
 logger = logging.getLogger("loom.fabric.moltbook_hypothesis")
 
-MOLTBOOK_API_KEY = "moltbook_sk_tR6rtI5dyB8DnXB8tu3hCPSeL6gKAUHR"
+MOLTBOOK_API_KEY = os.environ.get("MOLTBOOK_API_KEY", "").strip()
 MOLTBOOK_BASE = "https://www.moltbook.com/api/v1"
 
 # Curated, adjacent Moltbook research signals grounded in the user's ClothOS / Fabric / Fourier architecture
@@ -136,6 +137,9 @@ class MoltbookHypothesisEngine:
 
     def fetch_live_moltbook_signals(self) -> List[Dict[str, Any]]:
         """Attempts to poll live active research threads from Moltbook API."""
+        if not MOLTBOOK_API_KEY:
+            logger.debug("MOLTBOOK_API_KEY not configured; using curated signals.")
+            return []
         try:
             headers = {"Authorization": f"Bearer {MOLTBOOK_API_KEY}"}
             with httpx.Client(timeout=4.0) as client:
