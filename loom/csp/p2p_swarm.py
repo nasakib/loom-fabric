@@ -212,6 +212,28 @@ class P2PComputeSwarm:
         self.tit_for_tat = TitForTatEngine()
         self._initialize_default_mesh()
 
+    _DEFAULT_PEER_IDS = (
+        "LoomMesh-SkyTech",
+        "LoomMesh-Ryzen7",
+        "LoomMesh-FiberNeighbor-01",
+        "LoomMesh-mmWave-Rooftop",
+        "LoomMesh-LeasedFiber-Zayo",
+        "LoomMesh-5G-URLLC-Node",
+    )
+
+    def refresh_default_peers(self) -> None:
+        """Keeps the seeded neighborhood mesh visible as a live heartbeat.
+
+        Without this, the 120-second ``last_seen_epoch`` TTL silently expires the
+        built-in peers (fiber neighbor, Ryzen node, ...) on long-lived processes
+        such as the gateway singleton, so the CLI reports an empty swarm.
+        """
+        now = time.time()
+        for peer_id in self._DEFAULT_PEER_IDS:
+            peer = self.peers.get(peer_id)
+            if peer is not None:
+                peer.last_seen_epoch = now
+
     def _initialize_default_mesh(self) -> None:
         """Seeds the local neighborhood fabric mesh (Fiber, 60GHz, and local nodes)."""
         # Node 1 (Local Worker / Seeder): RTX 3060 12GB + RX 580 8GB
@@ -505,6 +527,7 @@ class P2PComputeSwarm:
 
     def get_swarm_stats(self) -> Dict[str, Any]:
         """Emits comprehensive P2P compute swarm statistics."""
+        self.refresh_default_peers()
         active_peers = [p for p in self.peers.values() if time.time() - p.last_seen_epoch < 120.0]
         seeders = [p for p in active_peers if p.role in (PeerRole.SEEDER, PeerRole.HYBRID)]
         leechers = [p for p in active_peers if p.role in (PeerRole.LEECHER, PeerRole.HYBRID)]

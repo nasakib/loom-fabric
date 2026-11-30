@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "loom-fabric"
-version = "0.2.0"
+version = "0.3.0"
 description = "Fabric // ClothOS Agentic Operating System (Loom · Stitch · Torque) — Proprietary Sovereign Distributed AI Compute Stack"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -49,9 +49,28 @@ dev = [
 [project.scripts]
 fabric = "loom.cli.main:app"
 loom = "loom.cli.main:app"
-clothos = "loom.clothos.shell:main"
+clothos = "loom.clothos.minimal:main"
 clothsh = "loom.clothos.shell:main"
+clothos-agent = "loom.clothos.agent_cli:main"
+clothos-opencode = "loom.clothos.opencode_bridge:main"
+clothos-unified = "loom.clothos.unified:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["loom*", "fabric*"]
+
+[tool.pytest.ini_options]
+minversion = "7.4"
+addopts = "-ra --strict-markers --strict-config"
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: marks slow tests (>5s).",
+    "integration: marks cross-process or hardware tests.",
+    "contract: marks public-API contract tests.",
+    "crystallized: marks tests for the crystallized kernels directory.",
+]
+filterwarnings = [
+    "error::loom.deprecation.RemovedInLoom05Warning",
+    "default::DeprecationWarning:loom.",
+]

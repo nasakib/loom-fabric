@@ -26,6 +26,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import httpx
 import numpy as np
 
+from loom.security import get_master_token
 from loom.fabric.cluster_discovery import ClusterComputeDiscovery, cluster_discovery
 from loom.fabric.rx580_compute import RX580HardwareEngine
 
@@ -201,7 +202,7 @@ class Node2RemoteGPUEngine:
     def __init__(self, peer_ip: str = "192.168.99.2"):
         self.peer_ip = peer_ip
         self.shuttle_url = f"http://{peer_ip}:5555"
-        self.token = "G-GzcZEzqteW241i720XeH5UNT73T6qk"
+        self.token = get_master_token()
 
     def step_remote_kuramoto_sweep(
         self, steps: int = 350, k_coupling: float = 2.45, n_oscillators: int = 16384

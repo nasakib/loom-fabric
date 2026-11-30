@@ -21,12 +21,14 @@ import time
 from typing import Any, Dict, Optional, Tuple
 import httpx
 
+from loom.security import get_master_token
+
 logger = logging.getLogger("loom.fabric.node2_auditor")
 
 PEER_IP = "192.168.99.2"
 SHUTTLE_URL = f"http://{PEER_IP}:5555"
 PEER_OLLAMA_URL = f"http://{PEER_IP}:11434"
-MASTER_TOKEN = "G-GzcZEzqteW241i720XeH5UNT73T6qk"
+MASTER_TOKEN = get_master_token()
 
 
 class Node2PeerAuditor:

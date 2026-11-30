@@ -37,6 +37,8 @@ from typing import Callable, Dict, List, Optional
 import urllib.request
 import urllib.error
 
+from loom.security import get_master_token
+
 # Botanical Meadow & Floral Breeze Palette with Royal Purple Accents
 CLR_OBSIDIAN = "#07120a"      # Deep Forest Night Canvas
 CLR_SURFACE = "#0d1e12"       # Meadow Surface
@@ -56,7 +58,7 @@ CLR_CRIMSON = "#ef4444"       # Error / Offline
 CLR_TEXT = "#f0fdf4"          # Pure Spring White
 CLR_MUTED = "#bbf7d0"         # Pale Foliage Muted Text
 
-MASTER_TOKEN = "G-GzcZEzqteW241i720XeH5UNT73T6qk"
+MASTER_TOKEN = get_master_token()
 MANAGED_PORTS = [8000, 8002, 8080, 8081, 8085, 8086, 8087, 8088, 8089, 8090, 5555]
 
 
@@ -431,7 +433,7 @@ class CrossPlatformClusterController:
                         "--head",
                         "--node-ip-address=192.168.99.2",
                         "--port=6379",
-                        "--redis-password=G-GzcZEzqteW241i720XeH5UNT73T6qk",
+                        f"--redis-password={MASTER_TOKEN}",
                         "--dashboard-host=0.0.0.0",
                         "--dashboard-port=8265",
                         "--disable-usage-stats",
@@ -1364,7 +1366,9 @@ class LoomFabricCommandCenter(tk.Tk):
             lines.append(f"{'MODEL':<18} | {'BENCHMARK (MMLU/CODE)':<22} | {'HARDWARE FIT':<26} | {'EST. SPEED':<12} | {'STATUS'}")
             lines.append("-" * 95)
             for r in recs:
-                bench_str = f"MMLU: {r.benchmark.mmlu_score:.0f}% / Code: {r.benchmark.humaneval_coding:.0f}%"
+                mmlu = f"{r.benchmark.mmlu_score:.0f}%" if r.benchmark.mmlu_score is not None else "n/a"
+                code = f"{r.benchmark.humaneval_coding:.0f}%" if r.benchmark.humaneval_coding is not None else "n/a"
+                bench_str = f"MMLU: {mmlu} / Code: {code}" if r.benchmark_known else "MMLU: n/a / Code: n/a"
                 status_str = "INSTALLED" if r.is_installed else "NOT PULLED"
                 lines.append(f"{r.preset.id:<18} | {bench_str:<22} | {r.fit_status:<26} | {r.estimated_speed_tps:<5.1f} tps  | {status_str}")
                 lines.append(f"   ↳ Rationale: {r.recommendation_reason}\n")

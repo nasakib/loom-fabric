@@ -17,7 +17,7 @@
 1. **Heterogeneous Silicon Virtualization**: Dynamically shards large models (7B–70B parameters) across multi-vendor GPUs (e.g., NVIDIA RTX 3060 CUDA + AMD RX 580 Vulkan/OpenCL) based on empirical real-time interconnect bandwidth.
 2. **Proximity-Aware P2P Mesh**: Low-latency (sub-2ms) neighborhood peer-to-peer compute discovery over LAN, Wi-Fi 6 Direct, and encrypted point-to-point overlays (Tailscale / WireGuard).
 3. **Sovereign Air-Gapped Security**: Zero-trust **Torque Scrubber** tokenizes sensitive data and PII into local cryptographic vaults before distributed execution, with fail-closed fiduciary and epistemic verification.
-4. **Polymorphic Radix Arithmetic Engine**: Hardware-abstracted Base-12 (Dozenal / Duodecimal) arithmetic eliminating recurring fractional truncation ($1/3 = 0.4_{12}$, $1/4 = 0.3_{12}$), achieving up to 41.5% entropy reduction in rotary embeddings.
+4. **Polymorphic Radix Arithmetic Engine**: Hardware-abstracted, radix-configurable arithmetic with hexadecimal (`radix_base = 16`) as the canonical substrate. The legacy dozenal (base‑12) radix remains available via `loom.radix.dozenal` for entropy‑sensitive rotary embeddings ($1/3 = 0.5_{16}$, $1/4 = 0.4_{16}$) — the overall embedding entropy reduction is preserved by the configurable radix in `LoomSettings.radix_base`.
 5. **Grid-Aware Energy Arbitrage**: Integrates local grid telemetry to schedule compute-intensive workloads (model fine-tuning, parameter sweeps, synthetic data synthesis) during off-peak power hours, providing Proof of Verifiable Computation (PoVC).
 
 ---
@@ -26,7 +26,7 @@
 
 ```
                        [ Loom Fabric Gateway & Orchestrator ]
-                               (Port 8002 / REST & SSE)
+                               (Port 8087 / REST & SSE)
                                           │
                   ┌───────────────────────┴───────────────────────┐
                   ▼                                               ▼
@@ -55,14 +55,16 @@ git clone https://github.com/nasakib/loom-fabric.git
 cd loom-fabric
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -e .
 ```
 
 ### 2. Launch the Gateway & UI
 ```powershell
-.\Launch-ClothOS-Desktop.bat
+.\Start-ClothOS-System.ps1
 ```
-The central dashboard is accessible at `http://127.0.0.1:8002/`.
+The central dashboard is accessible at `http://127.0.0.1:8087/`. `.\Launch-ClothOS-Desktop.bat` is an alternative launcher.
+
+**Streamlined `ClothOS` + `Loom` + `OpenCode`:** see `ClothOS-Streamlined.md`; `.\ClothOS-OpenCode.bat` delegates to `opencode`.
 
 ### 3. Check Cluster Hardware & Mesh Health
 ```powershell
@@ -108,4 +110,4 @@ ClothOS and Loom Fabric interface directly with our open-source systems and comp
 
 - **Community Core**: Licensed under the [GNU Affero General Public License v3 (AGPL-3.0)](LICENSE).
 - **Commercial & Enterprise**: For air-gapped enterprise compliance, multi-tenant fleet management, or proprietary integration exceptions, contact `licensing@vectorcore.holdings`.
-- **Contributions**: Pull requests, bug reports, and architectural RFCs are welcome. Please refer to [DEVELOPER.md](DEVELOPER.md) for contribution guidelines.
+- **Contributions**: Pull requests, bug reports, and architectural RFCs are welcome. Please start with [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and conventions; see [docs/architecture/MAP.md](docs/architecture/MAP.md) for the package map and [docs/STYLE.md](docs/STYLE.md) for code style. The architectural axioms are in [AGENTS.md](AGENTS.md) and [DEVELOPER.md](DEVELOPER.md).

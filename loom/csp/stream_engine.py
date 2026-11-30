@@ -25,7 +25,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-from loom.base16.codec import Base16Codec
+from loom.radix.hexadecimal.codec import Base16Codec
 
 logger = logging.getLogger("loom.csp.stream_engine")
 

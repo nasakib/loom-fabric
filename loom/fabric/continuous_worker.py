@@ -45,13 +45,14 @@ from loom.fabric.system_config import system_config
 from loom.fabric.unified_gpu_mesh import unified_gpu_mesh
 from loom.tools.toolbox import toolbox
 from loom.torque.enclave import TorqueEnclave
+from loom.security import get_master_token
 from loom.clothos.agent_controller import agent_controller
 from loom.clothos.useful_work_engine import WorkerProcessLock, useful_work_engine
 
 logger = logging.getLogger("continuous_worker")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [ContinuousWorker]: %(message)s")
 
-TOKEN = "G-GzcZEzqteW241i720XeH5UNT73T6qk"
+TOKEN = get_master_token()
 PEER_IP = "192.168.99.2"
 
 

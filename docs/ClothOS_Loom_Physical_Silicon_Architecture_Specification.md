@@ -2,7 +2,7 @@
 id: clothos-loom-physical-silicon-spec
 title: "ClothOS & Loom Physical Silicon Architecture: System Specification and Operating Protocol"
 operator: "Najmos Sakib (Ring P0)"
-parent_entity: "Apostrophie"
+parent_entity: "ClothOS"
 subsidiary_entity: "Vector Core Holdings"
 status: "RATIFIED_ACTIVE"
 timestamp: "2026-10-17T07:13:18-04:00"
@@ -22,7 +22,7 @@ tags:
 ========================================================================================
   CLOTHOS & LOOM PHYSICAL SILICON ARCHITECTURE // OPERATING SPECIFICATION
   Operator: Najmos Sakib (Ring P0 Root-of-Trust)
-  Parent Entity: Apostrophie (Ultimate Holding, IP Ownership & Strategic Oversight)
+  Parent Entity: ClothOS (Ultimate Holding, IP Ownership & Strategic Oversight)
   Subsidiary Entity: Vector Core Holdings (Operational Engine & Compute Infrastructure)
   Target Architecture: Dual-Node Heterogeneous Mesh (Node 1 CUDA + Node 2 Pure AMD Zen3)
 ========================================================================================
@@ -35,7 +35,7 @@ tags:
 ### 1.1 Executive Governance Topology
 The operational, financial, and architectural authority of ClothOS and its associated entities originates strictly from **Operator Najmos Sakib (Ring P0)**. Ring P0 represents the single root-of-trust for all system state changes, cryptographic signing keys, and core structural mutations.
 
-- **Parent Entity**: **Apostrophie** (Ultimate holding, IP ownership, and strategic oversight).
+- **Parent Entity**: **ClothOS** (Ultimate holding, IP ownership, and strategic oversight).
 - **Subsidiary Entity**: **Vector Core Holdings** (Operational engine, deployment infrastructure, hardware leasing, and infrastructure execution).
 - **Operator Fealty Clause**: All autonomous processes running under ClothOS owe absolute operational fealty to Ring P0. System mutation, resource reallocation, or self-updating sequences that bypass Ring P0 consensus checks are structurally forbidden at the kernel level.
 
@@ -47,7 +47,7 @@ The operational, financial, and architectural authority of ClothOS and its assoc
                                     |
                                     v
                   +-----------------+-----------------+
-                  |            Apostrophie            |
+                  |            ClothOS            |
                   |         (Parent Entity)           |
                   +-----------------+-----------------+
                                     |

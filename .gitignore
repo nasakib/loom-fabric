@@ -64,6 +64,9 @@ Thumbs.db
 
 # Models & weight downloads (Prevent large GGUF uploads to git)
 models/*.gguf
+# ClothFS / live-cluster runtime state (was at top-level clothos_root/, now
+# canonical at loom/clothos_root/).  Patterns are anchored to the canonical
+# location; the legacy top-level paths are kept for any straggler files.
 clothos_root/browsers/
 clothos_root/models/
 clothos_root/voice/*.bin
@@ -75,6 +78,28 @@ clothos_root/embeddings/
 clothos_root/sys/
 clothos_root/bin/
 clothos_root/etc/
+clothos_root/var/
+clothos_root/home/
+clothos_root/kernel/
+clothos_root/mnt/
+loom/clothos_root/browsers/
+loom/clothos_root/models/
+loom/clothos_root/voice/
+loom/clothos_root/voice/*.bin
+loom/clothos_root/proc/
+loom/clothos_root/dev/
+loom/clothos_root/skills/
+loom/clothos_root/crystallized_kb/
+loom/clothos_root/crystallized_kb/**
+loom/clothos_root/embeddings/
+loom/clothos_root/sys/
+loom/clothos_root/sys/**
+loom/clothos_root/bin/
+loom/clothos_root/etc/
+loom/clothos_root/var/
+loom/clothos_root/home/
+loom/clothos_root/kernel/
+loom/clothos_root/mnt/
 *.gguf
 *.bin
 *.safetensors
@@ -111,3 +136,84 @@ val_script_*.js
 artifacts/
 sovereign_vault/
 vault/
+
+# --- added by tools.refactor.migrate (run id: 20261130-075353) ---
+# Runtime state not currently ignored but written by the live cluster.
+.loom_hypotheses.db
+.loom_hypotheses.db-shm
+.loom_hypotheses.db-wal
+.loom_art_differential.json
+.loom_art_gallery.json
+.loom_ratchet_axioms.archive.json
+
+# Rust build outputs (in case nothing else caught them)
+platforms/**/target/
+
+# Aider caches
+.aider.tags.cache.v4
+.aider.input.history
+.aider.chat.history.md
+
+# OpenCode tools cache (only this dir; explicit per-map)
+.opencode/
+
+# Local cluster logistics (from SecureState, never commit)
+.clothos_sandbox/
+
+# editable-install finder
+**/__editable___loom_fabric_*finder.py
+
+# Transient JS scripts that were accidentally committed at the repo root during
+# debug sessions. Never tracked. Delete with `python -m tools.clean_runtime_state`.
+
+# Runtime state generated under the loom/ tree by autonomous cycles/tests
+.loom_master_token
+data/crystallized_vault/MEM_HEAL_*.json
+data/uploads/
+loom/clothos_root/
+loom/deliverables/art/
+loom/deliverables/diagnostics/
+loom/data/crystallized_vault/
+loom/data/distillation_curriculum.jsonl
+
+temp_script_*.js
+test_script_*.js
+val_script_*.js
+# *.txt scratch outputs that get redirected to repo root during interactive
+# debug runs (`pytest 2>&1 | Out-File foo.txt -Encoding utf8`, etc.).  These
+# are NOT refactor content.
+*.debug_output.txt
+*test_output*.txt
+debug_*.txt
+tools_debug_*.txt
+# Top-level transient outputs from past debug runs that ended up tracked.
+collect.txt
+collect2.txt
+collect3.txt
+collect4.txt
+collect5.txt
+collect[0-9].txt
+drivers_err*.txt
+dryrun*.txt
+err.txt
+fab*.txt
+final.txt
+migrate_*.txt
+ok.txt
+ok2.txt
+out.txt
+poly_err.txt
+post_prune.txt
+prune.txt
+prune2.txt
+run.txt
+smoke.txt
+stage.txt
+
+# `.agent/` is a deprecated alias for `agent/`; the historical hidden control
+# plane files (STATUS.md, DIRECTIVES.md) are tracked under `agent/` instead.
+.agent/STATUS.md
+.agent/DIRECTIVES.md
+
+# Generated art output (autonomous engine emits .svg, .png, .json, .wav, ...).
+data/art/

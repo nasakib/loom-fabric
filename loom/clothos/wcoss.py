@@ -1,16 +1,16 @@
-# Copyright (c) 2026 Najmos Sakib. All rights reserved.
-# Proprietary and confidential. Commercial distribution prohibited.
 """
-WCOSS alias for WCOS (Windows ClothOS Subsystem).
-Module: `loom/clothos/wcoss.py` -> Delegates directly to `loom.clothos.wcos`.
-"""
+Backward-compatibility shim for ``loom.clothos.wcoss`` (`loom/clothos/wcoss.py`).
 
+Canonical location: :mod:`loom.clothos.personas.wcoss`. This module is preserved for one minor release. New code should import from the canonical location directly.
+"""
 from __future__ import annotations
 
-import sys
-from loom.clothos.wcos import WCOS, main
+import warnings as _warnings
 
-WCOSS = WCOS
+from loom.clothos.personas.wcoss import *  # noqa: F401,F403
 
-if __name__ == "__main__":
-    sys.exit(main())
+_warnings.warn(
+    "loom.clothos.wcoss is deprecated; use loom.clothos.personas.wcoss instead.",
+    DeprecationWarning,
+    stacklevel=2,
+)

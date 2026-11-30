@@ -398,15 +398,22 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             try {
                 const res = await fetch('/api/recommend');
                 const recs = await res.json();
-                let html = '<table class="table-recs"><thead><tr><th>Model</th><th>MMLU / Code</th><th>Hardware Fit</th><th>Speed (Est.)</th><th>Status</th><th>Rationale</th></tr></thead><tbody>';
+                let html = '<table class="table-recs"><thead><tr><th>Model</th><th>MMLU / Code / Math</th><th>Benchmark</th><th>Hardware Fit</th><th>Speed</th><th>Status</th><th>Rationale</th></tr></thead><tbody>';
                 recs.forEach(r => {
-                    const bench = `${r.benchmark.mmlu_score}% / ${r.benchmark.humaneval_coding}%`;
+                    const pct = v => (v === null || v === undefined) ? 'n/a' : `${v}%`;
+                    const bench = r.benchmark_known
+                        ? `${pct(r.benchmark.mmlu_score)} / ${pct(r.benchmark.humaneval_coding)} / ${pct(r.benchmark.math_reasoning)}`
+                        : 'n/a (unknown)';
+                    const speed = (r.measured_speed_tps !== null && r.measured_speed_tps !== undefined)
+                        ? `${Number(r.measured_speed_tps).toFixed(1)} tps measured`
+                        : `${Number(r.estimated_speed_tps).toFixed(1)} tps est.`;
                     const status = r.is_installed ? '<span style="color: var(--green);">Installed</span>' : '<span style="color: var(--text-dim);">Available</span>';
                     html += `<tr>
                         <td style="font-weight: 700; color: #fff;">${r.preset.id}</td>
                         <td style="color: var(--amethyst);">${bench}</td>
+                        <td style="color: var(--text-dim);">${r.benchmark_source || 'unknown'}</td>
                         <td style="color: #38bdf8;">${r.fit_status}</td>
-                        <td style="color: var(--green);">${r.estimated_speed_tps.toFixed(1)} tps</td>
+                        <td style="color: var(--green);">${speed}</td>
                         <td>${status}</td>
                         <td style="color: var(--text-dim);">${r.recommendation_reason}</td>
                     </tr>`;

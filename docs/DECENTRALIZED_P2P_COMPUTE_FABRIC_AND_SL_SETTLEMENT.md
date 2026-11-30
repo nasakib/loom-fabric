@@ -1,7 +1,7 @@
 # Decentralized P2P Compute Fabric & Spotlight-Local Settlement Specification
 
 **System:** ClothOS / Loom Fabric Heterogeneous Distributed Mesh  
-**Entity:** Vector Core Holdings, LLC / Apostrophie  
+**Entity:** Vector Core Holdings, LLC / ClothOS  
 **Operator (Ring P0):** Najmos Sakib (`p0_operator_wallet`)  
 **Standard Version:** 1.1.0-Sovereign-P2P  
 **Date:** November 2026  

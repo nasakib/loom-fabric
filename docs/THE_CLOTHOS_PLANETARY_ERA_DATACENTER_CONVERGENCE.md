@@ -3,7 +3,7 @@
 **A Strategic & Architectural Treatise on the Evolution of ClothOS from Edge Mesh to the Universal Operating System of Planetary Silicon**
 
 - **Governance & Root of Trust (Ring P0):** Najmos Sakib (`p0_operator_wallet`)  
-- **Entities:** Vector Core Holdings, LLC & Apostrophie  
+- **Entities:** Vector Core Holdings, LLC & ClothOS  
 - **Platform Rails:** Spotlight-Local (sL) Neobanking, BabelForge Dynamical Connectome, ClothOS Distributed Fabric  
 - **Scope:** Hyperscale Data Center Integration, Linux-Level Ubiquity, Global Liquidity Arbitrage, and Thermodynamic Compute Grids  
 - **Date:** November 2026  

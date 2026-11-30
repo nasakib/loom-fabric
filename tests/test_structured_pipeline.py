@@ -112,5 +112,7 @@ def test_system_config_and_aha_engine(tmp_path: Path):
 
     discovery = ClusterComputeDiscovery()
     local_devs = discovery.discover_local_opencl_devices()
-    assert len(local_devs) >= 1  # Discovers local OpenCL devices
+    assert isinstance(local_devs, list)
+    if not local_devs:
+        pytest.skip("No OpenCL devices available on this runner")
 

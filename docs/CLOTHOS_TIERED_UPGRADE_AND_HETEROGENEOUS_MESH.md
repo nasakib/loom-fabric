@@ -3,7 +3,7 @@
 
 **System Baseline**: `0f2ea239` (Tagged `v1.0.0-clothos-sovereign`)  
 **Authority**: Najmos Sakib (Ring P0 Root of Trust)  
-**Entities**: Apostrophie (Parent) // Vector Core Holdings, LLC (Subsidiary Infrastructure)  
+**Entities**: ClothOS (Parent) // Vector Core Holdings, LLC (Subsidiary Infrastructure)  
 **Status**: Certified Production Upgrade (Phases 0–4, Tiers 1–3)  
 
 ---
@@ -15,7 +15,7 @@ The upgrade establishes a unified, heterogeneous computing substrate connecting 
 
 ### Governance Invariants (Ring P0)
 - **Operator Identity**: **Najmos Sakib** is the immutable Ring P0 root-of-trust.
-- **Parent Sovereign Entity**: **Apostrophie**.
+- **Parent Sovereign Entity**: **ClothOS**.
 - **Infrastructure Operating Entity**: **Vector Core Holdings, LLC**.
 - **Non-Bypassable Verification**: Any structural mutation (reallocating physical memory tiles, altering cluster node roles, or updating core microkernel binaries) requires cryptographic Ring P0 HMAC tokens verified by `RingP0GovernanceController` (`loom/governance/ring_p0.py`). Unauthorized mutations fail closed.
 

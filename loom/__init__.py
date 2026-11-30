@@ -3,7 +3,7 @@
 import subprocess
 import sys
 
-__version__ = "0.1.0"
+__version__ = "0.3.0"
 LOOM_VERSION = __version__
 __author__ = "Vector Core Systems"
 

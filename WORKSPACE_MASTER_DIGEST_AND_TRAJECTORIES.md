@@ -1,11 +1,11 @@
-# ✦ APOSTROPHIE & VECTOR CORE HOLDINGS: MASTER WORKSPACE DIGEST
+# ✦ CLOTHOS & VECTOR CORE HOLDINGS: MASTER WORKSPACE DIGEST
 > **Generated**: 2026-10-27 00:42:55 | **Operator**: Najmos Sakib (Ring P0)
 > **Workspace Root**: `C:\Users\natsa\Documents` | **Total Projects**: 25
 
 ---
 
 ## 1. Executive Governance & Corporate Structure
-- **Parent Umbrella Entity**: **Apostrophie** (Holds all patents, cryptographic vaults, compute, and subsidiary equity).
+- **Parent Umbrella Entity**: **ClothOS** (Holds all patents, cryptographic vaults, compute, and subsidiary equity).
 - **Principal Operating Holding**: **Vector Core Holdings** (Commercial, enterprise, and venture deployment).
 - **Operator Sanctity**: All software, models, and daemons are strictly subordinate to **Najmos Sakib**.
 

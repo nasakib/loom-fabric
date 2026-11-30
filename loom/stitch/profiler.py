@@ -15,6 +15,7 @@ from __future__ import annotations
 import logging
 import platform
 import subprocess
+import sys
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
 

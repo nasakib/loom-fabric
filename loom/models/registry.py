@@ -212,6 +212,26 @@ BUILTIN_PRESETS: Dict[str, ModelPreset] = {
 }
 
 
+MODEL_ALIASES: Dict[str, str] = {
+    # `loom-auto` = `loom-fabric` dynamic routing; `loom-sovereign` = local model head underneath.
+    "loom-auto": "auto",
+    # Ollama users often omit :latest.
+    "loom-sovereign": "loom-sovereign:latest",
+    "loom-sovereign-fast": "loom-sovereign-fast:latest",
+    "loom-sovereign-70b": "loom-sovereign-70b:latest",
+    "loom-70b": "loom-70b:latest",
+    # `Modelfile.loom-70b` / `scripts/train_loom_70b.py` historically suggested
+    # different names for the same Llama-3.3-70B wrapper.
+    "loom-70b-sovereign": "loom-70b:latest",
+    "loom-70b-sovereign:latest": "loom-70b:latest",
+    "loom-70b-frontier": "loom-70b:latest",
+    # Qwen Coder has :latest and :7b aliases in Ollama; route to the registered 7B preset.
+    "qwen2.5-coder": "qwen2.5-coder:7b",
+    "qwen2.5-coder:latest": "qwen2.5-coder:7b",
+    "qwen2.5-coder:7b": "qwen2.5-coder:7b",
+}
+
+
 class ModelRegistry:
     """Manages available model architecture profiles and runtime resolutions."""
 
@@ -226,12 +246,23 @@ class ModelRegistry:
         normalized = model_id_or_tag.strip().lower()
         if "/" in normalized:
             normalized = normalized.split("/", 1)[1]
-        if normalized in BUILTIN_PRESETS:
-            return BUILTIN_PRESETS[normalized]
+
+        # Ollama treats model and model:latest as the same reference in practice.
+        base_normalized = normalized[:-len(":latest")] if normalized.endswith(":latest") else normalized
+        normalized = MODEL_ALIASES.get(normalized, MODEL_ALIASES.get(base_normalized, base_normalized))
+
+        if normalized in BUILTIN_PRESETS or normalized + ":latest" in BUILTIN_PRESETS:
+            return BUILTIN_PRESETS.get(normalized) or BUILTIN_PRESETS[normalized + ":latest"]
         for preset in BUILTIN_PRESETS.values():
-            if preset.ollama_tag and preset.ollama_tag.lower() == normalized:
+            preset_id = preset.id.lower()
+            preset_tag = preset.ollama_tag.lower() if preset.ollama_tag else None
+            if preset_tag == normalized or preset_tag == normalized + ":latest":
                 return preset
-            if preset.id.lower() == normalized:
+            if preset_id == normalized or preset_id == normalized + ":latest":
+                return preset
+            if preset_tag and preset_tag.endswith(":latest") and preset_tag[:-len(":latest")] == normalized:
+                return preset
+            if preset_id.endswith(":latest") and preset_id[:-len(":latest")] == normalized:
                 return preset
         return None
 

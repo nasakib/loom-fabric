@@ -1,36 +1,16 @@
-# Copyright (c) 2026 Najmos Sakib. All rights reserved.
-# Proprietary and confidential. Commercial distribution prohibited.
 """
-ClothOS Muse Module — Sovereign Umbrella Intelligence (`loom/clothos/muse.py`).
-Synthesizes BRAND cognitive inspiration with the ClothOS Umbrella AGI.
+Backward-compatibility shim for ``loom.clothos.muse`` (`loom/clothos/muse.py`).
+
+Canonical location: :mod:`loom.clothos.personas.muse`. This module is preserved for one minor release. New code should import from the canonical location directly.
 """
+from __future__ import annotations
 
-from loom.clothos.brand import (
-    ClothOSBrand as ClothOSMuse,
-    BrandInsight as MuseInsight,
-    brand_instance as muse_instance,
-    get_brand as get_muse,
-    brand_instance,
-    get_brand,
-)
-from loom.clothos.clothos_agi import (
-    ClothosUmbrellaAGI,
-    get_clothos_agi,
-    clothos_umbrella_agi,
-    UmbrellaComputeState,
-    CognitiveContemplation,
-)
+import warnings as _warnings
 
-__all__ = [
-    "ClothOSMuse",
-    "MuseInsight",
-    "muse_instance",
-    "get_muse",
-    "brand_instance",
-    "get_brand",
-    "ClothosUmbrellaAGI",
-    "get_clothos_agi",
-    "clothos_umbrella_agi",
-    "UmbrellaComputeState",
-    "CognitiveContemplation",
-]
+from loom.clothos.personas.muse import *  # noqa: F401,F403
+
+_warnings.warn(
+    "loom.clothos.muse is deprecated; use loom.clothos.personas.muse instead.",
+    DeprecationWarning,
+    stacklevel=2,
+)

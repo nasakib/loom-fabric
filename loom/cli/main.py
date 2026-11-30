@@ -190,7 +190,7 @@ def start_command(
 def stop_command(
     both: bool = typer.Option(False, "--both", "-b", help="Stop and sanitize ports on BOTH machines"),
 ):
-    """Stop all services and sanitize ports (8000, 8002, 8080, 5555, 18789)."""
+    """Stop all services and sanitize ports in MANAGED_PORTS, including :8087."""
     from loom.gui import CrossPlatformClusterController, MANAGED_PORTS
     render_cluster_banner()
     ctrl = CrossPlatformClusterController(log_callback=lambda msg: console.print(f"[yellow]{msg}[/yellow]"))
@@ -540,38 +540,68 @@ def triage_command(
 
 
 @cli.command("recommend")
-def recommend_command():
-    """Analyze local hardware benchmarks and recommend optimal local & cloud models."""
+def recommend_command(
+    live: bool = typer.Option(
+        False,
+        "--live",
+        help="Run a tiny Ollama speed probe on installed models. Measures speed, not answer quality.",
+    ),
+):
+    """Analyze local hardware fit and static benchmarks; `--live` measures Ollama speed."""
     from rich.table import Table
     from loom.models.recommender import ModelHardwareRecommender
 
     render_cluster_banner()
     with console.status("[bold magenta]Evaluating accelerator benchmarks & memory fit..."):
         recommender = ModelHardwareRecommender()
-        recommendations = recommender.evaluate_hardware_fit()
+        recommendations = recommender.evaluate_hardware_fit(live=live)
 
-    table = Table(title="[bold magenta]Hardware-Matched Model Recommendations & Benchmark Scores[/bold magenta]")
-    table.add_column("Model Preset", style="bold white", width=18)
-    table.add_column("MMLU / Code", style="bright_magenta", justify="center", width=14)
-    table.add_column("Hardware Fit", style="bold cyan", justify="center", width=22)
-    table.add_column("Speed (Est.)", style="bright_green", justify="right", width=14)
-    table.add_column("Status", style="yellow", justify="center", width=14)
-    table.add_column("Architectural Rationale", style="dim white", width=36)
+    table = Table(
+        title="[bold magenta]Hardware-Matched Model Recommendations & Benchmark Scores[/bold magenta]",
+        expand=True,
+    )
+    table.add_column("Model Preset", style="bold white", overflow="fold", no_wrap=False)
+    table.add_column("MMLU / Code / Math", style="bright_magenta", justify="center", overflow="fold")
+    table.add_column("Benchmark", style="dim", justify="center", overflow="fold")
+    table.add_column("Hardware Fit", style="bold cyan", justify="center", overflow="fold")
+    table.add_column("Speed", style="bright_green", justify="right", overflow="fold")
+    table.add_column("Status", style="yellow", justify="center", overflow="fold")
+    table.add_column("Architectural Rationale", style="dim white", overflow="fold")
+
+    def pct(value):
+        return "n/a" if value is None else f"{value:.0f}%"
 
     for r in recommendations:
-        bench_str = f"{r.benchmark.mmlu_score:.0f}% / {r.benchmark.humaneval_coding:.0f}%"
+        bench = r.benchmark
+        bench_str = f"{pct(bench.mmlu_score)} / {pct(bench.humaneval_coding)} / {pct(bench.math_reasoning)}"
+        if not r.benchmark_known:
+            bench_str = "n/a (unknown)"
+        source = r.benchmark_source
+        if r.shares_ollama_digest_with:
+            source += "; shares Ollama digest with " + ", ".join(r.shares_ollama_digest_with)
         status_str = "[green]Installed[/green]" if r.is_installed else "[dim]Not Pulled[/dim]"
+        if r.measured_speed_tps is not None:
+            speed_str = f"{r.measured_speed_tps:.1f} tps measured"
+        else:
+            speed_str = f"{r.estimated_speed_tps:.1f} tps est."
+            if live and r.live_error:
+                speed_str += "; live probe failed"
         table.add_row(
-            r.preset.id,
+            r.preset.id + ("\n" + ", ".join(r.ollama_names) if r.ollama_names else ""),
             bench_str,
+            source,
             r.fit_status,
-            f"{r.estimated_speed_tps:.1f} tps",
+            speed_str,
             status_str,
             r.recommendation_reason,
         )
 
     console.print(table)
-    console.print("\n[dim magenta]To install any recommended model locally: loom pull <model_id>[/dim magenta]")
+    console.print(
+        "\n[dim magenta]Benchmarks are loom-fabric's static table unless marked measured; unknown models are not given placeholder scores. "
+        "Hardware fit uses physical total memory, not currently free VRAM. `loom recommend --live` measures Ollama speed only.[/dim magenta]"
+    )
+    console.print("[dim magenta]To install any recommended model locally: loom pull <model_id>[/dim magenta]")
 
 
 @cli.command("pull")

@@ -150,3 +150,20 @@ Before submitting or ratcheting any code into ClothOS:
 | [`deliverables/desktop/`](file:///c:/Users/natsa/Documents/loom-fabric/deliverables/desktop/) | Ubuntu/macOS-styled Desktop GUI frontend and application windows |
 | [`deliverables/research_library/`](file:///c:/Users/natsa/Documents/loom-fabric/deliverables/research_library/) | Continuous research library harvested from Reddit, GitHub, and arXiv |
 | [`deliverables/releases/`](file:///c:/Users/natsa/Documents/loom-fabric/deliverables/releases/) | Official commercial distributions and release manifests |
+
+> **For the canonical, layered Python‑package directory map, read [`docs/architecture/MAP.md`](docs/architecture/MAP.md).**
+> It is the single source of truth for what lives in `loom/<package>/` and which entry‑point owns each concern.
+> The "7‑layer modular topology" above is preserved; the MAP file tells you which directory name corresponds to each layer.
+
+---
+
+### Law V (added 2026-11-30): Canonical Radix = Base‑16
+
+The runtime arithmetic base defaults to **16 (hexadecimal)** via `LoomSettings.radix_base`. Dozenal (base‑12) remains supported through `loom.radix.dozenal` for backward compatibility but is no longer the primary substrate. See:
+
+- `loom/radix/__init__.py` (canonical API surface)
+- `loom/radix/hexadecimal/` (canonical implementation, promoted from `loom/base16/`)
+- `loom/radix/dozenal/` (legacy, promoted from `loom/base12/`)
+- `loom/base12/`, `loom/base16/` — deprecation shims that re‑export from the canonical locations with `DeprecationWarning`.
+- `LoomSettings.radix_base: int = 16` — the single tunable; `PolymorphicRadixEngine` reads it via `get_settings()`.
+- Tests that locked base‑12 outputs must be updated to lock base‑16 outputs, and the test name should call out the radix (e.g. `test_to_hexadecimal_fraction_terminates`).
