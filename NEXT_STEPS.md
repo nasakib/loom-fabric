@@ -7,30 +7,32 @@
 
 ## Status
 
-- **Phase:** v0.3 refactor complete and under review on PR #2.
+- **Release:** **v0.3.0** merged to `master` (PR #2, merge commit `98d441fe`).
 - **Health:** `pytest tests` -> **417 passed, 0 failed**; `tools/smoke_test.py` -> OK.
+- **CI:** `.github/workflows/core-tests.yml` is green on Windows; it runs the
+  smoke test plus the hermetic core subset (38 tests).
 - **Layout:** sub-package split (`clothos` 12, `si` 7), base-16 radix default,
   lazy compatibility facades, runtime-state prune (~1.4 GB reclaimed).
-- **CI:** `.github/workflows/core-tests.yml` runs the hermetic core on Windows.
 
 ## Done recently
 
-- Green suite: fixed the post-split circular imports and the `parents[2]` root-depth
-  regression across moved modules.
+- Merged the v0.3.0 refactor and tagged `v0.3.0`.
+- Green suite: fixed the post-split circular imports and the `parents[2]`
+  root-depth regression across moved modules.
 - Removed the shared master token from source; `loom.security.get_master_token()`
-  now resolves `LOOM_MASTER_TOKEN`, `.loom_master_token`, or `~/.loom/master_token`.
-- Isolated desktop/startup and sovereign-runtime tests from machine state.
-- Version bumped to **0.3.0** across `pyproject.toml` and `loom.*.__version__`.
+  resolves `LOOM_MASTER_TOKEN`, `.loom_master_token`, or `~/.loom/master_token`.
+- Isolated desktop/startup, sovereign-runtime, OpenCL, and evolution-audit tests
+  from machine state.
 
 ## Next
 
-1. Merge PR #2 and tag `v0.3.0`.
-2. Rotate the fabric token on the running gateway/worker processes and restart
-   them with `LOOM_MASTER_TOKEN` (the old value was public and is compromised).
-3. Provision real model assets: GGUF weights in `loom/clothos_root/models/` and
+1. **Rotate the fabric token on the running services.** A fresh token is already
+   in `.loom_master_token` / `LOOM_MASTER_TOKEN`; restart the gateway and 24/7
+   worker so the old public value stops being accepted.
+2. Provision real model assets: GGUF weights in `loom/clothos_root/models/` and
    `all-MiniLM-L6-v2.onnx` in `loom/clothos_root/embeddings/` (the hashed
    fallback is deterministic but not semantic).
-4. Add hardware-marked tests / a GPU runner before expanding CI past the
-   hermetic core set.
-5. Re-run `python -m tools.clean_runtime_state --include-hidden --yes` after
+3. Add `hardware`-marked tests and a self-hosted GPU runner before expanding CI
+   past the hermetic core set.
+4. Re-run `python -m tools.clean_runtime_state --include-hidden --yes` after
    stopping the 24/7 worker to reap the locked SQLite ledger.
