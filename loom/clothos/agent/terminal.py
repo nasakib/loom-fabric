@@ -1195,7 +1195,7 @@ def clothos_sysinfo():
 
         f"[bold cyan]Host:[/bold cyan] {host} (Node 2 — Orchestrator Decider)\n"
 
-        f"[bold cyan]Kernel:[/bold cyan] ClothOS Polyglot Engine v0.2.0\n"
+        f"[bold cyan]Kernel:[/bold cyan] ClothOS Polyglot Engine v0.3.0\n"
 
         f"[bold cyan]CPU:[/bold cyan] {cpu_info}\n"
 

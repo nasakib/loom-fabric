@@ -95,7 +95,7 @@ def render_cluster_banner() -> None:
     """Renders the Fabric // ClothOS mechanistic terminal banner."""
     banner_text = Text()
     banner_text.append("FABRIC ", style="bold green")
-    banner_text.append("v0.2.0 // ClothOS Agentic Operating System (Loom · Stitch · Torque)\n", style="bold bright_magenta")
+    banner_text.append("v0.3.0 // ClothOS Agentic Operating System (Loom · Stitch · Torque)\n", style="bold bright_magenta")
     banner_text.append("Sovereign Heterogeneous Silicon Architecture — Host Mesh + RISC-V RV64GC/RVV 1.0\n", style="dim white")
     banner_text.append("Topology: ", style="bright_cyan")
     banner_text.append("RTX 3060 (12GB CUDA) + RX 580 (8GB Vulkan) + Ryzen 7 7730U Head (16 vCPUs)\n", style="white")

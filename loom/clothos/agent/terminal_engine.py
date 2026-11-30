@@ -324,7 +324,7 @@ class TerminalTaskEngine:
         summary = {
             "os": "Windows 11 Enterprise (ClothOS Sovereign Substrate)",
             "host": host,
-            "kernel": "ClothOS Polyglot Engine v0.2.0",
+            "kernel": "ClothOS Polyglot Engine v0.3.0",
             "cpu": cpu_info,
             "memory_total": ram_info,
             "cluster_mesh": "Node 1 (skyTech Dual-GPU) ⟵2.5GbE⟶ Node 2 (Ryzen 7 Orchestrator)",
