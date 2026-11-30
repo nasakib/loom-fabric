@@ -1,14 +1,36 @@
-"""
-Sub-package: ``loom.clothos.personas``.
+"""Sub-package: ``loom.clothos.personas`` (lazy-loaded).
 
-See :mod:`loom.clothos` for the public re-exports. Each individual
-module under this sub-package can also be imported directly.
+Modules are reachable at their canonical paths
+(``loom.clothos.personas.<module>``).  This package used to perform
+eager ``from ... import *`` for every module, which closed circular-import
+cycles with the ``loom.clothos.*`` compatibility shims until Python
+reported "partially initialized module".  The PEP 562 resolver below
+defers each import until the attribute is actually accessed.
 """
 from __future__ import annotations
 
-from loom.clothos.personas.brand import *  # noqa: F401,F403
-from loom.clothos.personas.theme import *  # noqa: F401,F403
-from loom.clothos.personas.muse import *  # noqa: F401,F403
-from loom.clothos.personas.jarvis import *  # noqa: F401,F403
-from loom.clothos.personas.wcos import *  # noqa: F401,F403
-from loom.clothos.personas.wcoss import *  # noqa: F401,F403
+import importlib as _importlib
+
+
+_SUBMODULES = (
+    "brand",
+    "theme",
+    "muse",
+    "jarvis",
+    "wcos",
+    "wcoss",
+)
+
+
+def __getattr__(name: str):
+    """Resolve a sub-module (or mapped legacy symbol) lazily (PEP 562)."""
+    if name in _SUBMODULES:
+        return _importlib.import_module(f"loom.clothos.personas.{name}")
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__():
+    return sorted(_SUBMODULES)
+
+
+__all__ = list(_SUBMODULES)

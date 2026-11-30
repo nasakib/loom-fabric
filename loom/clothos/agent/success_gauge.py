@@ -45,7 +45,7 @@ from typing import Any, Dict, List, Optional
 # every visited module in the chain above has finished bootstrapping.
 
 logger = logging.getLogger("loom.clothos.clothos/agent/success_gauge")
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 
 
 @dataclass
@@ -322,7 +322,7 @@ class SuccessGauge:
         except Exception:
             pass
 
-        out_path = WORKSPACE_ROOT / "clothos_root" / "var" / "log" / "success_gauge.json"
+        out_path = WORKSPACE_ROOT / "loom" / "clothos_root" / "var" / "log" / "success_gauge.json"
         try:
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_text(data, encoding="utf-8")

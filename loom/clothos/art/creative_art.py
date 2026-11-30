@@ -33,7 +33,7 @@ import httpx
 
 logger = logging.getLogger("clothos.creative_art")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 ART_DIR = WORKSPACE_ROOT / "artifacts" / "art"
 DELIVERABLE_ART_DIR = WORKSPACE_ROOT / "deliverables" / "art"
 GALLERY_FILE = WORKSPACE_ROOT / ".loom_art_gallery.json"
@@ -871,6 +871,12 @@ try {{
             width=int(spec.get("width", 1024)),
             height=int(spec.get("height", 1024)),
             hue=spec.get("palette_hue"),
+            watermark=(
+                f"Signal: f_CPU={signals['cpu_clock_ghz']}GHz | "
+                f"DDR4={signals['memory_bus_transfer_mts']}MT/s | "
+                f"Gamma={signals['carrier_gamma_hz']}Hz | "
+                f"Kuramoto r={signals['kuramoto_order_r']:.3f}"
+            ),
         )
 
         png_path = Path(vis_res["png_file"])

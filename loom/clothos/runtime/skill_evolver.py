@@ -33,8 +33,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("loom.clothos.clothos/runtime/skill_evolver")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
-SKILLS_DIR = WORKSPACE_ROOT / "clothos_root" / "skills"
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
+SKILLS_DIR = WORKSPACE_ROOT / "loom" / "clothos_root" / "skills"
 SKILLS_INDEX_FILE = SKILLS_DIR / ".skills_index.json"
 PATTERNS_FILE = WORKSPACE_ROOT / ".clothos_learned_patterns.json"
 MAX_LEGACY_SPAM_LOAD = 25

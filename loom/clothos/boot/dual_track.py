@@ -30,7 +30,7 @@ from loom.clothos.x86_hal_emulator import X86HalEmulator, X86CpuMode
 
 logger = logging.getLogger("loom.clothos.clothos/boot/dual_track")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 DELIVERABLES_DIR = WORKSPACE_ROOT / "deliverables" / "bootable_images"
 
 

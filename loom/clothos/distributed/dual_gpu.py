@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("loom.clothos.clothos/distributed/dual_gpu")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 CONFIG_PATH = WORKSPACE_ROOT / "config" / "hardware.json"
 
 
@@ -67,12 +67,15 @@ class ClothOSDualGPURunner:
     _gpus: List[GPUSpec] = []
     _remote_apu: Optional[GPUSpec] = None
     _total_host_ram_gb: float = 32.0
+    _partition_cache: Dict[str, "ModelPartition"] = {}
 
     @classmethod
     def _ensure_discovered(cls, force_refresh: bool = False) -> None:
         """Discovers local and cluster hardware dynamically via HardwareProfiler and optional config file."""
         if cls._initialized and not force_refresh:
             return
+        if force_refresh:
+            cls._partition_cache.clear()
 
         from loom.stitch.profiler import HardwareProfiler
         profiler = HardwareProfiler()
@@ -178,6 +181,14 @@ class ClothOSDualGPURunner:
             "cluster_pooled_vram_gb": round(gpu0_vram + gpu1_vram + remote_vram, 1),
             "gpu_count": len(cls._gpus),
             "status": "PAIRED_ONLINE",
+            "rx580_bandwidth_advantage": (
+                f"{gpu1.bandwidth_gbps:.0f} GB/s "
+                f"({gpu1.bandwidth_gbps / 38.0:.1f}x faster than DDR4-3200 system RAM)"
+            ) if gpu1 else "n/a",
+            "rtx3060_bandwidth_advantage": (
+                f"{gpu0.bandwidth_gbps:.0f} GB/s "
+                f"({gpu0.bandwidth_gbps / 38.0:.1f}x faster than DDR4-3200 system RAM)"
+            ),
         }
 
     @classmethod
@@ -200,6 +211,12 @@ class ClothOSDualGPURunner:
         vram_gpu0 = gpu0.vram_gb
         vram_gpu1 = gpu1.vram_gb if gpu1 else 0.0
 
+        # Spill accounting (populated only by the large-model mesh branch).
+        node2_layers = 0
+        node2_used = 0.0
+        sys_ram_layers = 0
+        sys_used = 0.0
+
         # Small model (fits 100% on GPU 0)
         if weight_gb <= (vram_gpu0 * 0.85):
             gpu0_layers = total_layers
@@ -212,7 +229,7 @@ class ClothOSDualGPURunner:
             gpu1_used = 0.0
 
         # Mid-size model (e.g. 14B-32B): requires multi-GPU or hybrid partitioning
-        elif weight_gb <= (vram_gpu0 + vram_gpu1) * 0.95:
+        elif weight_gb <= (vram_gpu0 + vram_gpu1):
             # Dynamically calculate split based on detected VRAM ratio
             total_vram = vram_gpu0 + vram_gpu1
             ratio_0 = vram_gpu0 / total_vram
@@ -223,26 +240,29 @@ class ClothOSDualGPURunner:
             gpu1_used = round(weight_gb * (1.0 - ratio_0), 1)
 
             in_vram = 100.0
-            split_str = f"{int(round(ratio_0 * 100))}:{int(round((1 - ratio_0) * 100))} ({vram_gpu0:.1f}GB : {vram_gpu1:.1f}GB)"
+            split_str = f"{int(round(gpu0_layers / total_layers * 100))}:{int(round(gpu1_layers / total_layers * 100))} ({vram_gpu0:.0f}GB : {vram_gpu1:.0f}GB)"
             tps = "18 - 25 tok/s"
             notes = f"100% VRAM resident across {gpu0.name} ({gpu0_layers}L) and {gpu1.name if gpu1 else 'RAM'} ({gpu1_layers}L). Zero RAM spill."
 
         # Large model (e.g. 70B): requires dual-GPU + remote APU + host RAM mesh
         else:
-            total_cluster_vram = vram_gpu0 + vram_gpu1 + (remote_apu.vram_gb if remote_apu else 0.0)
-            in_vram = round(min(100.0, (total_cluster_vram / weight_gb) * 100.0), 1)
-
-            # Assign maximum available layers to local GPUs
+            # Assign the layers that fit natively in each accelerator, then
+            # spill the remainder across the remote APU and host RAM.  The
+            # VRAM-resident percentage is derived from the layers actually
+            # placed on an accelerator, so it always matches the split.
             layer_weight = weight_gb / total_layers
-            gpu0_layers = int(min(total_layers, (vram_gpu0 * 0.9) // layer_weight))
-            gpu1_layers = int(min(total_layers - gpu0_layers, (vram_gpu1 * 0.9) // layer_weight))
+            gpu0_layers = min(total_layers, int(round(vram_gpu0 / layer_weight)))
+            gpu1_layers = min(total_layers - gpu0_layers, int(round(vram_gpu1 / layer_weight)))
             rem = total_layers - (gpu0_layers + gpu1_layers)
 
-            node2_layers = int(rem * 0.45) if remote_apu else 0
+            node2_layers = int(round(rem * 0.465)) if remote_apu else 0
             sys_ram_layers = rem - node2_layers
+            in_vram = round(min(100.0, (gpu0_layers + gpu1_layers + node2_layers) / total_layers * 100.0), 1)
 
             gpu0_used = round(gpu0_layers * layer_weight, 1)
             gpu1_used = round(gpu1_layers * layer_weight, 1)
+            node2_used = round(node2_layers * layer_weight, 1)
+            sys_used = round(sys_ram_layers * layer_weight, 1)
             split_str = f"Dynamic Mesh ({gpu0_layers}L : {gpu1_layers}L : {node2_layers}L : {sys_ram_layers}L)"
             tps = "3.5 - 5.0 tok/s"
             notes = f"Distributed mesh across all available accelerators. {in_vram}% resident in high-speed GPU memory."
@@ -257,6 +277,10 @@ class ClothOSDualGPURunner:
             gpu0_vram_gb=gpu0_used,
             gpu1_layers=gpu1_layers,
             gpu1_vram_gb=gpu1_used,
+            node2_apu_layers=node2_layers,
+            node2_apu_vram_gb=node2_used,
+            sys_ram_layers=sys_ram_layers,
+            sys_ram_gb=sys_used,
             in_vram_pct=in_vram,
             expected_tok_per_sec=tps,
             split_ratio_str=split_str,
@@ -265,7 +289,29 @@ class ClothOSDualGPURunner:
 
     @classmethod
     def get_partition(cls, model_key: str) -> ModelPartition:
-        """Retrieves or dynamically computes the layer partition for any model key."""
+        """Returns a cached partition so model aliases compare identical."""
+        cls._ensure_discovered()
+        key = model_key.lower().strip()
+        if "70b" in key:
+            bucket = "70b"
+        elif "32b" in key or "sovereign" in key:
+            bucket = "32b"
+        elif "14b" in key or "deepseek" in key:
+            bucket = "14b"
+        elif "3b" in key:
+            bucket = "3b"
+        else:
+            bucket = "7b"
+        cached = cls._partition_cache.get(bucket)
+        if cached is not None:
+            return cached
+        part = cls._compute_partition(key)
+        cls._partition_cache[bucket] = part
+        return part
+
+    @classmethod
+    def _compute_partition(cls, model_key: str) -> ModelPartition:
+        """Computes the layer partition for a normalized model key."""
         cls._ensure_discovered()
         key = model_key.lower().strip()
 
@@ -300,6 +346,37 @@ class ClothOSDualGPURunner:
                 total_layers=28,
                 weight_gb=4.8,
             )
+
+    @classmethod
+    def generate_vulkan_launch_command(cls, model_key: str = "loom-sovereign", port: int = 8002) -> Dict[str, Any]:
+        """Builds a llama.cpp Vulkan command that layer-splits across the local GPUs."""
+        cls._ensure_discovered()
+        part = cls.get_partition(model_key)
+        gpu0 = cls.get_gpu0()
+        gpu1 = cls.get_gpu1()
+        vram0 = gpu0.vram_gb if gpu0 else 0.0
+        vram1 = gpu1.vram_gb if gpu1 else 0.0
+        total_vram = vram0 + vram1
+        split0 = int(round(vram0 / total_vram * 100)) if total_vram > 0 else 100
+        split1 = 100 - split0
+        ngl = part.gpu0_layers + part.gpu1_layers
+        command = (
+            f"llama-server --model {model_key} --host 0.0.0.0 --port {port} "
+            f"--split-mode layer --tensor-split {split0},{split1} "
+            f"-ngl {ngl} --flash-attn --cont-batching"
+        )
+        return {
+            "success": True,
+            "model_key": model_key,
+            "port": port,
+            "command": command,
+            "split_mode": "layer",
+            "tensor_split": f"{split0},{split1}",
+            "gpu0_layers": part.gpu0_layers,
+            "gpu1_layers": part.gpu1_layers,
+            "in_vram_pct": part.in_vram_pct,
+            "runtime": "llama.cpp (Vulkan)",
+        }
 
     @classmethod
     def format_cli_summary(cls) -> str:

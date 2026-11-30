@@ -31,7 +31,7 @@ from loom.clothos.dual_track_boot_builder import dual_track_boot_builder
 
 logger = logging.getLogger("loom.clothos.diagnostics")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 
 
 @dataclass

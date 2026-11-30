@@ -29,7 +29,7 @@ from loom.clothos.fs import cloth_fs
 
 logger = logging.getLogger("loom.clothos.users")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 
 
 @dataclass

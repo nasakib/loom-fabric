@@ -1,17 +1,39 @@
-"""
-Sub-package: ``loom.clothos.art``.
+"""Sub-package: ``loom.clothos.art`` (lazy-loaded).
 
-See :mod:`loom.clothos` for the public re-exports. Each individual
-module under this sub-package can also be imported directly.
+Modules are reachable at their canonical paths
+(``loom.clothos.art.<module>``).  This package used to perform
+eager ``from ... import *`` for every module, which closed circular-import
+cycles with the ``loom.clothos.*`` compatibility shims until Python
+reported "partially initialized module".  The PEP 562 resolver below
+defers each import until the attribute is actually accessed.
 """
 from __future__ import annotations
 
-from loom.clothos.art.differential import *  # noqa: F401,F403
-from loom.clothos.art.explainer import *  # noqa: F401,F403
-from loom.clothos.art.learning import *  # noqa: F401,F403
-from loom.clothos.art.cad_kernel import *  # noqa: F401,F403
-from loom.clothos.art.creative_art import *  # noqa: F401,F403
-from loom.clothos.art.visualizer import *  # noqa: F401,F403
-from loom.clothos.art.multimodal_synth import *  # noqa: F401,F403
-from loom.clothos.art.ui_designer import *  # noqa: F401,F403
-from loom.clothos.art.ui_progress import *  # noqa: F401,F403
+import importlib as _importlib
+
+
+_SUBMODULES = (
+    "differential",
+    "explainer",
+    "learning",
+    "cad_kernel",
+    "creative_art",
+    "visualizer",
+    "multimodal_synth",
+    "ui_designer",
+    "ui_progress",
+)
+
+
+def __getattr__(name: str):
+    """Resolve a sub-module (or mapped legacy symbol) lazily (PEP 562)."""
+    if name in _SUBMODULES:
+        return _importlib.import_module(f"loom.clothos.art.{name}")
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__():
+    return sorted(_SUBMODULES)
+
+
+__all__ = list(_SUBMODULES)

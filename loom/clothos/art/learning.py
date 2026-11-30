@@ -29,7 +29,7 @@ from dataclasses import dataclass, field, asdict
 
 logger = logging.getLogger("loom.clothos.art_learning")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 ART_DIR = WORKSPACE_ROOT / "data" / "art"
 LEDGER_PATH = WORKSPACE_ROOT / ".loom_art_learning_ledger.jsonl"
 

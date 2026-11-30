@@ -46,7 +46,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("clothos.art_differential")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 ART_DIR = WORKSPACE_ROOT / "artifacts" / "art"
 DELIVERABLE_ART_DIR = WORKSPACE_ROOT / "deliverables" / "art"
 GALLERY_DIR = WORKSPACE_ROOT / "artifacts" / "art_gallery"

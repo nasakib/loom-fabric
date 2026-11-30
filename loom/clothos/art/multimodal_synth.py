@@ -293,6 +293,7 @@ def synthesize_high_res_image(
     width: int = 1024,
     height: int = 1024,
     hue: Optional[float] = None,
+    watermark: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Renders high-resolution PNG, WEBP, and companion parametric SVG."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -339,8 +340,9 @@ def synthesize_high_res_image(
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">\n'
         f'<rect width="400" height="300" fill="#060913"/>\n'
         + "\n".join(svg_elems)
-        + f'\n<text x="14" y="286" fill="#cbd5e1" font-family="monospace" font-size="10">{safe_title} [{chosen_algo}]</text>\n'
-        f'</svg>'
+        + f'\n<text x="14" y="272" fill="#38bdf8" font-family="monospace" font-size="9">{safe_title} [{chosen_algo}]</text>\n'
+        + (f'<text x="14" y="287" fill="#94a3b8" font-family="monospace" font-size="7">{watermark}</text>\n' if watermark else '')
+        + '</svg>'
     )
     svg_path.write_text(svg_content, encoding="utf-8")
 

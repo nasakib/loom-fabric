@@ -165,6 +165,14 @@ platforms/**/target/
 
 # Transient JS scripts that were accidentally committed at the repo root during
 # debug sessions. Never tracked. Delete with `python -m tools.clean_runtime_state`.
+
+# Runtime state generated under the loom/ tree by autonomous cycles/tests
+loom/clothos_root/
+loom/deliverables/art/
+loom/deliverables/diagnostics/
+loom/data/crystallized_vault/
+loom/data/distillation_curriculum.jsonl
+
 temp_script_*.js
 test_script_*.js
 val_script_*.js

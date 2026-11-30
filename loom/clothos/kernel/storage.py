@@ -44,7 +44,7 @@ from pydantic import BaseModel, Field
 
 logger = logging.getLogger("loom.clothos.clothos/kernel/storage")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 
 
 class StorageVolume(BaseModel):

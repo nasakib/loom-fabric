@@ -28,7 +28,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("loom.clothos.clothos/riscv/migration")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 
 
 class RISCVExtension(str, Enum):

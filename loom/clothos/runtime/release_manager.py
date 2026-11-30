@@ -32,7 +32,7 @@ from loom.clothos.x86_hal_emulator import X86HalEmulator
 
 logger = logging.getLogger("loom.clothos.clothos/runtime/release_manager")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 RELEASES_ROOT = WORKSPACE_ROOT / "deliverables" / "releases"
 
 

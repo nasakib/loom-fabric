@@ -38,7 +38,7 @@ class OSResearchHarvester:
         return cls._instance
 
     def __init__(self, workspace_root: Optional[Path] = None):
-        self.workspace_root = workspace_root or Path(__file__).resolve().parent.parent.parent
+        self.workspace_root = workspace_root or Path(__file__).resolve().parents[3]
         self.research_dir = self.workspace_root / "deliverables" / "research_library"
         self.research_dir.mkdir(parents=True, exist_ok=True)
         self.findings_file = self.research_dir / "harvested_os_citations.jsonl"
@@ -66,7 +66,7 @@ class OSResearchHarvester:
 
         try:
             from playwright.sync_api import sync_playwright
-            os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(self.workspace_root / "clothos_root" / "browsers")
+            os.environ["PLAYWRIGHT_BROWSERS_PATH"] = str(self.workspace_root / "loom" / "clothos_root" / "browsers")
 
             with sync_playwright() as p:
                 browser = p.chromium.launch(headless=True)

@@ -72,7 +72,7 @@ from rich.table import Table
 
 console = Console(force_terminal=True, legacy_windows=False)
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 
 PATTERNS_FILE = WORKSPACE_ROOT / ".clothos_learned_patterns.json"
 

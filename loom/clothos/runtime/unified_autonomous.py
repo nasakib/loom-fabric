@@ -100,7 +100,7 @@ from loom.torque.enclave import TorqueEnclave
 logger = logging.getLogger("clothos.unified_autonomous_engine")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [ClothOS Engine]: %(message)s")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 PEER_IP = "192.168.99.2"
 TOKEN = "G-GzcZEzqteW241i720XeH5UNT73T6qk"
 
@@ -226,6 +226,7 @@ class ClothOSUnifiedAutonomousEngine:
             "last_log_message": "Initialized ClothOS Unified Autonomous Engine",
         }
         self._pending_healing_distillation_pairs: List[Dict[str, Any]] = []
+        self._crystallized_skill_ids: set = set()
         self.problems_resolved_and_crystallized: int = 0
         self._load_state()
 
@@ -454,8 +455,11 @@ class ClothOSUnifiedAutonomousEngine:
         skill_id = f"skill_heal_{prob_hash}"
 
         # Deduplicate: skip redundant re-crystallization if skill already exists
+        # Deduplicate only within this engine run: a fresh runtime still wants
+        # the verified resolution queued for model distillation even when the
+        # skill file survived a restart on disk.
         existing = self.skill_evolver.get_skill(skill_id)
-        if existing:
+        if existing and skill_id in self._crystallized_skill_ids:
             return {"memory_id": memory_id, "skill_id": skill_id, "staged_for_distillation": False, "already_known": True}
 
         # 1. Compute dense semantic attractor vector via Sovereign Runtime (all-MiniLM-L6-v2)
@@ -508,6 +512,7 @@ class ClothOSUnifiedAutonomousEngine:
             "source": "SELF_HEALING_CRYSTALLIZATION",
         }
         self._pending_healing_distillation_pairs.append(pair)
+        self._crystallized_skill_ids.add(skill_id)
         self.problems_resolved_and_crystallized += 1
         self.stats["problems_crystallized"] = self.problems_resolved_and_crystallized
         logger.info(f"💎 [Memory Crystallized & Staged]: Stored resolution for '{norm_problem[:40]}' -> Distillation queue.")

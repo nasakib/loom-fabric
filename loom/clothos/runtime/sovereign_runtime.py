@@ -10,13 +10,15 @@ Integrates vendored offline capabilities into ClothOS:
 import os
 import sys
 import asyncio
+import hashlib
+import re
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 import numpy as np
 
 # Ensure clothos_root paths
-WORKSPACE_ROOT = Path(__file__).resolve().parent.parent.parent
-CLOTHOS_ROOT = WORKSPACE_ROOT / "clothos_root"
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
+CLOTHOS_ROOT = WORKSPACE_ROOT / "loom" / "clothos_root"
 MODELS_DIR = CLOTHOS_ROOT / "models"
 BROWSERS_DIR = CLOTHOS_ROOT / "browsers"
 VOICE_DIR = CLOTHOS_ROOT / "voice"
@@ -158,8 +160,18 @@ class ClothOSSovereignRuntime:
                     self._vocab[line.strip()] = idx
 
     def embed_text(self, text: str) -> np.ndarray:
-        """Computes a 384-dimensional dense semantic embedding vector."""
-        self._init_onnx_embeddings()
+        """Computes a 384-dimensional dense semantic embedding vector.
+
+        Uses the vendored ONNX MiniLM model when present; otherwise falls back to
+        a deterministic hashed n-gram encoder so offline/air-gapped installs still
+        produce stable, comparable 384-dim vectors.
+        """
+        try:
+            self._init_onnx_embeddings()
+            if self._onnx_session is None:
+                raise RuntimeError("ONNX session unavailable")
+        except Exception:
+            return self._hashed_embed_text(text)
 
         # Tokenize (fallback whitespace + wordpiece hashing if full tokenizer absent)
         tokens = [101]  # [CLS]
@@ -192,6 +204,27 @@ class ClothOSSovereignRuntime:
         # L2 normalize
         norm = np.linalg.norm(pooled, axis=1, keepdims=True)
         return (pooled / np.clip(norm, a_min=1e-12, a_max=None))[0]
+
+    def _hashed_embed_text(self, text: str, dim: int = 384) -> np.ndarray:
+        """Deterministic 384-dim hashed n-gram embedding (ONNX-free fallback)."""
+        vec = np.zeros(dim, dtype=np.float64)
+        words = re.findall(r"[a-z0-9]+", text.lower())
+        features: List[tuple] = []
+        for word in words:
+            features.append((word, 1.0))
+            padded = f"#{word}#"
+            for i in range(len(padded) - 2):
+                features.append((padded[i:i + 3], 0.35))
+        for feature, weight in features:
+            digest = hashlib.blake2b(feature.encode("utf-8"), digest_size=8).digest()
+            idx = int.from_bytes(digest[:4], "little") % dim
+            sign = 1.0 if digest[4] & 1 else -1.0
+            vec[idx] += sign * weight
+        norm = float(np.linalg.norm(vec))
+        if norm <= 1e-12:
+            vec[0] = 1.0
+            norm = 1.0
+        return vec / norm
 
     def semantic_similarity(self, query: str, documents: List[str]) -> List[Dict[str, Any]]:
         """Ranks documents by cosine similarity against query using local ONNX embeddings."""

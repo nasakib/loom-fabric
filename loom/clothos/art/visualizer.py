@@ -59,7 +59,7 @@ from rich.text import Text
 from rich.align import Align
 
 console = Console(force_terminal=True, color_system="auto")
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 
 
 def load_live_telemetry() -> Dict[str, Any]:

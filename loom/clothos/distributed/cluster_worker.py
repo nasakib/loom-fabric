@@ -36,7 +36,7 @@ import httpx
 
 logger = logging.getLogger("loom.clothos.clothos/distributed/cluster_worker")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 DOCUMENTS_ROOT = WORKSPACE_ROOT.parent
 
 PEER_NODE1_IP = "192.168.99.1"
@@ -231,7 +231,7 @@ class ClothOSClusterWorker:
                 ray.init(address="192.168.99.2:6379", ignore_reinit_error=True)
 
             # Export ratified directive
-            directive_file = WORKSPACE_ROOT / "clothos_root" / "etc" / "clothos" / "master_directive.json"
+            directive_file = WORKSPACE_ROOT / "loom" / "clothos_root" / "etc" / "clothos" / "master_directive.json"
             if directive_file.exists():
                 content = directive_file.read_text(encoding="utf-8")
 

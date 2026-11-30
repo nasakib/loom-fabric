@@ -70,7 +70,7 @@ class SelfTeacher:
     """Enables ClothOS to inspect its own tool registry, teach itself workflows, and persist learned SOPs."""
 
     def __init__(self, workspace_root: Path):
-        self.workspace_root = workspace_root
+        self.workspace_root = Path(workspace_root)
         self.patterns_file = self.workspace_root / ".clothos_learned_patterns.json"
         self.learned_patterns: Dict[str, Any] = self._load_patterns()
 

@@ -42,7 +42,7 @@ from loom.clothos.success_gauge import SuccessGauge, success_gauge
 
 logger = logging.getLogger("loom.clothos.evolution")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 LEDGER_PATH = WORKSPACE_ROOT / ".loom_evolution_ledger.json"
 
 
@@ -137,13 +137,19 @@ assert val > 0
             from loom.clothos.useful_work_engine import useful_work_engine
             audit = useful_work_engine.run_code_quality_audit(force=False, min_interval_s=300.0)
             if audit:
-                syntax_errs = len(audit.get("syntax_errors", []))
+                # Only this repository's files determine the loom-fabric SCI;
+                # sibling repos are audited for the 24/7 dashboard but must not
+                # depress this project's coherence score.
+                syntax_errs = len([
+                    e for e in audit.get("syntax_errors", [])
+                    if str(e.get("file", "")).startswith("loom-fabric")
+                ])
                 tests_failed += syntax_errs
                 actions.append(
                     f"Codebase AST/syntax audit checked {audit.get('files_checked', 0)} files ({syntax_errs} syntax errors)."
                 )
             test_suite_res = useful_work_engine.run_rotating_test_audit(force=False, min_interval_s=180.0)
-            if test_suite_res:
+            if test_suite_res and test_suite_res.get("project") == "loom-fabric":
                 tests_passed += int(test_suite_res.get("passed", 0))
                 tests_failed += int(test_suite_res.get("failed", 0)) + int(test_suite_res.get("errors", 0))
                 actions.append(

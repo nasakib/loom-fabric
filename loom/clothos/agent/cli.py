@@ -596,9 +596,28 @@ except ImportError:
 
     class CurrentlyDoing:
 
+        _details = {}
+
         @classmethod
 
-        def set(cls, task_desc, phase="EXEC"): pass
+        def set(cls, task_desc, phase="EXEC", drillbit=None, sub_goal=None, target=None, hardware=None, storage_tier=None, metrics=None, steering=None, **extra_details):
+            cls._details = {"sub_goal": sub_goal, "target": target, "hardware": hardware, "storage_tier": storage_tier, "metrics": metrics, "steering": steering, **extra_details}
+
+        @classmethod
+
+        def update_details(cls, **kwargs): cls._details.update(kwargs)
+
+        @classmethod
+
+        def set_drillbit(cls, drillbit_name): pass
+
+        @classmethod
+
+        def get_drillbit(cls): return "Loom Sovereign"
+
+        @classmethod
+
+        def get_details(cls): return dict(cls._details)
 
         @classmethod
 
@@ -631,6 +650,20 @@ except ImportError:
         @classmethod
 
         def render_panel(cls): return "Currently Idle"
+
+        @classmethod
+
+        def render_glow_panel(cls, drillbit=None, step=None):
+            from rich.panel import Panel
+            return Panel(cls.get(), title="CLOTHOS COGNITIVE AURA")
+
+        @classmethod
+
+        def render_compact_shimmer_bar(cls, drillbit=None, step=None): return cls.render_glow_panel(drillbit=drillbit, step=step)
+
+        @classmethod
+
+        def get_glow_badge(cls): return f"CURRENT: {cls.get()}"
 
 try:
 
@@ -3081,23 +3114,25 @@ class ToolRegistry:
 
         self.mode = ExecutionMode.FULL_ACCESS
 
-        self.sandbox = SandboxManager(workspace_root)
+        root = self.workspace_root
 
-        self.polyglot = PolyglotEngine(workspace_root, self.sandbox)
+        self.sandbox = SandboxManager(root)
 
-        self.runner = AutonomousTaskRunner(workspace_root) if HAS_TRAVERSER_AND_RISCV else None
+        self.polyglot = PolyglotEngine(root, self.sandbox)
 
-        self.brain = AgenticBrainFramework(workspace_root) if HAS_AGENTIC_BRAIN else None
+        self.runner = AutonomousTaskRunner(root) if HAS_TRAVERSER_AND_RISCV else None
 
-        self.jarvis = JarvisAssistant(workspace_root) if HAS_JARVIS else None
+        self.brain = AgenticBrainFramework(root) if HAS_AGENTIC_BRAIN else None
 
-        self.trainer = SelfTrainingKnowledgeEngine(workspace_root) if HAS_SELF_TRAINING else None
+        self.jarvis = JarvisAssistant(root) if HAS_JARVIS else None
 
-        self.art_engine = ArtLearningFeedbackEngine(workspace_root, trainer=self.trainer) if HAS_ART_LEARNING else None
+        self.trainer = SelfTrainingKnowledgeEngine(root) if HAS_SELF_TRAINING else None
 
-        self.delegator = AutonomousTaskDelegator(workspace_root, tools_executor=self.execute) if HAS_DELEGATOR else None
+        self.art_engine = ArtLearningFeedbackEngine(root, trainer=self.trainer) if HAS_ART_LEARNING else None
 
-        self.terminal_engine = TerminalTaskEngine(workspace_root, sandbox=self.sandbox, mode_getter=lambda: self.mode) if HAS_TERMINAL_ENGINE else None
+        self.delegator = AutonomousTaskDelegator(root, tools_executor=self.execute) if HAS_DELEGATOR else None
+
+        self.terminal_engine = TerminalTaskEngine(root, sandbox=self.sandbox, mode_getter=lambda: self.mode) if HAS_TERMINAL_ENGINE else None
 
         self.tools: Dict[str, Dict[str, Any]] = {}
 
@@ -5054,7 +5089,7 @@ class ToolRegistry:
             try:
                 head.temperature = temperature
                 head.max_tokens = max_tokens
-                result_text = head.chat(messages, timeout=15.0)
+                result_text = head.query(messages, timeout=15.0, needed=False)
             finally:
                 head.temperature = orig_temp
                 head.max_tokens = orig_tokens
@@ -7538,7 +7573,7 @@ class ToolRegistry:
 
             return {"error": "Self-training knowledge engine unavailable."}
 
-        report = self.trainer.execute_complete_self_training_cycle()
+        report = self.trainer.execute_complete_self_training_cycle(force_novel=True)
 
         return asdict(report) if hasattr(report, "__dataclass_fields__") else report
 

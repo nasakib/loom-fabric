@@ -36,7 +36,7 @@ import httpx
 
 logger = logging.getLogger("loom.clothos.useful_work")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 DOCUMENTS_ROOT = WORKSPACE_ROOT.parent
 
 
@@ -463,10 +463,17 @@ class UsefulComputeWorkEngine:
             return None
 
         cursor = int(self.state.get("test_cursor", 0))
+        # Never spawn a subprocess for the module that is currently executing:
+        # inside the pytest suite that would recursively re-run the same file
+        # (and time out), poisoning the evolution SCI with a fake failure.
+        current_test = os.environ.get("PYTEST_CURRENT_TEST", "")
+        current_file = current_test.split("::")[0].replace("\\", "/").strip()
         chosen: Optional[Tuple[str, str, str, Path, Path]] = None
         for offset in range(len(ROTATING_TEST_TARGETS)):
             idx = (cursor + offset) % len(ROTATING_TEST_TARGETS)
             proj_name, rel_target, label = ROTATING_TEST_TARGETS[idx]
+            if current_file and rel_target.replace("\\", "/").strip() == current_file:
+                continue
             proj_dir = self.workspace_root if proj_name == "loom-fabric" else (self.documents_root / proj_name)
             target_path = proj_dir / rel_target
             if target_path.exists():

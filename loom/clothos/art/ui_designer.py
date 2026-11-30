@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("loom.clothos.clothos/art/ui_designer")
 
-DESIGN_STATE_PATH = Path(__file__).resolve().parents[2] / ".loom_ui_design_state.json"
+DESIGN_STATE_PATH = Path(__file__).resolve().parents[3] / ".loom_ui_design_state.json"
 
 
 @dataclass

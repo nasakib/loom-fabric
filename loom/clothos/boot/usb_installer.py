@@ -35,7 +35,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("loom.clothos.clothos/boot/usb_installer")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 DELIVERABLES_DIR = WORKSPACE_ROOT / "deliverables" / "bootable_images"
 
 
