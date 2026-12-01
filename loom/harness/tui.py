@@ -13,9 +13,10 @@ from textual import work
 from textual.app import App, ComposeResult
 from textual.widgets import Footer, Header, Input, RichLog, Static
 
+from loom import brand
 from loom.harness.agent import AgentError, HarnessAgent
 from loom.harness.config import HarnessConfig
-from loom.harness.provider import OllamaProvider, ProviderError
+from loom.harness.provider import ProviderError, build_provider
 from loom.harness.session import Session, SessionStore
 from loom.harness.tools import ToolError, WorkspaceTools
 
@@ -23,8 +24,8 @@ from loom.harness.tools import ToolError, WorkspaceTools
 class LoomTUI(App[None]):
     """Interactive coding session with a scrolling transcript."""
 
-    TITLE = "Loom"
-    SUB_TITLE = "ClothOS harness"
+    TITLE = brand.PRODUCT
+    SUB_TITLE = f"{brand.COMPANY} · {brand.TAGLINE}"
     BINDINGS = [
         ("ctrl+q", "quit", "Quit"),
         ("ctrl+l", "clear_log", "Clear"),
@@ -34,18 +35,18 @@ class LoomTUI(App[None]):
     #status {
         height: 1;
         padding: 0 1;
-        background: $boost;
-        color: $text;
+        background: #2A1F45;
+        color: #D9CFFF;
     }
     #log {
         height: 1fr;
-        border: round $primary;
+        border: round #7C5CFF;
         padding: 0 1;
     }
     #prompt {
         dock: bottom;
         height: 3;
-        border: tall $primary;
+        border: tall #7C5CFF;
     }
     """
 
@@ -62,7 +63,7 @@ class LoomTUI(App[None]):
         yield Header(show_clock=True)
         yield Static(self._status_text(), id="status")
         yield RichLog(id="log", wrap=True, markup=True, highlight=False)
-        yield Input(placeholder="Ask Loom, or /help", id="prompt")
+        yield Input(placeholder=f"Ask {brand.PRODUCT}, or /help", id="prompt")
         yield Footer()
 
     def on_mount(self) -> None:
@@ -72,7 +73,8 @@ class LoomTUI(App[None]):
 
     def _status_text(self) -> str:
         return (
-            f"model [bold]{escape(self.config.model)}[/]  "
+            f"provider [bold]{escape(self.config.provider)}[/]  "
+            f"model [bold]{escape(self.config.active_model)}[/]  "
             f"permission [bold]{self.config.permission}[/]  "
             f"workspace [dim]{escape(str(self.config.workspace))}[/]"
         )
@@ -86,14 +88,15 @@ class LoomTUI(App[None]):
     def _ensure_agent(self) -> HarnessAgent:
         if self.agent is not None:
             return self.agent
-        provider = OllamaProvider(
-            base_url=self.config.base_url,
-            model=self.config.model,
-            timeout_s=self.config.request_timeout_s,
-            temperature=self.config.temperature,
-        )
+        provider = build_provider(self.config)
+        spec, _ = self.config.resolve_provider()
         if not provider.health():
-            raise ProviderError(f"Ollama is not reachable at {self.config.base_url}")
+            if spec.type == "openai":
+                raise ProviderError(
+                    f"{self.config.provider}: endpoint rejected the request "
+                    f"(key: {spec.key_env or self.config.key_file_for()})"
+                )
+            raise ProviderError(f"Ollama is not reachable at {spec.base_url}")
         tools = WorkspaceTools(
             self.config.workspace,
             permission=self.config.permission,
@@ -166,7 +169,36 @@ class LoomTUI(App[None]):
         if name in ("/exit", "/quit", "/q"):
             self.exit()
         elif name == "/help":
-            self._log("[bold]commands[/]  /tools  /session  /model <name>  /permission <mode>  /clear  /exit")
+            self._log(
+                "[bold]commands[/]  /tools  /session  /model <name>  /permission <mode>  "
+                "/providers  /provider <name>  /about  /clear  /exit"
+            )
+        elif name == "/about":
+            self._log(escape(brand.about()))
+        elif name == "/providers":
+            for provider_name in sorted(self.config.providers):
+                spec = self.config.providers[provider_name]
+                marker = "*" if provider_name == self.config.provider else " "
+                self._log(
+                    f"[dim]{marker}[/] [cyan]{escape(provider_name)}[/] "
+                    f"[dim]{escape(spec.type)} · {escape(spec.model)} · {escape(spec.base_url)}[/]"
+                )
+        elif name == "/provider" and argument:
+            if argument not in self.config.providers:
+                self._log(f"[red]unknown provider: {escape(argument)}[/]")
+                return
+            previous = self.config
+            self.config = self.config.with_overrides(provider=argument, model="")
+            self.agent = None
+            try:
+                self._ensure_agent()
+            except (ProviderError, ToolError) as exc:
+                self.config = previous
+                self.agent = None
+                self._log(f"[red]{escape(str(exc))}[/]")
+                return
+            self._refresh_status()
+            self._log(f"[green]provider → {escape(argument)} ({escape(self.config.active_model)})[/]")
         elif name == "/session":
             self._log(f"[dim]{escape(str(self.session.path))}[/]")
         elif name == "/clear":

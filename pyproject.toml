@@ -56,7 +56,8 @@ tui = [
 [project.scripts]
 fabric = "loom.cli.main:app"
 loom = "loom.cli.main:app"
-loomcode = "loom.harness.cli:main"
+weft = "loom.harness.cli:main"
+loomagent = "loom.harness.cli:main"  # legacy alias for weft
 clothos = "loom.clothos.minimal:main"
 clothsh = "loom.clothos.shell:main"
 clothos-agent = "loom.clothos.agent_cli:main"

@@ -86,19 +86,21 @@ class SessionStore:
         self.directory = Path(directory).expanduser()
         self.directory.mkdir(parents=True, exist_ok=True)
 
-    def create(self, model: str, workspace: Path | str) -> Session:
+    def create(self, model: str, workspace: Path | str, provider: str = "") -> Session:
         session_id = new_session_id()
         path = self.directory / f"{session_id}.jsonl"
         session = Session(session_id=session_id, path=path, model=model, workspace=str(workspace))
-        session.append("meta", event="session_start", model=model, workspace=str(workspace))
+        session.append(
+            "meta", event="session_start", model=model, workspace=str(workspace), provider=provider
+        )
         return session
 
-    def open(self, session_id: str, model: str, workspace: Path | str) -> Session:
+    def open(self, session_id: str, model: str, workspace: Path | str, provider: str = "") -> Session:
         path = self.directory / f"{session_id}.jsonl"
         if not path.exists():
             raise FileNotFoundError(f"session not found: {session_id}")
         session = Session(session_id=session_id, path=path, model=model, workspace=str(workspace))
-        session.append("meta", event="session_resume", model=model)
+        session.append("meta", event="session_resume", model=model, provider=provider)
         return session
 
     def list(self, limit: int = 20) -> List[Session]:

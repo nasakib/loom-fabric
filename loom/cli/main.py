@@ -344,12 +344,21 @@ def distill_command(
     student: str = typer.Option("loom-sovereign-fast:latest", "--student", help="Student label recorded in the dataset."),
     count: int = typer.Option(8, "--count", "-n", help="Number of teacher completions to request."),
     out: Optional[Path] = typer.Option(None, "--out", "-o", help="JSONL output path."),
-    base_url: str = typer.Option("http://127.0.0.1:11434", "--base-url", help="Ollama endpoint."),
+    base_url: Optional[str] = typer.Option(
+        None, "--base-url", help="Ollama endpoint (default: the active harness backend)."
+    ),
 ):
     """Generate a deduplicated teacher->student distillation dataset (no weights touched)."""
+    from loom.backend import ollama_base_url
     from loom.training.distill import DistillConfig, distill
 
-    config = DistillConfig(teacher=teacher, student=student, count=count, out=out, base_url=base_url)
+    config = DistillConfig(
+        teacher=teacher,
+        student=student,
+        count=count,
+        out=out,
+        base_url=base_url or ollama_base_url(),
+    )
     try:
         summary = distill(config)
     except Exception as exc:  # noqa: BLE001 - surfaced to the operator

@@ -44,8 +44,9 @@ Then point any OpenAI-compatible client at `http://127.0.0.1:8002/v1`.
 
 ## Look
 
-LoomCode has its own palette (violet, gold, ink) and splash banner; see
-`BRAND.md` and `brand/loomcode.svg`. The TUI runs the `shadesofpurple` theme.
+LoomCode shares the Weft purple palette (violet, lavender, plum) and the
+family splash lockup; see `BRAND.md` and `brand/loomcode.svg`. The TUI runs
+the `shadesofpurple` theme.
 
 ## Notes
 

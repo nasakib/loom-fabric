@@ -2,8 +2,6 @@
 .SYNOPSIS
 LoomCode: the Loom network harness, built on OpenCode (MIT).
 #>
-param([Parameter(ValueFromRemainingArguments = $true)] $Rest)
-
 $ErrorActionPreference = "Stop"
 $repo = "C:\Users\natsa\Documents\loom-fabric"
 $python = Join-Path $repo ".venv\Scripts\python.exe"
@@ -33,7 +31,7 @@ if (-not $listening) {
 }
 if (-not $listening) { throw "Loom gateway did not start on port $port" }
 
-$arguments = @($Rest)
+$arguments = @($args)
 if ($arguments.Count -gt 0 -and $arguments[0] -eq "run" -and -not ($arguments -contains "--agent")) {
     if ($arguments.Count -eq 1) {
         $arguments = @("run", "--agent", "loom")
@@ -43,13 +41,12 @@ if ($arguments.Count -gt 0 -and $arguments[0] -eq "run" -and -not ($arguments -c
 }
 if ($arguments.Count -eq 0) {
     Write-Host ""
-    Write-Host "  ╭──────────────────────────────────────────────╮" -ForegroundColor DarkMagenta
-    Write-Host "  │  " -NoNewline -ForegroundColor DarkMagenta
-    Write-Host "L O O M C O D E" -NoNewline -ForegroundColor Magenta
-    Write-Host "                             │" -ForegroundColor DarkMagenta
-    Write-Host "  │  the loom network harness                    │" -ForegroundColor DarkGray
-    Write-Host "  │  built on OpenCode (MIT)                     │" -ForegroundColor DarkGray
-    Write-Host "  ╰──────────────────────────────────────────────╯" -ForegroundColor DarkMagenta
+    Write-Host "  | " -NoNewline -ForegroundColor DarkMagenta
+    Write-Host "L O O M C O D E" -ForegroundColor Magenta
+    Write-Host "  | " -NoNewline -ForegroundColor DarkMagenta
+    Write-Host "OpenCode integration - Loom Fabric" -ForegroundColor DarkGray
+    Write-Host "  | " -NoNewline -ForegroundColor DarkMagenta
+    Write-Host "built on OpenCode (MIT)" -ForegroundColor DarkGray
     Write-Host ""
     Start-Sleep -Milliseconds 700
 }

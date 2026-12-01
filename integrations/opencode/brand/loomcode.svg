@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="LoomCode">
   <rect width="256" height="256" rx="48" fill="#0B0B12"/>
   <g fill="none" stroke-linecap="round" stroke-width="10">
-    <path d="M52 192 C 92 96, 164 96, 204 192" stroke="#A78BFA"/>
-    <path d="M52 160 C 92 64, 164 64, 204 160" stroke="#7C5CE6" opacity="0.85"/>
-    <path d="M52 128 C 92 32, 164 32, 204 128" stroke="#F5C542" opacity="0.9"/>
+    <path d="M52 192 C 92 96, 164 96, 204 192" stroke="#7C5CFF"/>
+    <path d="M52 160 C 92 64, 164 64, 204 160" stroke="#B9A7FF" opacity="0.9"/>
+    <path d="M52 128 C 92 32, 164 32, 204 128" stroke="#9B7BFF" opacity="0.75"/>
   </g>
-  <g stroke="#F5C542" stroke-width="6" stroke-linecap="round">
+  <g stroke="#B9A7FF" stroke-width="6" stroke-linecap="round">
     <line x1="76" y1="74" x2="76" y2="196"/>
     <line x1="180" y1="74" x2="180" y2="196"/>
   </g>

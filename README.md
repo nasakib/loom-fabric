@@ -34,7 +34,7 @@ not have.
    briefings under `deliverables/` and `interpretations/`.
 6. **Model assets** (`tools/fetch_model_assets.py`). Resumable downloads
    (HTTP Range) with expected sizes, plus ONNX MiniLM embeddings.
-7. **Coding harness** (`loom/harness/`, `loomcode`). A small tool-calling agent:
+7. **Coding harness** (`loom/harness/`, `weft`). A small tool-calling agent:
    workspace-jailed file tools, shell with a destructive-command blocklist,
    redacted JSONL sessions, and Ollama models. See `docs/HARNESS.md`.
 8. **Local generation** (`loom/gen/`, `loom gen`). Text through Ollama; images
@@ -54,8 +54,8 @@ cd loom-fabric
 
 `start.bat -NoBrowser`, `-Silent`, `-Restart`, and `-NoOllama` are supported.
 The wrappers in `~/.loom/bin` are on `PATH` and provide `loom`, `clothos`,
-`clothos-agent`, `clothsh`, `loomcode` (LoomCode/OpenCode), and `loomagent`
-(native harness).
+`clothos-agent`, `clothsh`, `weft` (native harness), `loomagent` (legacy
+alias), and `loomcode` (the OpenCode-based LoomCode integration).
 Linux/macOS:
 
 ```bash
@@ -73,18 +73,20 @@ loom serve --port 8087
 | `clothsh` | POSIX-flavoured shell over the ClothOS kernel shim |
 | `loom` | Fabric CLI: `status`, `probe`, `shard`, `models`, `serve`, `recommend` |
 | `loom clothos` | Measured host report + layer-allocation preview |
-| `loomcode` | LoomCode harness (OpenCode + Loom provider/agent) |
-| `loomagent` | Native Loom harness (`loom/harness`) |
+| `weft` | Weft: native coding harness (`loom/harness`) |
+| `loomagent` | Legacy alias for `weft` |
+| `loomcode` | LoomCode: OpenCode-based integration (`integrations/opencode`) |
 | `clothos code` | Same harness through the ClothOS dispatcher |
 | `loom gen <text\|image\|video\|code>` | Local generation |
 | `loom distill` | Teacher-to-student dataset generation |
 
-## Coding harness
+## Weft (coding harness)
 
 ```powershell
-loomcode -p "add a test for loom/harness/tools.py and run it"
-loomcode --permission read-only -p "explain the allocator KV-cache math"
-loomcode            # interactive session
+weft -p "add a test for loom/harness/tools.py and run it"
+weft --permission read-only -p "explain the allocator KV-cache math"
+weft                # interactive session
+weft --tui          # Textual interface
 ```
 
 Permissions are `read-only`, `workspace-write` (default), and
@@ -115,10 +117,13 @@ a dataset; fine-tuning uses external tooling (llama.cpp, axolotl).
 
 ## Harnesses and integrations
 
-- **`loomcode`** — LoomCode: the Loom network harness, built on OpenCode (MIT).
-  Provider, `loom` agent, gateway auto-start, Loom models, violet/gold splash,
-  and the `shadesofpurple` TUI theme are preconfigured (`integrations/opencode/BRAND.md`).
-- **`loomagent`** — the native Python agent (line mode; `--tui` for Textual).
+- **`weft`** — Weft: the native Loom Fabric harness (`loom/harness`). Six tools,
+  permission modes, a provider registry (Ollama, OpenRouter, any OpenAI-compatible
+  endpoint), redacted transcripts, purple terminal identity, and `--tui` for
+  Textual. `loomagent` remains as a legacy alias. See `docs/HARNESS.md`.
+- **`loomcode`** — LoomCode: the OpenCode-based integration (MIT). Provider,
+  `loom` agent, gateway auto-start, Loom models, violet/gold splash, and the
+  `shadesofpurple` TUI theme (`integrations/opencode/BRAND.md`).
 - **`loom-opencode`** — alias for `loomcode`.
 - **free-code** — kept unmodified and local-only; see
   `integrations/free-code/README.md` for why it is not rebranded.
@@ -126,6 +131,11 @@ a dataset; fine-tuning uses external tooling (llama.cpp, axolotl).
 OpenCode is Copyright (c) 2025 opencode, MIT License; see
 `integrations/opencode/LICENSE` and `NOTICE.md`. LoomCode is a configuration and
 launcher, not a fork of OpenCode's source.
+
+Weft is original Python code. Its tool-loop, permission-mode, and transcript
+design lineage credits Claude Code (Anthropic), studied through the
+[free-code](https://github.com/freecodexyz/free-code) source snapshot. Full
+credits: `docs/HARNESS.md` or `weft about`.
 
 ## Two-node sync
 

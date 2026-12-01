@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-loomagent: the native Loom harness (Python tool loop).
+loomagent: legacy alias for weft (native Loom harness).
 #>
-param([Parameter(ValueFromRemainingArguments = $true)] $Rest)
 $repo = "C:\Users\natsa\Documents\loom-fabric"
 $env:PYTHONPATH = "$repo;$env:PYTHONPATH"
 $env:PYTHONIOENCODING = "utf-8"
-& (Join-Path $repo ".venv\Scripts\python.exe") -m loom.harness.cli @Rest
+try { $Host.UI.RawUI.WindowTitle = "Weft · Loom Fabric" } catch { }
+& (Join-Path $repo ".venv\Scripts\python.exe") -m loom.harness.cli @args
 exit $LASTEXITCODE

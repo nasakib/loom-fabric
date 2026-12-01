@@ -1555,6 +1555,20 @@ class ModelHead:
 
         ]
 
+        try:
+
+            from loom.backend import ollama_base_url
+
+            preferred = ollama_base_url("")
+
+            if preferred and preferred not in candidates:
+
+                candidates.insert(0, preferred)
+
+        except Exception:  # noqa: BLE001 - discovery must not fail on config errors
+
+            pass
+
         if model_hint:
 
             target_clean = model_hint.split(":")[0]
