@@ -215,6 +215,11 @@ tests/            pytest suite
 tools/            smoke test, asset fetcher, refactor and cleanup helpers
 ```
 
+## Training
+
+`loom dataset add|status|build` maintains a versioned, deduplicated training
+store; QLoRA runs in `C:\Users\natsa\loom-train`. See `docs/TRAINING.md`.
+
 ## Credits
 
 - **OpenCode** (MIT) — LoomCode harness foundation; see `integrations/opencode/LICENSE`.

@@ -90,6 +90,9 @@ def _build_agent(config: HarnessConfig, session: Optional[Any]) -> HarnessAgent:
         allow_commands=config.allow_commands,
         command_timeout_s=config.command_timeout_s,
     )
+    from loom.harness.loom_tools import register_loom_tools
+
+    register_loom_tools(tools)
     return HarnessAgent(provider, tools, config, session=session, on_event=_print_event)
 
 

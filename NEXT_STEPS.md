@@ -44,6 +44,10 @@
 
 1. Authenticate the remaining mutating dashboard routes (`/api/agent/directive`,
    `/api/cluster/action`, `/api/files/analyze`) or restrict them to loopback.
+- Added `loom dataset` (versioned store), `loom train` (Axolotl/llama.cpp/
+  Modelfile export), and the QLoRA continual-training run (`weft-4b-v2`).
+- Added LoRA/six-tool `weft` tools to the harness (`loom_gen_image`,
+  `loom_gen_video`, `loom_jit`, `loom_models`, `loom_status`).
 - Added `loomcode --tui` (Textual) and `integrations/opencode` (Loom provider via
   the gateway on :8002) plus `integrations/free-code` local-only notes.
 2. Delete or quarantine the simulation layer (`loom/si`, `loom/neuro`) and its dashboard panels.

@@ -90,6 +90,8 @@ class WorkspaceTools:
         self.permission = permission
         self.allow_commands = allow_commands
         self.command_timeout_s = command_timeout_s
+        self._extra_handlers: Dict[str, Callable[..., ToolResult]] = {}
+        self._extra_schemas: List[Dict[str, Any]] = []
 
     # ------------------------------------------------------------------ paths
     def resolve(self, raw: str, *, for_write: bool = False) -> Path:
@@ -247,8 +249,13 @@ class WorkspaceTools:
         )
 
     # ------------------------------------------------------------- registry
+    def register(self, name: str, handler: Callable[..., ToolResult], schema: Dict[str, Any]) -> None:
+        """Adds a domain tool to this workspace instance."""
+        self._extra_handlers[name] = handler
+        self._extra_schemas.append(schema)
+
     def schemas(self) -> List[Dict[str, Any]]:
-        return list(TOOL_SCHEMAS)
+        return list(TOOL_SCHEMAS) + list(self._extra_schemas)
 
     def execute(self, name: str, arguments: Any) -> str:
         """Executes a tool by name, returning text for the model (never raises)."""
@@ -277,6 +284,7 @@ class WorkspaceTools:
             "list_dir": self.list_dir,
             "grep": self.grep,
             "run_command": self.run_command,
+            **self._extra_handlers,
         }
 
 

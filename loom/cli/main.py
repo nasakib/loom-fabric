@@ -25,7 +25,7 @@ import json
 import platform
 import sys
 import time
-from typing import Optional
+from typing import List, Optional
 import typer
 import uvicorn
 
@@ -47,6 +47,50 @@ cli = typer.Typer(
     no_args_is_help=False,
 )
 cli.add_typer(gen_app, name="gen")
+dataset_app = typer.Typer(add_completion=False, help="Versioned training-data store: add, inspect, build.")
+
+
+@dataset_app.command("add")
+def dataset_add(
+    paths: List[Path] = typer.Argument(..., help="JSONL/JSON files or directories to ingest."),
+    source: str = typer.Option("manual", "--source", "-s", help="Source label for provenance."),
+    store: Optional[Path] = typer.Option(None, "--store", help="Store directory (default data/training/store)."),
+):
+    """Add rows, deduplicating by content hash."""
+    from loom.training.dataset_store import DatasetStore
+
+    result = DatasetStore(store or Path("data/training/store")).add(paths, source)
+    console.print(f"[green]added[/green] {result['added']} | duplicates {result['duplicates']} | rejected {result['rejected']}")
+
+
+@dataset_app.command("status")
+def dataset_status(
+    store: Optional[Path] = typer.Option(None, "--store", help="Store directory (default data/training/store)."),
+):
+    """Show record counts by source and recent build versions."""
+    from loom.training.dataset_store import DatasetStore
+
+    status = DatasetStore(store or Path("data/training/store")).status()
+    console.print(f"total: [bold]{status['total']}[/bold]")
+    for name, count in sorted(status["sources"].items()):
+        console.print(f"  {name:<24} {count}")
+    if status["versions"]:
+        console.print("recent builds: " + ", ".join(status["versions"]))
+
+
+@dataset_app.command("build")
+def dataset_build(
+    out: Path = typer.Option(Path("data/training/build"), "--out", "-o", help="Output directory."),
+    val_ratio: float = typer.Option(0.05, "--val-ratio", help="Validation fraction."),
+    store: Optional[Path] = typer.Option(None, "--store", help="Store directory (default data/training/store)."),
+):
+    """Write train/eval splits (chat + text) and a manifest."""
+    from loom.training.dataset_store import DatasetStore
+
+    result = DatasetStore(store or Path("data/training/store")).build(out, val_ratio=val_ratio)
+    console.print(f"[green]built[/green] {result['out']} | train={result['train']} eval={result['eval']}")
+
+cli.add_typer(dataset_app, name="dataset")
 
 
 def _stream_single_prompt(
@@ -368,6 +412,31 @@ def distill_command(
         f"[green]wrote {summary['written']} rows[/green] to {summary['out']} "
         f"(duplicates skipped: {summary['skipped_duplicates']}, errors: {summary['errors']})"
     )
+
+@cli.command("train")
+def train_command(
+    dataset: Optional[List[str]] = typer.Option(None, "--dataset", "-d", help="Dataset glob(s); default data/training/*.jsonl."),
+    out: Optional[Path] = typer.Option(None, "--out", "-o", help="Output directory for prepared splits and configs."),
+    val_ratio: float = typer.Option(0.05, "--val-ratio", help="Fraction held out for validation."),
+    base_model: str = typer.Option("loom-sovereign-fast:latest", "--base-model", help="Base model for Axolotl/Modelfile configs."),
+    apply: bool = typer.Option(False, "--apply", help="Write the prepared dataset and configs."),
+):
+    """Prepare deduplicated training data and configs (does not train weights)."""
+    from loom.training.finetune import DEFAULT_DATASETS, prepare
+
+    patterns = dataset or DEFAULT_DATASETS
+    result = prepare(patterns, root=Path.cwd(), out_dir=out, val_ratio=val_ratio, base_model=base_model, apply=apply)
+    console.print(
+        f"datasets: {len(patterns)} pattern(s) | train={result.train_count} val={result.val_count} "
+        f"duplicates={result.duplicates} skipped={result.skipped}"
+    )
+    if not apply:
+        console.print(f"[yellow]dry run[/yellow] -> would write {result.out_dir}; re-run with --apply")
+        return
+    console.print(f"[green]prepared[/green] {result.out_dir}")
+    for name in ("train.jsonl", "val.jsonl", "axolotl.yaml", "Modelfile", "train-llamacpp.ps1", "manifest.json"):
+        console.print(f"  {name}")
+    console.print("[dim]Train with Axolotl or llama.cpp on a GPU host; then import the adapter with Ollama.[/dim]")
 
 @cli.command("screensaver")
 def screensaver_command(

@@ -103,6 +103,9 @@ class LoomTUI(App[None]):
             allow_commands=self.config.allow_commands,
             command_timeout_s=self.config.command_timeout_s,
         )
+        from loom.harness.loom_tools import register_loom_tools
+
+        register_loom_tools(tools)
         self.agent = HarnessAgent(provider, tools, self.config, session=self.session, on_event=self._event)
         return self.agent
 
