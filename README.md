@@ -116,7 +116,8 @@ a dataset; fine-tuning uses external tooling (llama.cpp, axolotl).
 ## Harnesses and integrations
 
 - **`loomcode`** — LoomCode: the Loom network harness, built on OpenCode (MIT).
-  Provider, `loom` agent, gateway auto-start, and Loom models are preconfigured.
+  Provider, `loom` agent, gateway auto-start, Loom models, violet/gold splash,
+  and the `shadesofpurple` TUI theme are preconfigured (`integrations/opencode/BRAND.md`).
 - **`loomagent`** — the native Python agent (line mode; `--tui` for Textual).
 - **`loom-opencode`** — alias for `loomcode`.
 - **free-code** — kept unmodified and local-only; see

@@ -42,6 +42,11 @@ The wrapper starts the Loom gateway if it is not already listening, then runs
 
 Then point any OpenAI-compatible client at `http://127.0.0.1:8002/v1`.
 
+## Look
+
+LoomCode has its own palette (violet, gold, ink) and splash banner; see
+`BRAND.md` and `brand/loomcode.svg`. The TUI runs the `shadesofpurple` theme.
+
 ## Notes
 
 - OpenCode configuration schema: https://opencode.ai/config.json

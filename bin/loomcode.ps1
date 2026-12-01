@@ -8,6 +8,7 @@ $ErrorActionPreference = "Stop"
 $repo = "C:\Users\natsa\Documents\loom-fabric"
 $python = Join-Path $repo ".venv\Scripts\python.exe"
 $port = 8002
+try { $Host.UI.RawUI.WindowTitle = "LoomCode · Loom Fabric" } catch { }
 
 $listening = $false
 try {
@@ -41,8 +42,16 @@ if ($arguments.Count -gt 0 -and $arguments[0] -eq "run" -and -not ($arguments -c
     }
 }
 if ($arguments.Count -eq 0) {
-    Write-Host "LoomCode" -ForegroundColor Magenta -NoNewline
-    Write-Host " - Loom network harness, built on OpenCode (MIT)." -ForegroundColor DarkGray
+    Write-Host ""
+    Write-Host "  ╭──────────────────────────────────────────────╮" -ForegroundColor DarkMagenta
+    Write-Host "  │  " -NoNewline -ForegroundColor DarkMagenta
+    Write-Host "L O O M C O D E" -NoNewline -ForegroundColor Magenta
+    Write-Host "                             │" -ForegroundColor DarkMagenta
+    Write-Host "  │  the loom network harness                    │" -ForegroundColor DarkGray
+    Write-Host "  │  built on OpenCode (MIT)                     │" -ForegroundColor DarkGray
+    Write-Host "  ╰──────────────────────────────────────────────╯" -ForegroundColor DarkMagenta
+    Write-Host ""
+    Start-Sleep -Milliseconds 700
 }
 
 & opencode @arguments
