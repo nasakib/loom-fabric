@@ -200,6 +200,14 @@ tests/            pytest suite
 tools/            smoke test, asset fetcher, refactor and cleanup helpers
 ```
 
+## Credits
+
+- **OpenCode** (MIT) — LoomCode harness foundation; see `integrations/opencode/LICENSE`.
+- **ShawSumma** — JIT work behind the Universal JIT used by ClothOS/Loom
+  (`ShawSumma/jitlib`, `FastVM/minivm`).
+
+See `CREDITS.md` for details.
+
 ## License
 
 AGPL-3.0-or-later. See `LICENSE`.

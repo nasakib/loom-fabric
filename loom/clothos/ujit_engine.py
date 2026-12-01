@@ -5,6 +5,10 @@ ClothOS Native Universal JIT Kernel Engine (`loom/clothos/ujit_engine.py`).
 
 Provides sub-millisecond JIT kernel compilation and bare-metal machine code execution
 for ClothOS distributed workloads, Kuramoto oscillator synchronization, and P2P grid arbitrage.
+
+JIT attribution: this engine builds on JIT work by ShawSumma
+(https://github.com/ShawSumma/jitlib, https://github.com/FastVM/minivm).
+See CREDITS.md.
 """
 
 from __future__ import annotations
