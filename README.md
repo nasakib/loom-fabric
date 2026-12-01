@@ -82,6 +82,10 @@ loom serve --port 8087
 
 ## Weft (coding harness)
 
+Double-click `Launch-Weft.bat` (or the **Weft Harness** desktop shortcut) to
+open it in this repo; `tools/install_weft_shortcut.ps1` recreates the shortcut.
+From any shell:
+
 ```powershell
 weft -p "add a test for loom/harness/tools.py and run it"
 weft --permission read-only -p "explain the allocator KV-cache math"

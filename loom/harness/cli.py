@@ -452,7 +452,10 @@ def main() -> None:
             stream.reconfigure(encoding="utf-8")
         except (AttributeError, ValueError, OSError):
             pass
-    app()
+    try:
+        app(prog_name=brand.SLUG)
+    except TypeError:
+        app()
 
 
 if __name__ == "__main__":
