@@ -6,7 +6,8 @@ Two repositories are involved:
 - `C:\Users\natsa\loom-train` — the QLoRA trainer, merge/quantize scripts, and base model.
 
 Training never happens inside the agent loop; the harness only consumes the
-resulting model.
+resulting model. It requires an NVIDIA CUDA GPU: Node 1 (RTX 3060) trains;
+Node 2 has no CUDA device and is inference/eval only.
 
 ## Current run
 
@@ -99,7 +100,27 @@ weft -m weft-4b -p "add a test for the allocator"
 # or configure it as the default in ~/.loom/harness.json
 ```
 
-## Evaluation
+## Evaluation gate (automated)
+
+`loom-train/eval_weft.py` compares the base and the adapter on held-out loss
+and tool-call validity, then writes `promotion.json`:
+
+```powershell
+cd C:\Users\natsa\loom-train
+.\.venv\Scripts\python.exe eval_weft.py --adapter out\weft-4b-v2 --out promotion.json
+```
+
+Promotion rule: adapter loss <= base loss * 1.02 **and** adapter tool-call
+validity >= base (with at least one valid adapter call).
+
+`finish_weft4b.ps1` waits for the training PID, runs the gate, and then:
+
+- gate passes -> merge + quantize + register `weft-4b`;
+- gate fails -> register `weft-4b-candidate` instead and leave the default model
+  alone. Results are written to `promotion-report.json` and
+  `finish-weft4b.log`.
+
+Dataset licences and provenance: see `docs/DATA_LICENSES.md`.
 
 `bench.py` measures base-model load/forward/backward and VRAM. For quality,
 run the same prompts through the base and the adapter and compare on:
