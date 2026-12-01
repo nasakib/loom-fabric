@@ -83,15 +83,16 @@ Personal identifying information (PII), private cryptographic keys, and propriet
 * When exporting data to external networks or Tier 3 cloud services, all private tokens must be scrubbed into cryptographic handles (`__VAULT_TOKEN_...__`).
 * Responses are rehydrated in-flight inside local physical registers.
 
-### Law IV: Verified Dual-Track Silicon Portability
-ClothOS supports both current x86 systems and future sovereign RISC-V AGI appliances:
-1. **Target Silicon (`platforms/clothos-riscv/`)**:
-   - RISC-V 64-bit (`RV64GCV`) with custom **RoCC TPU opcodes** (`TPU_LOAD_WEIGHTS`, `TPU_MATMUL_ACC`, `TPU_LANDAUER_COOL`).
-   - Hardware PMP (Physical Memory Protection) 4 MiB NAPOT enclaves.
-2. **Host Crucible (`platforms/clothos-x86/`)**:
-   - x86_64 Multiboot 1.0 specification compliant (`0x1BADB002`).
-   - 4-level paging (`CR3` $\to$ `PML4` $\to$ `PDPT` $\to$ `PD` $\to$ `PT`) with Supervisor-only vault pages.
-   - Local APIC interrupt routing and PCIe VirtIO bus drivers.
+### Law IV: Host-Native Execution Only
+ClothOS runs as an ordinary process on Windows, Linux, or macOS. It does not
+ship a bootable kernel and does not run on bare metal.
+
+* Hardware capabilities are probed at runtime (`loom probe`); no fixed topology
+  is assumed.
+* RISC-V is not a supported target. `loom probe --riscv` reports
+  `detected: false` unless the interpreter itself runs on RISC-V.
+* The former `platforms/clothos-x86` and `platforms/clothos-riscv` crates were
+  userspace banner programs, not kernels, and have been removed.
 
 ---
 
@@ -142,8 +143,6 @@ Before submitting or ratcheting any code into ClothOS:
 
 | Path | Purpose |
 | :--- | :--- |
-| [`platforms/clothos-riscv/`](file:///c:/Users/natsa/Documents/loom-fabric/platforms/clothos-riscv/) | RISC-V 64-bit bare-metal microkernel source, Cargo.toml, and PMP enclaves |
-| [`platforms/clothos-x86/`](file:///c:/Users/natsa/Documents/loom-fabric/platforms/clothos-x86/) | x86_64 Multiboot 1.0 kernel source, GDT/IDT, and 4-level paging |
 | [`loom/clothos/`](file:///c:/Users/natsa/Documents/loom-fabric/loom/clothos/) | Core microkernel logic, POSIX ABI, user manager, and package manager |
 | [`loom/clothos/drivers/`](file:///c:/Users/natsa/Documents/loom-fabric/loom/clothos/drivers/) | Hardware drivers for GPUs, APU, TPU, and serial consoles |
 | [`deliverables/bootable_images/`](file:///c:/Users/natsa/Documents/loom-fabric/deliverables/bootable_images/) | Compiled `.img` and `.iso` bootable images for USB and QEMU |

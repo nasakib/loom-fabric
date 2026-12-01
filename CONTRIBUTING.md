@@ -60,7 +60,6 @@ Successful import of the four top‑level modules = correct setup.
 | A new FastAPI route | `loom/gateway/` (component) **and** `loom/fabric/dashboard/` (wiring) | If you bypass `gateway/`, the route is private and won't be in the OpenAPI spec. |
 | A new MCP server | `servers/<name>/` | One package per server. Module name = server name. |
 | A new GUI element | `apps/loom-gui/web/` (HTML/JS) **or** `apps/loom-gui/native/` (TS/React Native) | All GUI assets live under one tree. |
-| A new Rust kernel | `platforms/clothos-<arch>/` | Per‑architecture crate layout. |
 | A new ops script | `scripts/ops/` (cluster‑wide) **or** `scripts/dev/` (engineer's toolbox) | If it is used by users, also wrap it via `pyproject.toml [project.scripts]`. |
 | A new control‑plane script | `agent/` | API is documented in `agent/README.md`. |
 | A test fixture | `tests/conftest.py` (top‑level) **or** `tests/<pkg>/conftest.py` (package‑level) | Common fixtures are global; package‑specific stay local. |
