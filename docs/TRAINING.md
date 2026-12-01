@@ -14,8 +14,8 @@ resulting model.
 - Method: QLoRA 4-bit, LoRA r=16 / alpha=32, 33M trainable parameters.
 - Data: `loom-train/data_mix` — 1,951 rows (787 UltraTerminals issue-to-edit
   traces in Weft tool format + 1,164 cyber-security Q/A pairs).
-- Context: 2048, batch 1, grad-accum 8, 1 epoch (244 steps), ~20 s/step on the
-  RTX 3060; peak VRAM ~6-10 GB.
+- Context: 1792 (2048 hit the 12 GB ceiling), batch 1, grad-accum 8, 1 epoch
+  (244 steps), ~22 s/step on the RTX 3060; VRAM ~9.8 GB.
 - Output: `loom-train/out/weft-4b-v2` (adapter checkpoints every 50 steps).
 
 Monitor:
@@ -66,8 +66,9 @@ cd C:\Users\natsa\loom-train
 ```
 
 If VRAM is tight, lower `--max-length` to 1536 (long trajectories truncate) or
-keep `--precision 4bit`. The earlier bf16 run at 2048 hit 12/12 GB with WDDM
-paging and trained very slowly.
+keep `--precision 4bit`. At 2048 this host reached 12/12 GB and was restarted at
+1792; the earlier bf16 run at 2048 hit the same ceiling with WDDM paging and
+trained very slowly.
 
 ## Refinement strategy (avoid forgetting)
 
