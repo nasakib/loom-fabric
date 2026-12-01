@@ -18,7 +18,7 @@ import time
 from typing import List, Literal, Tuple
 from pydantic import BaseModel, ConfigDict, Field
 
-from loom.stitch.profiler import HardwareProfiler, probe_clothos_riscv_state
+from loom.stitch.profiler import HardwareProfiler
 
 
 class DiscoveredFabricNode(BaseModel):
@@ -139,21 +139,6 @@ class CrossPlatformNodeDiscovery:
                 )
             )
 
-        # Check ClothOS RISC-V Special Edition status
-        riscv_info = probe_clothos_riscv_state()
-        nodes.append(
-            DiscoveredFabricNode(
-                node_id="ClothOS-RISCV-Enclave",
-                ip_address="192.168.99.1",
-                platform_family="ClothOS-RISCV",
-                architecture=f"{riscv_info['isa_string']} (VLEN={riscv_info['vlen_bits']}b, PMP={riscv_info['pmp_csr']})",
-                role="riscv_enclave",
-                total_vram_mb=16384,
-                free_vram_mb=14336,
-                online_ports=(8002,),
-                status="ONLINE" if riscv_info.get("is_native_riscv") else "STANDBY",
-            )
-        )
 
         total_vram = sum(n.total_vram_mb for n in nodes[:2])
         free_vram = sum(n.free_vram_mb for n in nodes[:2])

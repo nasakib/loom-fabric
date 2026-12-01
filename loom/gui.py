@@ -1385,8 +1385,7 @@ class LoomFabricCommandCenter(tk.Tk):
             lines.append("2. macOS Native (.app Bundle)          : ~/Applications/Loom Fabric Commander.app (Apple Silicon Metal & Intel)")
             lines.append("3. Linux / WSL2 Native (.desktop)      : ~/.local/share/applications/loom-fabric.desktop + `loom` CLI")
             lines.append("4. React Native Universal App          : apps/loom-react-native/App.tsx (iOS, Android, Windows, macOS, Web)")
-            lines.append("5. ClothOS RISC-V Special Edition      : platforms/clothos-riscv/ (rv64imafdcv + 512b RVV 1.0 + PMP Enclave CSR 0x9B)")
-            lines.append("6. The Shuttle PWA & Web Dashboard     : http://192.168.99.1:5555 & http://192.168.99.1:8002")
+            lines.append("5. The Shuttle PWA & Web Dashboard     : http://192.168.99.1:5555 & http://192.168.99.1:8002")
 
             lines.append("\n[Tip] Any query requiring >300s compute is automatically sanitized via Torque Vault and dispatched to Cloud APIs.")
 

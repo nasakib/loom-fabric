@@ -1668,7 +1668,7 @@ def post_consciousness_shift_attention_api(req: AttentionShiftRequest) -> Dict[s
 
 @app.get("/api/biomimicry/machine_synthesis")
 def get_machine_synthesis_api() -> Dict[str, Any]:
-    """Returns the Silico-Biological Synthesis: 'then think about machines'."""
+    """Returns the module's design-metaphor note (explicitly simulated, not biology)."""
     from loom.clothos.biomolecular_engine import MachineEvolutionNexus
     return MachineEvolutionNexus.generate_silico_biological_synthesis()
 
@@ -3494,8 +3494,11 @@ def read_os_vfs_file(path: str = "/etc/clothos.conf") -> Dict[str, Any]:
 
 
 @app.post("/api/os/vfs/write")
-def write_os_vfs_file(req: OSVfsWriteRequest) -> Dict[str, Any]:
-    """Writes or creates a file in the ClothOS Virtual Filesystem."""
+def write_os_vfs_file(request: Request, req: OSVfsWriteRequest) -> Dict[str, Any]:
+    """Writes to the ClothOS VFS; host pass-through (/mnt/...) requires the fabric token."""
+    if req.path.replace("\\", "/").startswith("/mnt/"):
+        _require_trusted_shell_client(request)
+        _require_fabric_token(request)
     from loom.clothos.fs import cloth_fs
     try:
         ok = cloth_fs.write_file(req.path, req.content.encode("utf-8"), mode=req.mode or 0o644)
@@ -3549,9 +3552,35 @@ def emergency_kill_all_os() -> Dict[str, Any]:
     return pm.emergency_kill_all(force=True)
 
 
+TRUSTED_SHELL_CLIENTS = {"127.0.0.1", "::1", "192.168.99.1", "192.168.1.110", "100.85.230.105"}
+
+
+def _require_trusted_shell_client(request: Request) -> None:
+    """Restricts host command execution to the two cluster nodes and loopback."""
+    client = request.client.host if request.client else ""
+    if client not in TRUSTED_SHELL_CLIENTS:
+        raise HTTPException(status_code=403, detail="shell execution is restricted to cluster nodes")
+
+
+def _require_fabric_token(request: Request) -> None:
+    """Requires the shared fabric token. Fails closed when no token is configured."""
+    import hmac
+
+    from loom.security import get_master_token
+
+    expected = get_master_token()
+    if not expected:
+        raise HTTPException(status_code=503, detail="fabric token is not configured on this node")
+    supplied = request.headers.get("X-Fabric-Token", "")
+    if not supplied or not hmac.compare_digest(supplied, expected):
+        raise HTTPException(status_code=401, detail="missing or invalid X-Fabric-Token")
+
+
 @app.post("/api/os/shell/exec")
-def exec_clothos_shell(req: OSShellExecRequest) -> Dict[str, Any]:
-    """Executes a command line inside the interactive ClothOS Shell (clothsh)."""
+def exec_clothos_shell(request: Request, req: OSShellExecRequest) -> Dict[str, Any]:
+    """Executes a shell command (VFS shell, with host fallback) for cluster nodes only."""
+    _require_trusted_shell_client(request)
+    _require_fabric_token(request)
     from loom.clothos.shell import get_clothos_shell
     sh = get_clothos_shell()
     if req.cwd:

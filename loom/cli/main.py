@@ -22,6 +22,7 @@ Commands & Flags:
 
 from pathlib import Path
 import json
+import platform
 import sys
 import time
 from typing import Optional
@@ -34,16 +35,18 @@ from loom.cli.formatters import (
     render_sharding_table,
     console,
 )
-from loom.stitch.profiler import HardwareProfiler
+from loom.stitch.profiler import HardwareProfiler, probe_clothos_riscv_state
 from loom.stitch.allocator import LayerAllocator
 from loom.models.registry import ModelRegistry
 from loom.config import get_settings
+from loom.gen.cli import gen_app
 
 cli = typer.Typer(
-    help="Loom Fabric: Sovereign Distributed AI Compute Fabric & Zero-Terminal Manager",
+    help="Loom Fabric: local-first AI workspace, hardware telemetry, and experiments",
     invoke_without_command=True,
     no_args_is_help=False,
 )
+cli.add_typer(gen_app, name="gen")
 
 
 def _stream_single_prompt(
@@ -245,10 +248,10 @@ def status_command():
 
 @cli.command("platforms")
 def platforms_command():
-    """List all cross-platform Loom Fabric editions (Windows, macOS, Linux, React Native Universal, and ClothOS RISC-V)."""
+    """List supported launches and entrypoints for this checkout."""
     from rich.table import Table
     render_cluster_banner()
-    table = Table(title="[bold magenta]Loom Fabric All-in-One Cross-Platform & Sovereign Editions[/bold magenta]")
+    table = Table(title="[bold magenta]Editions and entrypoints[/bold magenta]")
     table.add_column("Edition / Target", style="bold white", width=26)
     table.add_column("Architecture / Runtime", style="cyan", width=28)
     table.add_column("Enclave & Compute Backend", style="green", width=30)
@@ -259,7 +262,7 @@ def platforms_command():
         ("macOS Native (.app)", "Apple Silicon M-Series & Intel", "Metal Unified Memory + Sandbox", "scripts/install_macos.sh"),
         ("Linux / WSL2 Desktop", "x86_64 / aarch64 (.desktop)", "CUDA / ROCm / Vulkan + cgroups", "scripts/install_linux.sh"),
         ("React Native Universal", "iOS, Android, Windows, macOS, Web", "Expo + React Native Mesh Client", "apps/loom-react-native/App.tsx"),
-        ("ClothOS Special Edition", "RISC-V (rv64gc + RVV 1.0 512b)", "Hardware PMP CSR (pmpcfg0=0x9B)", "platforms/clothos-riscv/ (`loom clothos`)"),
+        ("ClothOS Host Report", "This machine (x86_64 / ARM64)", "NVML + OpenCL probing + layer planning", "`loom clothos`"),
         ("ClothOS Unified Master Hub", "Single-Port Hub (UI + Gateway + GUIs)", "SSE + CAD + Torque + Nexus", "http://127.0.0.1:8087"),
     ]
     for r in rows:
@@ -269,53 +272,93 @@ def platforms_command():
 
 @cli.command("clothos")
 def clothos_command(
-    prompt: Optional[str] = typer.Option(None, "--prompt", "-p", help="Execute prompt via ClothOS RISC-V RVV 1.0 + PMP Enclave"),
-    model: str = typer.Option("qwen2.5:32b", "--model", "-m", help="Target model for RVV 1.0 layer sharding"),
+    prompt: Optional[str] = typer.Option(None, "--prompt", "-p", help="Execute a prompt through the local gateway"),
+    model: str = typer.Option("qwen2.5:32b", "--model", "-m", help="Model whose layer plan to preview"),
 ):
-    """ClothOS Special Edition (RISC-V RV64GC + RVV 1.0 Vector + Hardware PMP Zero-Trust Enclave)."""
+    """ClothOS host report: measured hardware and a real layer-allocation plan."""
     from rich.panel import Panel
     from rich.table import Table
 
     render_cluster_banner()
     profiler = HardwareProfiler()
-    rv_state = profiler.probe_clothos_riscv_state()
-    allocator = LayerAllocator(rv_state)
+    state = profiler.probe_cluster_state()
+    allocator = LayerAllocator(state)
     preset = ModelRegistry.get_model(model) or ModelRegistry.get_model("qwen2.5:32b")
-    plan = allocator.calculate_plan(preset.to_architecture_profile(context_length=16384), allow_cpu_spill=True)
+    try:
+        plan = allocator.calculate_plan(preset.to_architecture_profile(context_length=16384), allow_cpu_spill=True)
+    except MemoryError as exc:
+        console.print(f"[yellow]No valid allocation plan on this host:[/yellow] {exc}")
+        raise typer.Exit(code=1) from exc
 
-    table = Table(title="[bold magenta]ClothOS RISC-V (RV64GC + RVV 1.0) Special Edition // Hardware & PMP Enclave[/bold magenta]")
-    table.add_column("Subsystem", style="bold white", width=26)
-    table.add_column("Specification / Telemetry", style="bright_green", width=58)
+    table = Table(title="[bold magenta]ClothOS // Measured Host Hardware & Layer Allocation[/bold magenta]")
+    table.add_column("Subsystem", style="bold white", width=24)
+    table.add_column("Measured value", style="bright_green", width=64)
 
-    table.add_row("Target ISA String", "rv64imafdcv_zicsr_zifencei_zfh_zba_zbb_zbc_zbs")
-    table.add_row("Processor Topology", rv_state.host.cpu_model)
-    table.add_row("Vector Matrix Unit", "RVV 1.0 (VLEN=512-bit, DLEN=256-bit, 64 INT8/Q8_0 lanes/Hart)")
-    table.add_row("Torque Hardware Enclave", "RISC-V PMP Region #0 @ 0x80400000 (4 MiB NAPOT Locked, CSR pmpcfg0=0x9B)")
+    table.add_row("Host", state.host.hostname)
+    table.add_row("Platform", f"{state.host.os_name} ({platform.machine()})")
+    table.add_row("CPU", f"{state.host.cpu_model} ({state.host.cpu_cores_physical}P/{state.host.cpu_cores_logical}L)")
+    table.add_row("RAM", f"{state.host.total_ram_mb} MB total / {state.host.available_ram_mb} MB available")
+    if state.gpus:
+        for gpu in state.gpus:
+            table.add_row(
+                f"GPU {gpu.index}",
+                f"{gpu.name} [{gpu.vendor}/{gpu.backend}] {gpu.free_vram_mb}/{gpu.total_vram_mb} MB free",
+            )
+    else:
+        table.add_row("GPU", "none detected")
     rvv_layers = preset.total_layers - plan.spilled_layer_count
-    table.add_row("Zero-OOM RVV Layer Split", f"{rvv_layers}/{preset.total_layers} layers on RVV 1.0 Silicon ({plan.render_cli_argument_string()})")
-    table.add_row("Rust Source Package", "platforms/clothos-riscv/ (Cargo target: riscv64gc-unknown-clothos-elf)")
+    table.add_row("Layer plan", f"{rvv_layers}/{preset.total_layers} layers on accelerators ({plan.render_cli_argument_string()})")
     console.print(table)
 
     if prompt:
-        console.print(Panel(f"[bold cyan]Dispatching via ClothOS PMP Enclave & Loom Gateway:[/bold cyan]\n{prompt}", border_style="magenta"))
+        console.print(Panel(f"[bold cyan]Dispatching through the Loom gateway:[/bold cyan]\n{prompt}", border_style="magenta"))
         _stream_single_prompt(prompt=prompt, model="auto")
 
 
 @cli.command("probe")
 def probe_command(
     cluster: bool = typer.Option(False, "--cluster", "-c", help="Query live Ray cluster state if available"),
-    riscv: bool = typer.Option(False, "--riscv", help="Inspect ClothOS RISC-V (RV64GC + RVV 1.0) silicon profile"),
+    riscv: bool = typer.Option(False, "--riscv", help="Report whether this host really is RISC-V"),
 ):
     """Diagnose physical accelerators, VRAM margins, and cluster nodes."""
     render_cluster_banner()
+    profiler = HardwareProfiler()
+    if riscv:
+        info = probe_clothos_riscv_state()
+        if not info["detected"]:
+            console.print(
+                f"[yellow]No RISC-V host detected (platform.machine()={info['machine']!r}).[/yellow]"
+            )
+            raise typer.Exit(code=1)
     with console.status("[bold green]Probing physical accelerators & memory topologies..."):
-        profiler = HardwareProfiler()
         state = profiler.probe_clothos_riscv_state() if riscv else profiler.probe_cluster_state()
 
     console.print(render_hardware_table(state.model_dump()))
     console.print()
     console.print(f"[bold cyan]Custom Ray Resource Map:[/bold cyan] {state.ray_custom_resources}")
 
+
+@cli.command("distill")
+def distill_command(
+    teacher: str = typer.Option("llama3.3:70b", "--teacher", help="Teacher model in Ollama."),
+    student: str = typer.Option("loom-sovereign-fast:latest", "--student", help="Student label recorded in the dataset."),
+    count: int = typer.Option(8, "--count", "-n", help="Number of teacher completions to request."),
+    out: Optional[Path] = typer.Option(None, "--out", "-o", help="JSONL output path."),
+    base_url: str = typer.Option("http://127.0.0.1:11434", "--base-url", help="Ollama endpoint."),
+):
+    """Generate a deduplicated teacher->student distillation dataset (no weights touched)."""
+    from loom.training.distill import DistillConfig, distill
+
+    config = DistillConfig(teacher=teacher, student=student, count=count, out=out, base_url=base_url)
+    try:
+        summary = distill(config)
+    except Exception as exc:  # noqa: BLE001 - surfaced to the operator
+        console.print(f"[red]distillation failed:[/red] {exc}")
+        raise typer.Exit(code=1) from exc
+    console.print(
+        f"[green]wrote {summary['written']} rows[/green] to {summary['out']} "
+        f"(duplicates skipped: {summary['skipped_duplicates']}, errors: {summary['errors']})"
+    )
 
 @cli.command("screensaver")
 def screensaver_command(

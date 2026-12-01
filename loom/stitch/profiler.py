@@ -510,40 +510,19 @@ class HardwareProfiler:
         return resources
 
     def probe_clothos_riscv_state(self) -> ClusterHardwareState:
-        """Synthesizes or probes the ClothOS RISC-V (RV64GC + RVV 1.0) Special Edition silicon profile."""
-        host = HostSystemInfo(
-            hostname="clothos-rv64gc-node",
-            os_name="ClothOS Microkernel 0.2 (riscv64gc-unknown-clothos-elf)",
-            total_ram_mb=32768,
-            available_ram_mb=28672,
-            cpu_cores_physical=16,
-            cpu_cores_logical=16,
-            cpu_model="RISC-V RV64IMAFDCV (16 Harts, VLEN=512b RVV 1.0 + Zfh + PMP Enclave)",
-        )
-        rvv_accel = GPUDeviceInfo(
-            index=0,
-            name="ClothOS RVV 1.0 Vector Matrix Engine (512-bit VLEN / 16 Harts)",
-            vendor="RISC-V",
-            backend="RVV_1_0",
-            total_vram_mb=24576,
-            free_vram_mb=22528,
-            used_vram_mb=2048,
-            compute_capability="rv64imafdcv_zfh (PMP CSR pmpcfg0=0x9B)",
-            driver_version="ClothOS-PMP-0.2",
-            is_primary_display=False,
-        )
-        return ClusterHardwareState(
-            node_name="clothos-rv64gc",
-            host=host,
-            gpus=[rvv_accel],
-            ray_custom_resources={
-                "CPU": 16.0,
-                "HOST_RAM_MB": 28672.0,
-                "ARCH_RISCV64": 1.0,
-                "RVV_1_0_LANES": 64.0,
-                "PMP_ENCLAVE": 1.0,
-            },
-        )
+        """Returns the host profile when running on RISC-V; refuses otherwise.
+
+        Earlier revisions returned a fabricated RV64GC profile (16 harts,
+        512-bit RVV, 24 GB "vector engine") on any machine. That data was
+        never probed and must not be presented as telemetry.
+        """
+        machine = platform.machine().lower()
+        if "riscv" not in machine:
+            raise RuntimeError(
+                f"No RISC-V host detected (platform.machine()={machine!r}). "
+                "This build only reports hardware it can actually probe."
+            )
+        return self.probe_cluster_state()
 
     def probe_cluster_state(self) -> ClusterHardwareState:
         """Executes full hardware discovery across all local controllers.
@@ -694,11 +673,17 @@ class HardwareProfiler:
 
 
 def probe_clothos_riscv_state() -> Dict[str, Any]:
-    """Module-level helper returning the ClothOS RISC-V RV64GC + RVV 1.0 hardware descriptor."""
-    is_native = "riscv" in platform.machine().lower()
+    """Reports whether this process is actually running on RISC-V.
+
+    Nothing here is synthesized: on non-RISC-V hosts the RVV/PMP fields are
+    None and 'detected' is False.
+    """
+    machine = platform.machine().lower()
+    is_native = "riscv" in machine
     return {
-        "isa_string": "rv64imafdcv_zicsr_zifencei_zfh",
-        "vlen_bits": 512,
-        "pmp_csr": "0x9B (NAPOT L+R+X)",
-        "is_native_riscv": is_native,
+        "detected": is_native,
+        "machine": machine,
+        "isa_string": machine if is_native else None,
+        "vlen_bits": None,
+        "pmp_csr": None,
     }

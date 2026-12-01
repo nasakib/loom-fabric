@@ -1,38 +1,17 @@
 # Copyright (c) 2026 Najmos Sakib. All rights reserved.
 # Proprietary and confidential. Commercial distribution prohibited.
 """
-ClothOS Polymorphic Radix Engine (`loom/clothos/polymorphic_radix.py`).
-=====================================================================
-Dynamic arithmetic base transformation and adaptive computational radix selector.
+ClothOS Radix Utilities.
 
-Theoretical & Architectural Foundations:
-----------------------------------------
-1. Mathematical Superiority of Base-12 (Dozenal / Duodecimal):
-   - Standard Base-10 has only two proper factors: 2 and 5.
-   - Base-12 is highly composite, with proper factors: 2, 3, 4, and 6.
-   - Fundamental rational fractions terminate cleanly in Base-12 without recurring entropy:
-     * 1/2  = 0.6_12
-     * 1/3  = 0.4_12   (vs 0.3333... in Base-10, recurring infinite precision loss)
-     * 1/4  = 0.3_12
-     * 1/6  = 0.2_12   (vs 0.1666... in Base-10)
-     * 1/8  = 0.16_12
-     * 1/9  = 0.14_12
-     * 1/12 = 0.1_12
-   - In neural networks, attention head division (e.g., splitting embeddings into 3, 6, 12 heads),
-     circular/rotary position embeddings (RoPE), and geometric tensor rotations suffer
-     measurably lower roundoff entropy when computed in duodecimal fixed-radix representation.
+Conversions between numeric values and a configurable base, plus metrics
+describing how often common fractions terminate in each base. Base-12 and
+base-16 are offered because fractions such as 1/3 and 1/4 terminate there;
+this is an arithmetic convenience, not a claim about model quality,
+embedding entropy, or hardware.
 
-2. Dynamic Radix Polymorphism:
-   - Silicon transistor binary (Base-2) is an implementation artifact of two-state switches,
-     not a law of computational information theory.
-   - Future AGI substrates (RISC-V custom co-processors, optical computing, systolic TPUs)
-     can operate natively in polymorphic radices:
-     * Base-2 (Binary): Boolean mask evaluation and bitwise logic.
-     * Base-3 (Balanced Ternary, {-1, 0, +1}): Zero-symmetric signed arithmetic; eliminates
-       two's complement sign-bit asymmetry and minimizes carry-propagation delay.
-     * Base-12 (Duodecimal): Harmonic, geometric, trigonometric, and modular tensor scaling.
-     * Base-16 (Hexadecimal): Memory byte-packing and memory addressing.
-     * Base-60 (Sexagesimal): Highly composite base for astronomical and complex cyclic schedules.
+This module does not change how tensors are stored, how models are trained,
+or what instruction set the host executes. RadixMode selects the base used
+by the helpers below and nothing more.
 """
 
 from __future__ import annotations

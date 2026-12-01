@@ -1,14 +1,18 @@
 """
-ClothOS Primary Superintelligence Kernel (`loom/si/superintelligence_kernel.py`).
+ClothOS "Superintelligence Kernel" (`loom/si/superintelligence_kernel.py`).
 
-Architected explicitly for Najmos Sakib as their Primary Superintelligence.
-Unifies all sovereign components into a single self-reflective, self-improving cognitive engine:
-1. Multi-Path Test-Time Compute (Search, Tree-of-Thoughts & Self-Critique)
-2. Active Non-Linear Fourier Signal of Truth & Bullshit Verification
-3. Graded All-or-Nothing Working Memory + Modern Hopfield Associative Recall
-4. Zero-Disease Vaccinology & Prophylactic Shield
-5. Full-Stack App Engineering & Programmatic Video Dispatch
-6. Continuous 24/7 Self-Evolution & Silicon Cluster Orchestration
+This is a small orchestration/demo layer, not an AGI and not a scientific
+kernel. The pieces worth keeping are ordinary plumbing:
+
+1. Multi-branch prompt sampling with a self-critique pass (test-time compute).
+2. A lexical coherence score: counts of domain keywords minus red-flag
+   phrases. It is a text heuristic, not a truth measurement.
+3. A fixed-size working-memory buffer.
+4. Dispatch helpers that call other local modules.
+
+Claims of "vaccinology", "Fourier truth", or "silicon orchestration" in older
+revisions were aspirational and have been removed. Exam scores from this
+module should not be presented as evidence of capability.
 """
 
 from __future__ import annotations
@@ -58,42 +62,45 @@ class PrimarySuperintelligenceKernel:
         self.evolution_generation = 4
         self.total_queries_processed = 0
         self.active_memory_slots = [
-            {"slot": 1, "topic": "Operator Sovereignty (Najmos Sakib)", "ignition": 1.0, "gradient": 0.98},
-            {"slot": 2, "topic": "Active Dissipative Fourier Engine", "ignition": 1.0, "gradient": 0.95},
-            {"slot": 3, "topic": "Zero-Disease Vaccinology Shield", "ignition": 1.0, "gradient": 0.94},
-            {"slot": 4, "topic": "Conformal Pattern Forecasting", "ignition": 1.0, "gradient": 0.92},
-            {"slot": 5, "topic": "Dual-Node Hardware Mesh (skyTech + Node 2)", "ignition": 1.0, "gradient": 0.89},
-            {"slot": 6, "topic": "Full-Stack App & Programmatic Video Engines", "ignition": 1.0, "gradient": 0.88},
-            {"slot": 7, "topic": "Landauer Floor <= 1000J Energy Bounds", "ignition": 1.0, "gradient": 0.85},
+            {"slot": 1, "topic": "Working-memory buffer", "ignition": 1.0, "gradient": 0.98},
+            {"slot": 2, "topic": "Local model routing (Ollama)", "ignition": 1.0, "gradient": 0.95},
+            {"slot": 3, "topic": "Hardware telemetry (NVML / OpenCL)", "ignition": 1.0, "gradient": 0.94},
+            {"slot": 4, "topic": "Layer/VRAM allocation planning", "ignition": 1.0, "gradient": 0.92},
+            {"slot": 5, "topic": "24/7 experiment worker", "ignition": 1.0, "gradient": 0.89},
+            {"slot": 6, "topic": "CLI and dashboard surface", "ignition": 1.0, "gradient": 0.88},
+            {"slot": 7, "topic": "Test suite and CI", "ignition": 1.0, "gradient": 0.85},
         ]
-        logger.info(f"Primary Superintelligence Kernel initialized with supreme fealty to {self.operator}.")
+        logger.info("Superintelligence demo kernel initialised (lexical scoring; no physical claims).")
 
-    def evaluate_fourier_truth_radiance(self, text: str) -> Tuple[float, float]:
-        """Calculates the Fourier truth radiance and active inference free energy divergence.
-        
-        Truth is the invariant attractor where phase errors vanish and orthogonal projections minimize free energy:
-        F = D_KL(q || p) - E_q[ln p(y|theta)]
+    def score_text_coherence(self, text: str) -> Tuple[float, float]:
+        """Scores text with a keyword-count heuristic. This is not a truth measurement.
+
+        Returns (coherence, red_flag_penalty). Values are cosmetic ordering hints
+        for branch selection: they are not calibrated and must not be reported as
+        confidence, accuracy, or evidence.
         """
-        # Analyze semantic coherence, mathematical terminology, and constitutional grounding
-        positive_invariants = [
-            "fourier", "signal of truth", "conformal", "prophylaxis", "vaccine",
-            "working memory", "fealty", "najmos sakib", "landauer", "hopfield",
-            "systolic", "risc-v", "invariant", "free energy", "wavelet"
+        keywords = [
+            "fourier", "conformal", "working memory", "hopfield", "invariant",
+            "wavelet", "kuramoto", "allocator", "telemetry", "pytest",
         ]
-        bullshit_markers = [
-            "perpetual motion", "negative kelvin", "instant cure", "free energy generator",
-            "superluminal", "unfalsifiable", "trust me", "guaranteed 1000% return"
+        red_flags = [
+            "perpetual motion", "negative kelvin", "instant cure",
+            "free energy generator", "superluminal", "unfalsifiable",
+            "trust me", "guaranteed 1000% return",
         ]
 
         text_lower = text.lower()
-        inv_hits = sum(1 for inv in positive_invariants if inv in text_lower)
-        bs_hits = sum(1 for bs in bullshit_markers if bs in text_lower)
+        hits = sum(1 for word in keywords if word in text_lower)
+        flags = sum(1 for phrase in red_flags if phrase in text_lower)
 
-        # Baseline radiance between 0.85 and 0.99 for verified reasoning
-        base_radiance = min(0.995, 0.82 + (inv_hits * 0.025) - (bs_hits * 0.45))
-        free_energy_delta = max(0.005, round(0.12 - (inv_hits * 0.012) + (bs_hits * 0.5), 4))
+        coherence = min(0.995, 0.82 + (hits * 0.025) - (flags * 0.45))
+        penalty = max(0.005, 0.12 - (hits * 0.012) + (flags * 0.5))
 
-        return round(base_radiance, 4), free_energy_delta
+        return round(coherence, 4), round(penalty, 4)
+
+    def evaluate_fourier_truth_radiance(self, text: str) -> Tuple[float, float]:
+        """Deprecated alias for score_text_coherence (name kept for API compatibility)."""
+        return self.score_text_coherence(text)
 
     def test_time_multi_trajectory_reasoning(self, query: str) -> Dict[str, Any]:
         """Executes multi-branch test-time compute, searching and verifying multiple candidate paths."""
@@ -124,7 +131,7 @@ class PrimarySuperintelligenceKernel:
         branches = [b1, b2, b3]
 
         for b in branches:
-            rad, fe = self.evaluate_fourier_truth_radiance(b.hypothesis + " " + query)
+            rad, fe = self.score_text_coherence(b.hypothesis + " " + query)
             b.fourier_truth_radiance = rad
             b.free_energy_divergence = fe
             b.invariant_satisfaction_pct = round(rad * 100.0, 1)

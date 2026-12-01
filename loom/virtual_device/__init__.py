@@ -1,9 +1,9 @@
 """
-VectorCore ClothOS Virtual Device Subsystem.
+ClothOS virtual device subsystem.
 
-Provides virtual hardware device drivers and runtime bridges so local operating
-systems, frameworks, and applications perceive the Loom Fabric mesh as
-additional local PCIe GPU/CPU accelerators.
+Represents remote/scheduled compute as virtual devices for Loom's own CSP
+router. This is an internal scheduling abstraction; it does not register new
+GPUs with CUDA, Vulkan, PyTorch, or the host operating system.
 """
 
 from loom.virtual_device.virtual_accelerator import (
@@ -11,11 +11,9 @@ from loom.virtual_device.virtual_accelerator import (
     VirtualAcceleratorManager,
     virtual_accelerator_manager,
 )
-from loom.virtual_device.torch_shim import torch_mesh
 
 __all__ = [
     "VirtualComputeDevice",
     "VirtualAcceleratorManager",
     "virtual_accelerator_manager",
-    "torch_mesh",
 ]

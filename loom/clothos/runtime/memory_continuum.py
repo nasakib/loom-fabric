@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("loom.clothos.memory")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]  # repo root: loom/clothos/runtime/<file>
 MEMORY_DIR = WORKSPACE_ROOT / "clothos_root" / "var" / "memory"
 
 

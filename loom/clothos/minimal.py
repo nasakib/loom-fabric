@@ -89,7 +89,9 @@ def main() -> int:
         print(HELP)
         return 0
     if cmd in ("version", "--version", "-v"):
-        print("ClothOS 0.1.0 (loom-fabric)")
+        from loom import __version__
+
+        print(f"ClothOS {__version__} (loom-fabric)")
         return 0
 
     # Streamlined aliases.
@@ -103,6 +105,12 @@ def main() -> int:
 
         sys.argv = [sys.argv[0], *rest]
         return opencode_main()
+    if cmd == "code":
+        from loom.harness.cli import main as harness_main
+
+        sys.argv = [sys.argv[0], *rest]
+        harness_main()
+        return 0
     if cmd == "agent":
         return run_module("loom.clothos.agent_cli", ["--workspace", str(Path.cwd().resolve()), *rest])
     if cmd == "shell":
@@ -148,6 +156,7 @@ Canonical:
   clothos recommend --live        measured Ollama speed
 
 Legacy explicit:
+  clothos code [-- args]          Loom harness (loomcode)
   clothos agent                   Old ClothOS agent_cli
   clothos shell                   clothsh / ClothOS shell
   clothos-agent                   clothos-agent.bat equivalent

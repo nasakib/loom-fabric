@@ -8,6 +8,7 @@ into concrete, actionable research deliverables and executive reports.
 from __future__ import annotations
 
 from datetime import datetime
+import hashlib
 import json
 import logging
 from pathlib import Path
@@ -50,6 +51,15 @@ class DeliverableSynthesizer:
         """
         findings = self.store.get_findings_for_deliverable(limit=25)
         if not findings:
+            return None
+
+        # Deduplicate: a deliverable covering exactly the same findings adds noise.
+        fingerprint = hashlib.sha256(
+            "|".join(f"{f['id']}:{f['verdict']}" for f in findings).encode("utf-8")
+        ).hexdigest()
+        fingerprint_path = self.deliverables_dir / ".last_fingerprint"
+        if fingerprint_path.exists() and fingerprint_path.read_text(encoding="utf-8").strip() == fingerprint:
+            logger.info("Skipping deliverable: identical findings fingerprint")
             return None
 
         now = datetime.now()
@@ -207,6 +217,8 @@ class DeliverableSynthesizer:
             cycle_range=cycle_range,
             hypotheses_covered=covered_ids,
         )
+
+        fingerprint_path.write_text(fingerprint, encoding="utf-8")
 
         # Always refresh rolling report cleanly; emit dated file only when novel and on hourly boundary or forced
         rolling_path = self.deliverables_dir / "LATEST_24X7_REPORT.md"

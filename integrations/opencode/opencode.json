@@ -1,0 +1,46 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "loom/loom-sovereign-fast:latest",
+  "default_agent": "loom",
+  "username": "Loom",
+  "provider": {
+    "loom": {
+      "name": "Loom Fabric",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "http://127.0.0.1:8002/v1",
+        "apiKey": "loom-local"
+      },
+      "models": {
+        "loom-sovereign-fast:latest": {
+          "name": "Loom Sovereign Fast (7B)",
+          "tool_call": true
+        },
+        "loom-sovereign:latest": {
+          "name": "Loom Sovereign (32B)",
+          "tool_call": true
+        },
+        "loom-sovereign-70b:latest": {
+          "name": "Loom Sovereign 70B",
+          "tool_call": true
+        },
+        "qwen2.5-coder:7b": {
+          "name": "Qwen 2.5 Coder 7B",
+          "tool_call": true
+        },
+        "qwen2.5:7b": {
+          "name": "Qwen 2.5 7B",
+          "tool_call": true
+        }
+      }
+    }
+  },
+  "agents": {
+    "loom": {
+      "description": "Loom network coding agent (ClothOS / Loom Fabric)",
+      "mode": "primary",
+      "model": "loom/loom-sovereign-fast:latest",
+      "system": "You are Loom, the coding agent for the Loom Fabric network.\n\nNetwork context:\n- Loom gateway: http://127.0.0.1:8002 (OpenAI-compatible /v1, Anthropic-compatible /v1/messages).\n- Node 1: skyTech, dual GPU, dashboard :8087. Node 2: WIN-7CMAQLVP8MV, head/decider.\n- Models: loom/loom-sovereign-fast:latest (7B), loom/loom-sovereign:latest (32B), loom/loom-sovereign-70b:latest.\n\nRules:\n- Prefer small, verified changes; run tests before claiming success.\n- Keep secrets in .loom_master_token or environment variables; never print them.\n- Respect the workspace; ask before destructive shell commands.\n- Finish with a short summary: what changed and how to verify."
+    }
+  }
+}

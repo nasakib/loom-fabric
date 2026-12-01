@@ -1,38 +1,53 @@
 # NEXT_STEPS - `loom-fabric`
 
 > Running document. Update it when you finish something, not when you remember.
-> **Last updated:** 2026-11-30
+> **Last updated:** 2026-12-01
 
 ---
 
 ## Status
 
-- **Release:** **v0.3.0** merged to `master` (PR #2, merge commit `98d441fe`).
-- **Health:** `pytest tests` -> **417 passed, 0 failed**; `tools/smoke_test.py` -> OK.
-- **CI:** `.github/workflows/core-tests.yml` is green on Windows; it runs the
-  smoke test plus the hermetic core subset (38 tests).
-- **Runtime assets:** real GGUF weights + ONNX MiniLM embeddings provisioned
-  under `loom/clothos_root/` (gitignored).
+- **Release:** v0.3.0 on `master` (PR #2, `98d441fe`), plus the post-release consolidation below.
+- **Health:** hermetic harness/gen/distill tests: 18 passed. Core CI subset: see workflow.
+- **Runtime:** dashboard on `:8087` restarted with the current tree; 24/7 worker supervised by
+  `Start-24-7-Compute.bat` (canonical module path).
 
 ## Done recently
 
-- Merged the v0.3.0 refactor and tagged `v0.3.0`.
-- Green suite: fixed the post-split circular imports and the `parents[2]`
-  root-depth regression across moved modules.
-- Removed the shared master token from source; `loom.security.get_master_token()`
-  resolves `LOOM_MASTER_TOKEN`, `.loom_master_token`, or `~/.loom/master_token`.
-- Rotated the token and restarted the :8087 dashboard with the new value.
-- Provisioned real model assets with `tools/fetch_model_assets.py`; ONNX MiniLM
-  embeddings are live (384-d, L2-normalized).
+- Added `loom/harness` (`loomcode`): workspace-jailed tools, Ollama tool loop, redacted sessions,
+  permission modes; `clothos code` dispatches to it.
+- Added `loom/gen` (`loom gen text|image|video|code`) with deterministic procedural PNG/GIF output.
+- Added `loom/training/distill.py` (`loom distill`): deduplicated teacher->student JSONL + manifest.
+- Added `tools/prune_state.py` (dry-run default) and pruned runtime state: 20,591 superseded
+  deliverables removed (500 kept), DB 455 MB -> 124 MB, WAL 693 MB -> 125 MB. Backup in
+  `.loom_backups/`.
+- Deliverable synthesis now fingerprints the findings set and skips identical reports.
+- Removed fake RISC-V/x86 "kernel" crates and the virtual-CUDA torch shim; hardware claims now
+  come from probes only.
+- Fixed the 24/7 worker silently exiting: launcher pointed at a deprecated shim without a
+  `__main__` block; now uses `loom.clothos.runtime.continuous_orchestrator`.
+- Fixed orchestrator workspace root (`parents[3]`) so deliverables stay in the repo, not `loom/`;
+  same fix in `crystallized.py` and `memory_continuum.py`. Removed the duplicate `loom/deliverables/`
+  tree (its unique report was copied to `deliverables/` first).
+- Added desktop shortcut `ClothOS.lnk` via `tools/install_shortcut.ps1`.
+- Added `docs/CONVENTIONS.md`, `docs/HARNESS.md`, ruff config, and a `hardware` pytest marker.
+- Added `tools/sync_nodes.py`; synced 753 source files to Node 2, installed Pillow and
+  `loom-fabric==0.3.0` there, and restarted both dashboards. Verified identical
+  `dashboard_server.py` hashes on both nodes.
+- Installed the `loomcode` wrapper in `~/.loom/bin` and refreshed the `clothos`/
+  `clothsh` wrappers on both nodes; `~/.loom/bin` is on the user PATH on each.
+- Restricted `/api/os/shell/exec` to cluster-node/loopback clients and now requires
+  the shared `X-Fabric-Token` (constant-time compare, fail-closed). Same guard on
+  host VFS writes under `/mnt/`; `tools/sync_nodes.py` sends the token.
 
 ## Next
 
-1. Restart any other long-lived worker (24/7 compute, gateway) with the rotated
-   token when it is next started; the old public value remains in git history
-   and must stay revoked.
-2. Add `hardware`-marked tests and a self-hosted GPU runner before expanding CI
-   past the hermetic core set.
-3. Re-run `python -m tools.clean_runtime_state --include-hidden --yes` after
-   stopping the 24/7 worker to reap the locked SQLite ledger.
-4. Re-fetch or update model assets with
-   `python tools/fetch_model_assets.py --check` after a machine rebuild.
+1. Authenticate the remaining mutating dashboard routes (`/api/agent/directive`,
+   `/api/cluster/action`, `/api/files/analyze`) or restrict them to loopback.
+- Added `loomcode --tui` (Textual) and `integrations/opencode` (Loom provider via
+  the gateway on :8002) plus `integrations/free-code` local-only notes.
+2. Delete or quarantine the simulation layer (`loom/si`, `loom/neuro`) and its dashboard panels.
+2. Split `loom/fabric/dashboard_server.py` into routers; move harness/gen endpoints into it.
+3. Make the full suite hermetic and green; remove 45 s timeout flakes.
+4. Add a real diffusion backend (or keep images procedural and say so) and ffmpeg video export.
+5. Replace distillation with an actual fine-tuning run on a GPU runner.

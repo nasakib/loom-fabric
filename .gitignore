@@ -217,3 +217,17 @@ stage.txt
 
 # Generated art output (autonomous engine emits .svg, .png, .json, .wav, ...).
 data/art/
+
+# Local runtime artifacts (prune backups, launcher logs, dedupe markers)
+.loom_backups/
+.loom_worker.out.log
+.loom_worker.err.log
+.loom_start.out.log
+.loom_start.err.log
+.gw.out.log
+.gw.err.log
+.oc.out.log
+.oc.err.log
+deliverables/.last_fingerprint
+loom/deliverables/
+loom/fabric/sync_bundle.zip

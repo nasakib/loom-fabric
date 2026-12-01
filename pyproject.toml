@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "loom-fabric"
 version = "0.3.0"
-description = "Fabric // ClothOS Agentic Operating System (Loom · Stitch · Torque) — Proprietary Sovereign Distributed AI Compute Stack"
+description = "Loom Fabric // ClothOS: local-first AI workspace, hardware telemetry, and experiment worker"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -14,7 +14,7 @@ authors = [
 ]
 classifiers = [
     "Private :: Do Not Upload",
-    "License :: Other/Proprietary License",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
@@ -36,6 +36,7 @@ dependencies = [
     "psutil>=5.9.0",
     "httpx>=0.26.0",
     "numpy>=1.24.0",
+    "pillow>=10.0.0",
 ]
 
 [project.optional-dependencies]
@@ -48,15 +49,23 @@ dev = [
 embeddings = [
     "onnxruntime>=1.18.0",
 ]
+tui = [
+    "textual>=0.80",
+]
 
 [project.scripts]
 fabric = "loom.cli.main:app"
 loom = "loom.cli.main:app"
+loomcode = "loom.harness.cli:main"
 clothos = "loom.clothos.minimal:main"
 clothsh = "loom.clothos.shell:main"
 clothos-agent = "loom.clothos.agent_cli:main"
 clothos-opencode = "loom.clothos.opencode_bridge:main"
 clothos-unified = "loom.clothos.unified:main"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -72,6 +81,7 @@ markers = [
     "integration: marks cross-process or hardware tests.",
     "contract: marks public-API contract tests.",
     "crystallized: marks tests for the crystallized kernels directory.",
+    "hardware: requires a GPU, OpenCL device, or Ollama.",
 ]
 filterwarnings = [
     "error::loom.deprecation.RemovedInLoom05Warning",

@@ -34,7 +34,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 logger = logging.getLogger("loom.clothos.clothos/runtime/crystallized")
 
-WORKSPACE_ROOT = Path(__file__).resolve().parents[2]
+WORKSPACE_ROOT = Path(__file__).resolve().parents[3]  # repo root: loom/clothos/runtime/<file>
 KB_ROOT = WORKSPACE_ROOT / "clothos_root" / "crystallized_kb"
 KERNELS_DIR = KB_ROOT / "kernels"
 TESTS_DIR = KB_ROOT / "tests"

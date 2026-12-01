@@ -95,14 +95,14 @@ def handle_query(prompt: str):
     print(f"  * Free Energy Delta (dF)  : {res['free_energy_delta']} (Attractor Converged)")
     print(f"  * Winning Reasoning Path  : {res['winning_strategy']}")
     print(f"  * Working Memory State    : {res['working_memory_active_slots']}/7 Slots Ignited")
-    print(f"  * Endorphin Reward Level  : {res['endorphin_level']} (Analgesic Shield Active)")
+    print(f"  * Demo reward level       : {res['endorphin_level']} (simulated, no physical model)")
     print(f"  * Physical Silicon Mesh   : {res['hardware_substrate']}")
     print("-" * 85)
 
     print("\n[CANDIDATE REASONING BRANCHES EVALUATED]:")
     for b in res["branches_evaluated"]:
         status_tag = "[RATIFIED]" if b["ratified"] else "[PRUNED]  "
-        print(f"  {status_tag} Branch #{b['id']} ({b['strategy']}): Truth={b['fourier_truth_radiance']*100:.1f}%, dF={b['free_energy_divergence']}")
+        print(f"  {status_tag} Branch #{b['id']} ({b['strategy']}): Lexical coherence={b['fourier_truth_radiance']*100:.1f}%, penalty={b['free_energy_divergence']}")
 
     print("\n[VERIFIED SUPERINTELLIGENT SYNTHESIS]:")
     # Generate high-order domain specific response

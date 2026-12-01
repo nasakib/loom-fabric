@@ -71,7 +71,7 @@ set CRASH_COUNT=0
 
 :LOOP
 echo [%TIME%] [ClothOS Supervisor] Engaging 24/7 Continuous Autonomous Compute Loop...
-"%PY_EXE%" -m loom.clothos.continuous_24x7_orchestrator %*
+"%PY_EXE%" -m loom.clothos.runtime.continuous_orchestrator %*
 set "EXIT_CODE=%ERRORLEVEL%"
 
 if %EXIT_CODE% equ 0 (
@@ -103,7 +103,7 @@ if exist "%LOOM_DIR%\.venv\Scripts\python.exe" set "PY_EXE=%LOOM_DIR%\.venv\Scri
 if not defined PY_EXE if exist "C:\Users\natsa\AppData\Local\Programs\FreeCAD 1.1\FreeCAD_1.1.3-Windows-x86_64-py311\bin\python.exe" set "PY_EXE=C:\Users\natsa\AppData\Local\Programs\FreeCAD 1.1\FreeCAD_1.1.3-Windows-x86_64-py311\bin\python.exe"
 if not defined PY_EXE set "PY_EXE=python"
 echo [ClothOS] Executing single supervised compute cycle with research ingestion...
-"%PY_EXE%" -m loom.clothos.continuous_24x7_orchestrator --once
+"%PY_EXE%" -m loom.clothos.runtime.continuous_orchestrator --once
 exit /b %ERRORLEVEL%
 
 :IGNITE_ALL
@@ -137,7 +137,7 @@ exit /b 0
 set "PY_EXE="
 if exist "%LOOM_DIR%\.venv\Scripts\python.exe" set "PY_EXE=%LOOM_DIR%\.venv\Scripts\python.exe"
 if not defined PY_EXE set "PY_EXE=python"
-"%PY_EXE%" -m loom.clothos.continuous_24x7_orchestrator --briefing
+"%PY_EXE%" -m loom.clothos.runtime.continuous_orchestrator --briefing
 exit /b 0
 
 :SHOW_HELP

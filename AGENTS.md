@@ -1,5 +1,8 @@
 # AGENTS.md: ClothOS & babelForge Co-Reasoning Specification
 
+> Engineering rules for contributors live in [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
+> The coding harness is documented in [docs/HARNESS.md](docs/HARNESS.md).
+
 ## 1. Domain Ontology & System Mapping
 
 ClothOS orchestrates distributed sovereign intelligence across heterogeneous silicon (Node 1 CUDA/OpenCL GPU and Node 2 APU/CPU). babelForge provides topological state-space formulation, algebraic topology, and dynamical oscillator models. When reasoning about or executing operations within this workspace, agents MUST ground abstract compute across this unified ontology:

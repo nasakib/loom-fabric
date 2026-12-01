@@ -14,3 +14,8 @@ _warnings.warn(
     DeprecationWarning,
     stacklevel=2,
 )
+
+if __name__ == "__main__":
+    from loom.clothos.runtime.continuous_orchestrator import main as _main
+
+    raise SystemExit(_main())

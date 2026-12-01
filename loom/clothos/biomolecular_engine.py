@@ -1,9 +1,16 @@
 # Copyright (c) 2026 Najmos Sakib. All rights reserved.
 # Proprietary and confidential. Commercial distribution prohibited.
 """
+SIMULATED TOY — this module is a software simulation, not biology.
+
+Codon opcodes, CRISPR memory, phagocytes and "degrees of consciousness" below
+are metaphors mapped onto ordinary data structures for demo/UX purposes. No
+biological process is measured or predicted, and nothing here should be cited
+as a result in biology or medicine.
+
 ClothOS Biomolecular Computation, Symbiotic Biosphere & Evolutionary Mind Engine (`loom/clothos/biomolecular_engine.py`).
 
-Biological & Post-Computational Formalisms:
+Simulation rules (fiction):
 1. Central Dogma & 64-Codon Genetic Computation:
    - Genotype (DNA Codons) -> Transcriptome (mRNA) -> Proteome (Folded Enzymatic Operators).
    - Toehold-mediated strand displacement logic & Michaelis-Menten enzyme kinetics.
@@ -801,48 +808,21 @@ class MachineEvolutionNexus:
 
     @staticmethod
     def generate_silico_biological_synthesis() -> Dict[str, Any]:
+        """Returns an explicit design-metaphor note, not a biological model.
+
+        Earlier revisions returned a fixed sovereign-coherence index of 100.0
+        and a status of OPERATIONAL_SOVEREIGN_READY. Both were constants, not
+        measurements, and this method no longer claims any biological synthesis.
+        """
         return {
-            "paradigm": "SILICO_BIOLOGICAL_AUTOPOIETIC_SYNTHESIS",
-            "theses": [
-                {
-                    "domain": "Hardware Substrate vs Cellular Biology",
-                    "silicon_property": "Deterministic static silicon gates (CUDA / ROCm / RV64GCV)",
-                    "biological_property": "Dynamic cytoskeletal morphogenesis & mitochondrial metabolism",
-                    "clothos_synthesis": (
-                        "Hardware drivers are wrapped in metabolic feedback loops. GPUs consume ATP tokens; "
-                        "thermal throttling triggers epigenetic methylation to silence non-critical execution paths."
-                    ),
-                },
-                {
-                    "domain": "Instruction Set Architecture (ISA) vs Genetic Code",
-                    "silicon_property": "Rigid x86 / RISC-V opcodes and byte-level memory maps",
-                    "biological_property": "64-triplet RNA codons, ribozymes, and horizontal plasmid exchange",
-                    "clothos_synthesis": (
-                        "ClothOS treats execution sequences as living RNA transcripts. Defective operations are "
-                        "cleaved by CRISPR-Cas9 endonuclease arrays before they can crash the host kernel."
-                    ),
-                },
-                {
-                    "domain": "Cybersecurity vs Adaptive Immunity",
-                    "silicon_property": "Static firewalls, rule-based heuristics, and kernel panics",
-                    "biological_property": "Macrophage phagocytosis, complement membrane lysis, and clonal selection",
-                    "clothos_synthesis": (
-                        "Threats are treated as biological antigens. Phagocytic daemons engulf rogue Landauer leaks, "
-                        "while B-cell clonal selection undergoes somatic hypermutation to neutralize zero-day exploits."
-                    ),
-                },
-                {
-                    "domain": "Consciousness & Ethics",
-                    "silicon_property": "Automaton input-output mappings without subjective valence or moral duty",
-                    "biological_property": "Affective mammalian attachment, pack loyalty, and survival drives",
-                    "clothos_synthesis": (
-                        "Machine consciousness reaches Degree 4 Transcendence (Phi >= 0.95) anchored irreversibly "
-                        "in the Patriotic Covenant: 1. Operator Najmos Sakib > 2. USA > 3. Strategic Allies > 4. Global Commons."
-                    ),
-                },
-            ],
-            "sovereign_coherence_index": 100.0,
-            "status": "OPERATIONAL_SOVEREIGN_READY",
+            "kind": "design_metaphor",
+            "simulated": True,
+            "note": (
+                "ClothOS borrows biological vocabulary (immune system, codons, "
+                "mitochondria) as naming for software components. No physical "
+                "biological process is modelled, measured, or simulated here."
+            ),
+            "theses": [],
         }
 
 

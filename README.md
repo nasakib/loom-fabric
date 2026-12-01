@@ -1,126 +1,205 @@
-# ClothOS & Loom Fabric: The Sovereign Distributed AI Operating System
+# ClothOS & Loom Fabric
 
-[![Release](https://img.shields.io/badge/Release-v1.0.0--clothos--sovereign-blue.svg)](https://github.com/nasakib/loom-fabric/releases)
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.12%20%7C%203.14-green.svg)](https://www.python.org/)
-[![Rust](https://img.shields.io/badge/Rust-2024_Edition-orange.svg)](https://www.rust-lang.org/)
-[![Hardware](https://img.shields.io/badge/Hardware-NVIDIA%20%7C%20AMD%20%7C%20Apple%20%7C%20RISC--V-purple.svg)](#hardware-support)
-[![Tests](https://img.shields.io/badge/Tests-25%2F25%20Passing-brightgreen.svg)](tests/)
+A local-first AI workspace: a FastAPI dashboard on `:8087`, an agent CLI that
+talks to locally installed Ollama models, hardware telemetry, a VRAM/layer
+allocation planner, and a background experiment worker that runs real
+OpenCL workloads on an AMD GPU.
 
-> **Run AI with Complete Sovereignty.**  
-> ClothOS and Loom Fabric pool geographically dispersed, heterogeneous silicon (NVIDIA CUDA, AMD Vulkan/OpenCL, Apple Silicon, and x86/ARM/RISC-V CPUs) into a unified, high-performance distributed AI compute mesh with zero cloud dependencies and air-gapped security.
-
----
-
-## Key Features
-
-1. **Heterogeneous Silicon Virtualization**: Dynamically shards large models (7B–70B parameters) across multi-vendor GPUs (e.g., NVIDIA RTX 3060 CUDA + AMD RX 580 Vulkan/OpenCL) based on empirical real-time interconnect bandwidth.
-2. **Proximity-Aware P2P Mesh**: Low-latency (sub-2ms) neighborhood peer-to-peer compute discovery over LAN, Wi-Fi 6 Direct, and encrypted point-to-point overlays (Tailscale / WireGuard).
-3. **Sovereign Air-Gapped Security**: Zero-trust **Torque Scrubber** tokenizes sensitive data and PII into local cryptographic vaults before distributed execution, with fail-closed fiduciary and epistemic verification.
-4. **Polymorphic Radix Arithmetic Engine**: Hardware-abstracted, radix-configurable arithmetic with hexadecimal (`radix_base = 16`) as the canonical substrate. The legacy dozenal (base‑12) radix remains available via `loom.radix.dozenal` for entropy‑sensitive rotary embeddings ($1/3 = 0.5_{16}$, $1/4 = 0.4_{16}$) — the overall embedding entropy reduction is preserved by the configurable radix in `LoomSettings.radix_base`.
-5. **Grid-Aware Energy Arbitrage**: Integrates local grid telemetry to schedule compute-intensive workloads (model fine-tuning, parameter sweeps, synthetic data synthesis) during off-peak power hours, providing Proof of Verifiable Computation (PoVC).
+Everything below describes code in this repository. Simulated components are
+listed explicitly at the end; nothing here claims capabilities the code does
+not have.
 
 ---
 
-## Topology Architecture
+## What it actually does
 
-```
-                       [ Loom Fabric Gateway & Orchestrator ]
-                               (Port 8087 / REST & SSE)
-                                          │
-                  ┌───────────────────────┴───────────────────────┐
-                  ▼                                               ▼
-      [ Heterogeneous Node 1 ]                         [ Head Cluster Node 2 ]
-       NVIDIA GeForce RTX 3060                          AMD Ryzen 7 7730U (16 vCPUs)
-       AMD Radeon RX 580 8GB                            32 GB System Memory
-       Local Sharded Tensor Inference                   Context Arbiter & Triage Mesh
-```
+1. **Dashboard and chat workspace** (`loom/fabric/dashboard_server.py`, `:8087`).
+   Five views: chat/prompt routing, research notes, 3D CAD and media, safety
+   checks, and system/port monitoring. Live data arrives over SSE from
+   `psutil` and NVML where available.
+2. **Agent CLI** (`loom/clothos/agent/cli.py`, `clothos-agent`).
+   Multi-turn sessions, file and terminal tools, sandbox/full-access modes,
+   model selection. Inference goes to a local Ollama server on `:11434`.
+3. **Hardware telemetry and bench kernels** (`loom/stitch/profiler.py`,
+   `loom/fabric/rx580_compute.py`). NVML/NVIDIA queries, OpenCL device
+   enumeration, and real OpenCL kernels (e.g. Kuramoto phase sweeps) on AMD
+   hardware.
+4. **Layer/VRAM planner** (`loom/stitch/allocator.py`). Deterministic
+   transformer memory budgeting: layers, GQA, KV cache, quantization, and a
+   per-device split plan. It produces a plan; it does not itself run
+   cross-vendor inference.
+5. **24/7 experiment worker** (`loom/clothos/runtime/useful_work.py`).
+   PID-locked singleton that runs the test suite, benchmarks devices, executes
+   OpenCL sweeps, and writes results to `.loom_hypotheses.db` with Markdown
+   briefings under `deliverables/` and `interpretations/`.
+6. **Model assets** (`tools/fetch_model_assets.py`). Resumable downloads
+   (HTTP Range) with expected sizes, plus ONNX MiniLM embeddings.
+7. **Coding harness** (`loom/harness/`, `loomcode`). A small tool-calling agent:
+   workspace-jailed file tools, shell with a destructive-command blocklist,
+   redacted JSONL sessions, and Ollama models. See `docs/HARNESS.md`.
+8. **Local generation** (`loom/gen/`, `loom gen`). Text through Ollama; images
+   and looping GIFs rendered procedurally with Pillow (deterministic).
+9. **Distillation datasets** (`loom/training/distill.py`, `loom distill`).
+   Teacher-model completions, content-hash deduplicated, with a manifest.
 
----
+## Quickstart (Windows)
 
-## Quickstart
-
-### 1. Installation
-
-**Windows (PowerShell)**:
 ```powershell
 git clone https://github.com/nasakib/loom-fabric.git
 cd loom-fabric
-.\Install-ClothOS.bat
+.\Install-ClothOS.bat      # venv + pip install -e .
+.\start.bat               # start on http://127.0.0.1:8087/ and open a browser
+.\tools\install_shortcut.ps1   # optional: create the ClothOS desktop shortcut
 ```
 
-**Linux / macOS**:
+`start.bat -NoBrowser`, `-Silent`, `-Restart`, and `-NoOllama` are supported.
+The wrappers in `~/.loom/bin` are on `PATH` and provide `loom`, `clothos`,
+`clothos-agent`, `clothsh`, `loomcode` (LoomCode/OpenCode), and `loomagent`
+(native harness).
+Linux/macOS:
+
 ```bash
-git clone https://github.com/nasakib/loom-fabric.git
-cd loom-fabric
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
+loom serve --port 8087
 ```
 
-### 2. Launch the Gateway & UI
-```powershell
-.\start.bat
-```
-`start.bat` is the single canonical entry point. It starts Ollama if present,
-starts the ClothOS server on `http://127.0.0.1:8087/`, waits for `/api/health`,
-and opens the browser. Useful switches:
+## CLIs
 
-```powershell
-.\start.bat -Restart          # restart the server if already running
-.\start.bat -NoBrowser        # headless / server-only
-.\start.bat -Silent           # autostart mode (no banner, no browser)
-.\start.bat -NoOllama         # skip Ollama
-```
+| Command | What it does |
+| --- | --- |
+| `clothos` | Starts ClothOS + Loom + Ollama + OpenCode (new minimal dispatcher: `loom/clothos/minimal.py`) |
+| `clothos-agent` | Interactive agent CLI (`loom/clothos/agent/cli.py`) |
+| `clothsh` | POSIX-flavoured shell over the ClothOS kernel shim |
+| `loom` | Fabric CLI: `status`, `probe`, `shard`, `models`, `serve`, `recommend` |
+| `loom clothos` | Measured host report + layer-allocation preview |
+| `loomcode` | LoomCode harness (OpenCode + Loom provider/agent) |
+| `loomagent` | Native Loom harness (`loom/harness`) |
+| `clothos code` | Same harness through the ClothOS dispatcher |
+| `loom gen <text\|image\|video\|code>` | Local generation |
+| `loom distill` | Teacher-to-student dataset generation |
 
-`Start-ClothOS-System.ps1` is the same engine for existing shortcuts and
-scheduled tasks. `.\Launch-ClothOS-Desktop.bat` remains an alternative GUI
-launcher.
-
-**Streamlined `ClothOS` + `Loom` + `OpenCode`:** see `ClothOS-Streamlined.md`; `.\ClothOS-OpenCode.bat` delegates to `opencode`.
-
-### 3. Check Cluster Hardware & Mesh Health
-```powershell
-python -m loom.virtual_device.loom_smi
-```
-
----
-
-## Hardware Support
-
-| Platform / Vendor | Backend | Tested Target | Status |
-| :--- | :--- | :--- | :--- |
-| **NVIDIA** | CUDA 12.x / TensorRT | RTX 3060, RTX 40-series | Supported |
-| **AMD** | ROCm / Vulkan / OpenCL | RX 580 (Polaris), Radeon 680M | Supported |
-| **Apple Silicon** | Metal 3 Unified Memory | M1 / M2 / M3 / M4 Series | Supported |
-| **x86_64 Unikernel** | Bare-Metal / Rust Microkernel | Intel / AMD Multi-Core CPUs | Supported (`loom-clothos-x86.exe`) |
-| **RISC-V** | Emulated Systolic MXU | RV64GCV Instruction Set | In Development |
-
----
-
-## Test Suite & Verification
-
-The codebase includes an extensive suite of automated verification suites covering POSIX shims, mathematical tools, memory vaults, and dual-track boot logic:
+## Coding harness
 
 ```powershell
-pytest tests/test_sovereign_tools.py tests/test_clothos_dual_track_boot.py tests/test_clothos_posix_and_diagnostics.py -v
+loomcode -p "add a test for loom/harness/tools.py and run it"
+loomcode --permission read-only -p "explain the allocator KV-cache math"
+loomcode            # interactive session
 ```
 
----
+Permissions are `read-only`, `workspace-write` (default), and
+`danger-full-access`; secrets are refused in all three. Commands never use
+`shell=True` and machine-wide destructive commands are blocked. Details:
+`docs/HARNESS.md`.
 
-## Ecosystem & Related Systems
+## Generation
 
-ClothOS and Loom Fabric interface directly with our open-source systems and compilation toolchain:
+```powershell
+loom gen text "explain zero-copy IO" --model qwen2.5:7b
+loom gen image "purple loom over stars" -o generated/loom.png
+loom gen video "orbiting rings" --seconds 3 --fps 12
+loom gen code "create a FastAPI health endpoint" -w generated_service
+```
 
-- **[Universal JIT (`ujit`)](https://github.com/nasakib/universal-jit)**: Embeddable C99 JIT compiler synthesizing algorithmic pseudocode into native machine code (x86-64 / RV64GC) for distributed runtime acceleration.
-- **[Typemetric-JIT](https://github.com/nasakib/typemetric-jit)**: Metric type-space optimization, Gonzalez $k$-center geometric diversity pruning, and spectral Fourier optimization for polymorphic JIT dispatch.
-- **[MiniVM](https://github.com/nasakib/minivm)**: High-performance Lua virtual machine with Lazy Basic Block Versioning, RV64 backend, and formal SMT lowering verification.
-- **[Fourier's Library](https://github.com/nasakib/fouriersLibrary)**: Spectral signal processing, Fourier truth verification, and harmonic state-space simulation engine.
+Text is a real model call. Images and GIFs are procedural and deterministic
+(same prompt, same bytes) because no diffusion backend is installed.
 
----
+## Distillation
 
-## License & Community
+```powershell
+loom distill --teacher llama3.3:70b --student loom-sovereign-fast:latest --count 32
+```
 
-- **Community Core**: Licensed under the [GNU Affero General Public License v3 (AGPL-3.0)](LICENSE).
-- **Commercial & Enterprise**: For air-gapped enterprise compliance, multi-tenant fleet management, or proprietary integration exceptions, contact `licensing@vectorcore.holdings`.
-- **Contributions**: Pull requests, bug reports, and architectural RFCs are welcome. Please start with [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and conventions; see [docs/architecture/MAP.md](docs/architecture/MAP.md) for the package map and [docs/STYLE.md](docs/STYLE.md) for code style. The architectural axioms are in [AGENTS.md](AGENTS.md) and [DEVELOPER.md](DEVELOPER.md).
+Writes deduplicated JSONL plus a manifest under `data/training/`. This builds
+a dataset; fine-tuning uses external tooling (llama.cpp, axolotl).
+
+## Harnesses and integrations
+
+- **`loomcode`** — LoomCode: the Loom network harness, built on OpenCode (MIT).
+  Provider, `loom` agent, gateway auto-start, and Loom models are preconfigured.
+- **`loomagent`** — the native Python agent (line mode; `--tui` for Textual).
+- **`loom-opencode`** — alias for `loomcode`.
+- **free-code** — kept unmodified and local-only; see
+  `integrations/free-code/README.md` for why it is not rebranded.
+
+OpenCode is Copyright (c) 2025 opencode, MIT License; see
+`integrations/opencode/LICENSE` and `NOTICE.md`. LoomCode is a configuration and
+launcher, not a fork of OpenCode's source.
+
+## Two-node sync
+
+```powershell
+python tools/sync_nodes.py --build --deploy --verify
+```
+
+Packs the source tree (excluding venvs, git data, runtime state, databases, logs,
+and media), writes `loom/fabric/sync_bundle.zip`, and has Node 2 pull it from
+Node 1's dashboard, extract it into the same repo path, and verify the imports.
+Node 2 must expose its dashboard on `:8087`. The deploy path uses the host shell
+fallback, which requires both a cluster-node source IP and the shared fabric
+token (`X-Fabric-Token`); without a valid token the endpoint returns 401.
+
+## Hardware support
+
+| Vendor | Path | Status |
+| --- | --- | --- |
+| NVIDIA | NVML / `nvidia-smi` telemetry; Ollama CUDA | Probed and reported |
+| AMD | OpenCL device + kernels (RX 580 tested) | Probed; kernels run |
+| CPU / Apple | host telemetry only | Probed |
+| RISC-V | none | Not supported. `loom probe --riscv` reports `detected: false` unless the host is actually RISC-V |
+
+There is **no** cross-vendor transformer sharding: a model cannot currently be
+split across an NVIDIA and an AMD GPU by this code.
+
+## Tests
+
+```powershell
+python tools/smoke_test.py
+python -m pytest tests -q
+```
+
+Prune redundant runtime state (dry run by default):
+
+```powershell
+python tools/prune_state.py                 # report
+python tools/prune_state.py --apply --files # backup + delete + vacuum
+```
+
+CI (`.github/workflows/core-tests.yml`) runs a hermetic subset on
+`windows-latest`. The full suite requires GPUs, Ollama, and Windows shell
+integration, so it is not fully hermetic; several suites time out when those
+are unavailable.
+
+## Simulated components (not measurements)
+
+These modules are software toys or UX metaphors. They are labelled `SIMULATED`
+in their docstrings and must not be cited as results:
+
+- `loom/clothos/biomolecular_engine.py` — codon/CRISPR/immune "biosphere"
+  simulation mapped onto plain data structures.
+- `loom/si/neurochemistry.py` and the `/api/neuro/*` dashboard endpoints —
+  pharmacokinetic-style ODEs driving UI mood indicators, not physiology.
+- `loom/si/superintelligence_kernel.py` — multi-branch prompt sampling plus a
+  lexical keyword score; not a truth metric.
+- `loom/clothos/polymorphic_radix.py` — base conversion and fraction-
+  termination metrics; no effect on model quality or hardware.
+
+## Repository layout
+
+```
+loom/harness/     coding agent: tools, provider, sessions, CLI
+loom/gen/         procedural image/video and text generation
+loom/training/    distillation dataset generation
+loom/clothos/     ClothOS runtime, agent CLI, kernel shims, art/CAD
+loom/fabric/      dashboard server, telemetry, worker, state store
+loom/stitch/      profiler (NVML/OpenCL) and allocator
+loom/torque/      request routing, scrubbing, scheduling
+loom/si/          demo cognitive/UX layer (partly simulated)
+loom/gateway/     FastAPI gateway and Ollama bridge
+tests/            pytest suite
+tools/            smoke test, asset fetcher, refactor and cleanup helpers
+```
+
+## License
+
+AGPL-3.0-or-later. See `LICENSE`.

@@ -5,7 +5,7 @@ $VenvPy = "$LoomDir\.venv\Scripts\python.exe"
 $CurrentDir = Get-Location
 
 if (Test-Path $VenvPy) {
-    & $VenvPy -m loom.clothos.agent_cli --workspace "$CurrentDir" @args
+    & $VenvPy -m loom.clothos.agent.cli --workspace "$CurrentDir" @args
 } else {
-    & python -m loom.clothos.agent_cli --workspace "$CurrentDir" @args
+    & python -m loom.clothos.agent.cli --workspace "$CurrentDir" @args
 }
