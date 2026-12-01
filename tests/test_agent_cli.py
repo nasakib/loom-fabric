@@ -1387,13 +1387,16 @@ def test_task_abort_and_cancellation(agent_engine):
 
 
 def test_ui_banner_and_forest_purple_theme(agent_engine, workspace_root):
-    """Verify production industrial slate theme, preserved forest theme, and scientific theme."""
+    """Verify the ClothOS purple default plus the preserved slate, forest, and scientific themes."""
     from loom.clothos.terminal import format_powerline_prompt, make_bottom_toolbar
     from loom.clothos.agent_cli import ClothOSAgentREPL
     from loom.clothos.theme import ThemeManager
 
-    # 1. Verify default active theme is production
-    assert ThemeManager.get_active().name in ("production", "forest")
+    # 1. Verify the default active theme is ClothOS Sovereign Amethyst
+    assert ThemeManager.get_active().name in ("clothos", "production", "forest")
+    clothos = ThemeManager.get_theme("clothos")
+    assert clothos.brand_primary == "#7c5cff"
+    assert clothos.brand_secondary == "#b9a7ff"
     prod = ThemeManager.get_theme("production")
     assert prod.brand_primary == "#38bdf8"
     assert prod.border_primary == "#334155"
@@ -1417,7 +1420,7 @@ def test_ui_banner_and_forest_purple_theme(agent_engine, workspace_root):
     )
     val = prompt_html.value
     assert "CLOTHOS" in val
-    assert "#38bdf8" in val or "#22c55e" in val
+    assert "#7c5cff" in val or "#22c55e" in val
 
     # 4. Verify Bottom Toolbar with [CURRENT] indicator
     tb = make_bottom_toolbar()
@@ -1433,6 +1436,8 @@ def test_ui_banner_and_forest_purple_theme(agent_engine, workspace_root):
     assert ThemeManager.get_active().name == "forest"
     assert repl.handle_slash_command("/theme production") is False
     assert ThemeManager.get_active().name == "production"
+    assert repl.handle_slash_command("/theme clothos") is False
+    assert ThemeManager.get_active().name == "clothos"
 
 
 

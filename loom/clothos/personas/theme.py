@@ -5,13 +5,14 @@ ClothOS Production-Grade Theme Subsystem (`loom/clothos/personas/theme.py`).
 ==================================================================
 Maintains first-class color palettes, border stylings, and aesthetic tokens for ClothOS.
 Supports:
-1. THEME_PRODUCTION (Active Default): High-density enterprise dark slate, precision steel
-   blue (#38bdf8), subtle emerald (#10b981), and industrial zinc (#334155). Serious,
-   professional, mission-critical production aesthetic.
-2. THEME_FOREST_PURPLE (Preserved Copy): Nordic forest pine & deep canopy moss (#166534, #22c55e)
+1. THEME_CLOTHOS_PURPLE (Active Default): Sovereign obsidian substrate with amethyst
+   violet (#7c5cff), lavender (#b9a7ff), and quiet slate. ClothOS house style.
+2. THEME_PRODUCTION (Preserved): enterprise dark slate, precision steel blue (#38bdf8),
+   subtle emerald (#10b981), and industrial zinc (#334155).
+3. THEME_FOREST_PURPLE (Preserved): Nordic forest pine & canopy moss (#166534, #22c55e)
    with royal amethyst accents (#a855f7) over dark woodland slate.
-3. THEME_8BIT_SCIENTIFIC (Preserved Copy): High-contrast laboratory CRT phosphor green (#00ff66)
-   and oscilloscope cyan (#00f0ff).
+4. THEME_8BIT_SCIENTIFIC (Preserved): laboratory CRT phosphor green (#00ff66) and
+   oscilloscope cyan (#00f0ff).
 """
 
 from __future__ import annotations
@@ -62,7 +63,42 @@ class ThemeDefinition:
     recon_title: str
 
 
-# ── 1. ACTIVE DEFAULT: PRODUCTION-GRADE INDUSTRIAL SLATE ─────────────────────
+# ── 1. ACTIVE DEFAULT: CLOTHOS SOVEREIGN AMETHYST ────────────────────────────
+THEME_CLOTHOS_PURPLE = ThemeDefinition(
+    name="clothos",
+    label="ClothOS Sovereign Amethyst",
+    description="Sovereign obsidian substrate with amethyst violet (#7c5cff), lavender (#b9a7ff), and quiet slate.",
+    brand_primary="#7c5cff",
+    brand_secondary="#b9a7ff",
+    brand_highlight="#e9e2ff",
+    brand_dim="#6e6a86",
+    status_ready="#34d399",
+    status_exec="#b9a7ff",
+    status_alert="#f5c542",
+    status_neutral="#a1a1b5",
+    border_primary="#4b3a7a",
+    border_secondary="#7c5cff",
+    bg_dark="#0b0b12",
+    bg_panel="#151024",
+    bg_accent="#241a3d",
+    aura_palette=[
+        "#4b3a7a",  # Deep Amethyst
+        "#7c5cff",  # ClothOS Violet
+        "#9b7bff",  # Mid Violet
+        "#b9a7ff",  # Lavender
+        "#e9e2ff",  # Ice Lilac
+        "#6e6a86",  # Quiet Slate
+        "#34d399",  # Ready Emerald
+        "#f5c542",  # Alert Amber
+    ],
+    glyphs=["■", "◆", "◈", "✦", "●", "▲", "❖", "█"],
+    banner_tagline="◆  CLOTHOS SOVEREIGN RUNTIME · DUAL-NODE HETEROGENEOUS FABRIC · ZERO CLOUD LEAKAGE  ◆",
+    telemetry_title="◆ CLOTHOS SOVEREIGN COGNITIVE TELEMETRY ◆",
+    recon_title="◆ SOVEREIGN REPOSITORY & RUNTIME CONTEXT ◆",
+)
+
+
+# ── 2. PRESERVED: PRODUCTION-GRADE INDUSTRIAL SLATE ─────────────────────────
 THEME_PRODUCTION = ThemeDefinition(
     name="production",
     label="Production Industrial Slate",
@@ -162,22 +198,26 @@ class ThemeManager:
     """Manages active theme selection, dynamic switching, and persistent preference."""
 
     _themes: Dict[str, ThemeDefinition] = {
+        "clothos": THEME_CLOTHOS_PURPLE,
+        "purple": THEME_CLOTHOS_PURPLE,
+        "amethyst": THEME_CLOTHOS_PURPLE,
+        "sovereign": THEME_CLOTHOS_PURPLE,
+        "default": THEME_CLOTHOS_PURPLE,
         "production": THEME_PRODUCTION,
         "slate": THEME_PRODUCTION,
         "enterprise": THEME_PRODUCTION,
         "forest": THEME_FOREST_PURPLE,
         "scientific": THEME_8BIT_SCIENTIFIC,
-        "default": THEME_PRODUCTION,
     }
 
-    _active_theme_name: str = "production"
+    _active_theme_name: str = "clothos"
 
     @classmethod
     def get_theme(cls, name: Optional[str] = None) -> ThemeDefinition:
         """Returns the specified theme or the active theme."""
         if name and name.lower() in cls._themes:
             return cls._themes[name.lower()]
-        return cls._themes.get(cls._active_theme_name, THEME_PRODUCTION)
+        return cls._themes.get(cls._active_theme_name, THEME_CLOTHOS_PURPLE)
 
     @classmethod
     def get_active(cls) -> ThemeDefinition:
@@ -198,6 +238,7 @@ class ThemeManager:
     def list_themes(cls) -> List[Dict[str, str]]:
         """Returns catalogue of available themes."""
         return [
+            {"name": "clothos", "label": THEME_CLOTHOS_PURPLE.label, "description": THEME_CLOTHOS_PURPLE.description},
             {"name": "production", "label": THEME_PRODUCTION.label, "description": THEME_PRODUCTION.description},
             {"name": "forest", "label": THEME_FOREST_PURPLE.label, "description": THEME_FOREST_PURPLE.description},
             {"name": "scientific", "label": THEME_8BIT_SCIENTIFIC.label, "description": THEME_8BIT_SCIENTIFIC.description},
@@ -216,7 +257,7 @@ class ThemeManager:
         try:
             if THEME_CONFIG_FILE.exists():
                 data = json.loads(THEME_CONFIG_FILE.read_text(encoding="utf-8"))
-                saved = data.get("active_theme", "production")
+                saved = data.get("active_theme", "clothos")
                 if saved in cls._themes:
                     cls._active_theme_name = saved
         except Exception:

@@ -24,7 +24,7 @@ class RunResult:
     messages: List[Dict[str, Any]] = field(default_factory=list)
 
 
-SYSTEM_PROMPT = """You are Loom, the ClothOS coding agent running on the user's machine.
+SYSTEM_PROMPT = """You are Weft, the ClothOS coding agent running on the user's machine.
 
 Workspace: {workspace}
 Permission mode: {permission}

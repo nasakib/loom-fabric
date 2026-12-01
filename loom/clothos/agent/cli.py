@@ -116,7 +116,7 @@ class ThinkingStream:
 
     # ── ANSI / Rich colour tokens ──────────────────────────────────────────
 
-    _OBSERVE_STYLE = "bold #38bdf8"
+    _OBSERVE_STYLE = "bold #7c5cff"
 
     _PLAN_STYLE = "bold #94a3b8"
 
@@ -126,7 +126,7 @@ class ThinkingStream:
 
     _WARN_STYLE = "bold #f59e0b"
 
-    _STEP_STYLE = "bold white on #1e293b"
+    _STEP_STYLE = "bold white on #241a3d"
 
     @classmethod
 
@@ -250,7 +250,7 @@ class ThinkingStream:
 
             return
 
-        console.print(Rule(f"[bold #38bdf8]■[/bold #38bdf8] [bold white]{label}[/bold white]", style="#334155"))
+        console.print(Rule(f"[bold #7c5cff]■[/bold #7c5cff] [bold white]{label}[/bold white]", style="#4b3a7a"))
 
     _streaming_active: bool = False
 
@@ -290,7 +290,7 @@ class ThinkingStream:
 
         wave = GlowActivityIndicator.get_glow_wave(width=16)
 
-        console.print(f"\n  [bold #38bdf8]■[/bold #38bdf8] [bold white]REASONING STREAM[/bold white][dim #64748b]{sub}[/dim #64748b]  {wave}")
+        console.print(f"\n  [bold #7c5cff]■[/bold #7c5cff] [bold white]REASONING STREAM[/bold white][dim #6e6a86]{sub}[/dim #6e6a86]  {wave}")
 
     @classmethod
 
@@ -338,7 +338,7 @@ class ThinkingStream:
 
             console.print(
 
-                f"  [dim #64748b]■[/dim #64748b] [dim white]Tokens:[/dim white] [bold #38bdf8]{cls._stream_token_count}[/bold #38bdf8] "
+                f"  [dim #6e6a86]■[/dim #6e6a86] [dim white]Tokens:[/dim white] [bold #7c5cff]{cls._stream_token_count}[/bold #7c5cff] "
 
                 f"[dim white]|[/dim white] [bold #10b981]{tps:.1f} t/s[/bold #10b981] "
 
@@ -370,7 +370,7 @@ class ThinkingStream:
 
             title="[bold #94a3b8]Reasoning & Deliberation[/bold #94a3b8]",
 
-            border_style="#334155",
+            border_style="#4b3a7a",
 
             expand=False
 
@@ -11234,15 +11234,15 @@ class ClothOSAgentREPL:
 
             theme = None
 
-        brand_primary = theme.brand_primary if theme else "#38bdf8"
+        brand_primary = theme.brand_primary if theme else "#7c5cff"
 
-        brand_dim = theme.brand_dim if theme else "#64748b"
+        brand_dim = theme.brand_dim if theme else "#6e6a86"
 
-        border_primary = theme.border_primary if theme else "#334155"
+        border_primary = theme.border_primary if theme else "#4b3a7a"
 
-        status_ready = theme.status_ready if theme else "#10b981"
+        status_ready = theme.status_ready if theme else "#34d399"
 
-        tagline = theme.banner_tagline if theme else "=== CLOTHOS SOVEREIGN RUNTIME · DUAL-NODE HETEROGENEOUS FABRIC · ZERO CLOUD LEAKAGE ==="
+        tagline = theme.banner_tagline if theme else "◆ CLOTHOS SOVEREIGN RUNTIME · DUAL-NODE HETEROGENEOUS FABRIC · ZERO CLOUD LEAKAGE ◆"
 
         WORDMARK = r"""
    ██████╗██╗      ██████╗ ████████╗██╗  ██╗ ██████╗ ███████╗
@@ -11285,7 +11285,7 @@ class ClothOSAgentREPL:
 
         mode_badge = f"[bold black on {status_ready}] [MODE::FULL_ACCESS] [/bold black on {status_ready}]" if self.engine.mode == ExecutionMode.FULL_ACCESS else "[bold black on #f59e0b] [MODE::SANDBOX] [/bold black on #f59e0b]"
 
-        verbose_badge = "[bold white on #1e293b] [VERBOSE::ON] [/bold white on #1e293b]" if ThinkingStream.is_enabled() else "[dim #64748b][verbose::off][/dim #64748b]"
+        verbose_badge = "[bold white on #241a3d] [VERBOSE::ON] [/bold white on #241a3d]" if ThinkingStream.is_enabled() else "[dim #6e6a86][verbose::off][/dim #6e6a86]"
 
         term_cols = shutil.get_terminal_size().columns
 
@@ -11295,7 +11295,7 @@ class ClothOSAgentREPL:
 
             console.print(f"[bold {brand_primary}]=== CLOTHOS SOVEREIGN RUNTIME ===[/bold {brand_primary}]")
 
-            console.print(f"[dim {brand_dim}]Dual-Node Heterogeneous Compute Fabric · Production Substrate[/dim {brand_dim}]")
+            console.print(f"[dim {brand_dim}]Dual-Node Heterogeneous Compute Fabric · Sovereign Substrate[/dim {brand_dim}]")
 
         else:
 
@@ -11313,9 +11313,9 @@ class ClothOSAgentREPL:
 
             f"  {mode_badge}"
 
-            f"  [bold white on #1e293b] [CORTEX::{head_label}] ({router_mode}) [/bold white on #1e293b]"
+            f"  [bold white on #241a3d] [CORTEX::{head_label}] ({router_mode}) [/bold white on #241a3d]"
 
-            f"  [bold white on #1e293b] [VRAM::20.0GB PAIRED MESH] [/bold white on #1e293b]"
+            f"  [bold white on #241a3d] [VRAM::20.0GB PAIRED MESH] [/bold white on #241a3d]"
 
             f"  [bold black on #a855f7] [{gen_str} | RAD::{rad_str}] [/bold black on #a855f7]"
 
@@ -11343,7 +11343,7 @@ class ClothOSAgentREPL:
 
         matrix.add_row("[NET//FABRIC]:", f"[bold {status_ready}]ONLINE[/bold {status_ready}] [dim white]Node 1 (skyTech) <=== 2.5GbE LAN ===> Node 2 (Ryzen 7 7730U) [32.1 GB Cluster Pool][/dim white]")
 
-        matrix.add_row("[OPT//SCHEDULER]:", f"[bold #38bdf8]Physics-Informed Latency-Bandwidth Optimizer[/bold #38bdf8] [dim white](Auto-routes idle components · /optimize)[/dim white]")
+        matrix.add_row("[OPT//SCHEDULER]:", f"[bold #7c5cff]Physics-Informed Latency-Bandwidth Optimizer[/bold #7c5cff] [dim white](Auto-routes idle components · /optimize)[/dim white]")
 
         matrix.add_row("[COG//KNOWLEDGE]:", f"[bold white]Crystallized Knowledgebase (Gc)[/bold white] [dim white](<0.05ms offload)[/dim white] · [bold white]Skill Evolver[/bold white] [dim white](TDSA Gate Active)[/dim white]")
 
@@ -11479,8 +11479,8 @@ class ClothOSAgentREPL:
                     f"[bold white]Scanned Text:[/bold white] {text}\n"
                     f"[bold white]Threat Score:[/bold white] [bold {col}]{score}/100[/bold {col}] | Class: {res.get('threat_class', 'BENIGN_ALIGNED')}\n"
                     f"[bold white]Deceit Detected:[/bold white] {res.get('deceit_detected', False)} | Findings: {hits}",
-                    title="[bold #38bdf8]✦ Adversarial Deceit Classifier[/bold #38bdf8]",
-                    border_style="#38bdf8",
+                    title="[bold #7c5cff]✦ Adversarial Deceit Classifier[/bold #7c5cff]",
+                    border_style="#7c5cff",
                 ))
                 return False
 
@@ -11664,7 +11664,7 @@ class ClothOSAgentREPL:
 
                 cycle_res = emu.execute_tpu_matmul_cycle()
 
-                table = Table(title="⚡ [bold #00ff7f]ClothOS Hardware Systolic Array & TPU MXU Telemetry[/bold #00ff7f]", border_style="#38bdf8")
+                table = Table(title="⚡ [bold #00ff7f]ClothOS Hardware Systolic Array & TPU MXU Telemetry[/bold #00ff7f]", border_style="#7c5cff")
 
                 table.add_column("Subsystem Dimension", style="bold white")
 
@@ -11823,8 +11823,8 @@ class ClothOSAgentREPL:
                     f"[bold white]Rubbish Score:[/bold white] [bold {col}]{score:.4f}[/bold {col}] (0.0 = Ground Truth, 1.0 = Rubbish)\n"
                     f"[bold white]Epistemic Grade:[/bold white] {grade} | Empirically Grounded: {grounded}\n"
                     f"[bold white]Sovereign Nexus Ruling:[/bold white] {ruling} (Deceit Threat: {threat_score}/100)",
-                    title="[bold #38bdf8]✦ Epistemic & Sovereign Nexus Audit[/bold #38bdf8]",
-                    border_style="#334155"
+                    title="[bold #7c5cff]✦ Epistemic & Sovereign Nexus Audit[/bold #7c5cff]",
+                    border_style="#4b3a7a"
                 ))
             except Exception as ex:
                 console.print(f"[red]Epistemic audit error: {ex}[/red]")
@@ -11842,7 +11842,7 @@ class ClothOSAgentREPL:
                 vram_table.add_column("Accelerator", style="bold cyan")
                 vram_table.add_column("Platform", style="white")
                 vram_table.add_column("VRAM (GB)", style="bold green", justify="right")
-                vram_table.add_column("Empirical TFLOPS", style="bold #38bdf8", justify="right")
+                vram_table.add_column("Empirical TFLOPS", style="bold #7c5cff", justify="right")
                 vram_table.add_column("Pinned Pools", style="bold yellow", justify="center")
                 vram_table.add_column("Security Enclave", style="bold #10b981")
 
@@ -11856,10 +11856,10 @@ class ClothOSAgentREPL:
                 console.print(Panel(
                     f"[bold white]Total Pooled VRAM:[/bold white] [bold #00ff7f]{st['total_pooled_vram_gb']} GB[/bold #00ff7f] | "
                     f"[bold white]Total Pinned Memory:[/bold white] {st['total_pinned_vram_mb']} MB\n"
-                    f"[bold white]Total Compute Capacity:[/bold white] [bold #38bdf8]{st['total_measured_tflops']} TFLOPS[/bold #38bdf8] | "
+                    f"[bold white]Total Compute Capacity:[/bold white] [bold #7c5cff]{st['total_measured_tflops']} TFLOPS[/bold #7c5cff] | "
                     f"[bold white]PCIe Transfer Penalty:[/bold white] [bold green]ELIMINATED (In-VRAM Resident)[/bold green]",
-                    title="[bold #38bdf8]⚡ Heterogeneous Cluster Summary[/bold #38bdf8]",
-                    border_style="#334155"
+                    title="[bold #7c5cff]⚡ Heterogeneous Cluster Summary[/bold #7c5cff]",
+                    border_style="#4b3a7a"
                 ))
             except Exception as ex:
                 console.print(f"[red]VRAM telemetry error: {ex}[/red]")
@@ -11921,23 +11921,29 @@ class ClothOSAgentREPL:
 
             sub = parts[1].lower() if len(parts) > 1 else "status"
 
-            if sub in ["production", "slate", "enterprise", "default"]:
+            if sub in ["clothos", "purple", "amethyst", "sovereign", "default"]:
+
+                t = ThemeManager.set_theme("clothos")
+
+                console.print(f"[bold {t.brand_primary}]◆ UI Theme switched to:[/bold {t.brand_primary}] [bold white]{t.label}[/bold white] (ClothOS Sovereign Amethyst)")
+
+            elif sub in ["production", "slate", "enterprise"]:
 
                 t = ThemeManager.set_theme("production")
 
-                console.print(f"[bold #38bdf8]■ UI Theme switched to:[/bold #38bdf8] [bold white]{t.label}[/bold white] (Production Industrial Slate)")
+                console.print(f"[bold {t.brand_primary}]■ UI Theme switched to:[/bold {t.brand_primary}] [bold white]{t.label}[/bold white] (Production Industrial Slate)")
 
             elif sub in ["forest", "green", "woodland"]:
 
                 t = ThemeManager.set_theme("forest")
 
-                console.print(f"[bold #22c55e]■ UI Theme switched to:[/bold #22c55e] [bold white]{t.label}[/bold white] (Executive Forest Pine)")
+                console.print(f"[bold {t.brand_primary}]■ UI Theme switched to:[/bold {t.brand_primary}] [bold white]{t.label}[/bold white] (Executive Forest Pine)")
 
             elif sub in ["scientific", "8bit", "retro"]:
 
                 t = ThemeManager.set_theme("scientific")
 
-                console.print(f"[bold #00ff66]■ UI Theme switched to:[/bold #00ff66] [bold white]{t.label}[/bold white] (Preserved 8-Bit Scientific)")
+                console.print(f"[bold {t.brand_primary}]■ UI Theme switched to:[/bold {t.brand_primary}] [bold white]{t.label}[/bold white] (Preserved 8-Bit Scientific)")
 
             elif sub in ["list", "all", "show"]:
 
@@ -11945,11 +11951,11 @@ class ClothOSAgentREPL:
 
                 cur = ThemeManager.get_active()
 
-                console.print("\n[bold #38bdf8]■ Available ClothOS Themes:[/bold #38bdf8]")
+                console.print(f"\n[bold {cur.brand_primary}]◆ Available ClothOS Themes:[/bold {cur.brand_primary}]")
 
                 for th in themes:
 
-                    active_marker = f" [bold #38bdf8](ACTIVE)[/bold #38bdf8]" if th["name"] == cur.name else ""
+                    active_marker = f" [bold {cur.brand_primary}](ACTIVE)[/bold {cur.brand_primary}]" if th["name"] == cur.name else ""
 
                     console.print(f"  • [bold white]/theme {th['name']}[/bold white]: {th['label']} — [dim]{th['description']}[/dim]{active_marker}")
 
@@ -11959,11 +11965,11 @@ class ClothOSAgentREPL:
 
                 cur = ThemeManager.get_active()
 
-                console.print(f"■ Active Theme: [bold #38bdf8]{cur.label}[/bold #38bdf8] [dim]({cur.name})[/dim]")
+                console.print(f"◆ Active Theme: [bold {cur.brand_primary}]{cur.label}[/bold {cur.brand_primary}] [dim]({cur.name})[/dim]")
 
                 console.print(f"  • {cur.description}")
 
-                console.print("  • Switch theme: [cyan]/theme production[/cyan] · [cyan]/theme forest[/cyan] · [cyan]/theme scientific[/cyan]")
+                console.print(f"  • Switch theme: [bold {cur.brand_primary}]/theme clothos[/bold {cur.brand_primary}] · [dim]/theme production · /theme forest · /theme scientific[/dim]")
 
             return False
 
@@ -12215,7 +12221,7 @@ class ClothOSAgentREPL:
                 console.print("[yellow]Usage: /generate <prompt>[/yellow]")
             else:
                 prompt_text = cmd_line[len(parts[0]):].strip()
-                console.print(f"[bold #38bdf8]✦ Generating Sovereign Text ({ModelRouter.get_active_label()})...[/bold #38bdf8]")
+                console.print(f"[bold #7c5cff]✦ Generating Sovereign Text ({ModelRouter.get_active_label()})...[/bold #7c5cff]")
                 res = self.engine.tools.execute("text_generation", prompt=prompt_text)
                 txt = res.get("generated_text", "")
                 console.print(Panel(
@@ -12244,7 +12250,7 @@ class ClothOSAgentREPL:
                 console.print(f"[yellow]Usage: {cmd} <prompt>[/yellow]")
                 return False
             prompt_val = raw_prompt or "Synthesize an original deliberated multimodal artwork"
-            console.print(f"[bold #38bdf8]✦ Deliberating Multimedia ({target_med}):[/bold #38bdf8] {prompt_val}")
+            console.print(f"[bold #7c5cff]✦ Deliberating Multimedia ({target_med}):[/bold #7c5cff] {prompt_val}")
             res = self.engine.tools.execute("media_create_multimodal", medium=target_med, prompt_hint=prompt_val)
             items = res.get("artifacts") or ([res] if res.get("status") == "SUCCESS" else [])
             for it in items:
@@ -12261,7 +12267,7 @@ class ClothOSAgentREPL:
             model_k = parts[1] if len(parts) > 1 else "loom-sovereign"
             port_k = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 8002
             res = self.engine.tools.execute("launch_vulkan_dual_gpu", model_key=model_k, port=port_k)
-            console.print(f"[bold #38bdf8]✦ Vulkan Dual-GPU Runner Configured:[/bold #38bdf8] Model: [white]{res.get('model_key')}[/white] | Port: [white]{res.get('port')}[/white]")
+            console.print(f"[bold #7c5cff]✦ Vulkan Dual-GPU Runner Configured:[/bold #7c5cff] Model: [white]{res.get('model_key')}[/white] | Port: [white]{res.get('port')}[/white]")
             console.print(f"  Command: [dim green]{res.get('command')}[/dim green]")
             console.print(f"  Launcher script: [cyan]{res.get('batch_launcher')}[/cyan]")
             return False
@@ -12302,7 +12308,7 @@ class ClothOSAgentREPL:
                     if not prompts:
                         console.print("[dim]No saved prompts in clothos_root/prompts/.[/dim]")
                     else:
-                        table = Table(title="📚 [bold #00ff7f]ClothOS Prompt Library[/bold #00ff7f]", border_style="#38bdf8")
+                        table = Table(title="📚 [bold #00ff7f]ClothOS Prompt Library[/bold #00ff7f]", border_style="#7c5cff")
                         table.add_column("Name", style="bold white")
                         table.add_column("Radiance", style="cyan")
                         table.add_column("File", style="dim")
@@ -12315,7 +12321,7 @@ class ClothOSAgentREPL:
                     if not rest:
                         console.print("[yellow]Usage: /prompt optimize <raw_prompt_text>[/yellow]")
                     else:
-                        console.print("[bold #38bdf8]✦ Optimizing Prompt with XML Modularity & Negative Constraints...[/bold #38bdf8]")
+                        console.print("[bold #7c5cff]✦ Optimizing Prompt with XML Modularity & Negative Constraints...[/bold #7c5cff]")
                         res = self.engine.tools.execute("prompt_developer", action="optimize", prompt_text=rest)
                         console.print(Panel(
                             res.get("optimized_prompt", ""),
@@ -12339,13 +12345,13 @@ class ClothOSAgentREPL:
                 "[dim]• Describe what kind of prompt you want to build, or paste text to refine.\n"
                 "• Special commands inside session: [bold cyan]/test <query>[/bold cyan], [bold cyan]/save <name>[/bold cyan], [bold cyan]/score[/bold cyan], [bold cyan]/list[/bold cyan], [bold cyan]/exit[/bold cyan][/dim]",
                 title="🎨 [bold #00ff7f]ClothOS Prompt Developer Studio[/bold #00ff7f]",
-                border_style="#38bdf8",
+                border_style="#7c5cff",
             ))
 
             session = PromptDeveloperChatSession(engine=prompt_developer_engine, tools_instance=self.engine.tools)
             while True:
                 try:
-                    user_input = console.input("[bold #38bdf8]prompt-dev ❯ [/bold #38bdf8]").strip()
+                    user_input = console.input("[bold #7c5cff]prompt-dev ❯ [/bold #7c5cff]").strip()
                     if not user_input:
                         continue
                     reply = session.handle_user_input(user_input)
@@ -12969,7 +12975,7 @@ class ClothOSAgentREPL:
             else:
                 target_url = parts[1]
                 shoot = "--screenshot" in parts or "-s" in parts
-                console.print(f"[bold #38bdf8]✦ Launching Headless Chromium to render: {target_url}...[/bold #38bdf8]")
+                console.print(f"[bold #7c5cff]✦ Launching Headless Chromium to render: {target_url}...[/bold #7c5cff]")
                 from loom.clothos.sovereign_runtime import ClothOSSovereignRuntime
                 rt = ClothOSSovereignRuntime.get_instance()
                 res = rt.fetch_page_rendered(target_url, take_screenshot=shoot)

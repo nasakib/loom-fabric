@@ -80,14 +80,14 @@ class GlowActivityIndicator:
     """Generates ClothOS Sovereign status waveforms and activity indicators."""
 
     GLOW_PALETTE = [
-        "#334155",  # Slate-700
-        "#475569",  # Slate-600
-        "#64748b",  # Slate-500
-        "#94a3b8",  # Slate-400
-        "#38bdf8",  # Sky-400
-        "#0ea5e9",  # Sky-500
-        "#10b981",  # Emerald-500
-        "#cbd5e1",  # Slate-300
+        "#4b3a7a",  # Deep Amethyst
+        "#7c5cff",  # ClothOS Violet
+        "#9b7bff",  # Mid Violet
+        "#b9a7ff",  # Lavender
+        "#e9e2ff",  # Ice Lilac
+        "#6e6a86",  # Quiet Slate
+        "#34d399",  # Ready Emerald
+        "#f5c542",  # Alert Amber
     ]
 
     WAVE_CHARS = [" ", "▂", "▃", "▄", "▅", "▆", "▇", "█", "▇", "▆", "▅", "▄", "▃", "▂", " "]

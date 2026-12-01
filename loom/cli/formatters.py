@@ -94,11 +94,11 @@ def render_sharding_table(plan_dict: dict) -> Table:
 def render_cluster_banner() -> None:
     """Renders the Fabric // ClothOS mechanistic terminal banner."""
     banner_text = Text()
-    banner_text.append("FABRIC ", style="bold green")
-    banner_text.append("v0.3.0 // ClothOS Agentic Operating System (Loom · Stitch · Torque)\n", style="bold bright_magenta")
+    banner_text.append("FABRIC ", style="bold #7c5cff")
+    banner_text.append("v0.3.0 // ClothOS Agentic Operating System (Loom · Stitch · Torque)\n", style="bold #b9a7ff")
     banner_text.append("Local-first AI workspace — hardware is probed at runtime\n", style="dim white")
-    banner_text.append("Topology: ", style="bright_cyan")
+    banner_text.append("Topology: ", style="#b9a7ff")
     banner_text.append("run `loom probe` for this host; no fixed hardware is assumed\n", style="white")
-    banner_text.append("Services: ", style="magenta")
-    banner_text.append("dashboard :8087 * Ollama bridge * agent CLI * experiment worker", style="bold bright_magenta")
-    console.print(Panel(banner_text, border_style="green", subtitle="[dim cyan]~ fabric · loom · stitch · torque · clothos ~[/dim cyan]"))
+    banner_text.append("Services: ", style="#7c5cff")
+    banner_text.append("dashboard :8087 * Ollama bridge * agent CLI * experiment worker", style="bold #b9a7ff")
+    console.print(Panel(banner_text, border_style="#7c5cff", subtitle="[dim #b9a7ff]~ fabric · loom · stitch · torque · clothos ~[/dim #b9a7ff]"))
