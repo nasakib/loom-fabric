@@ -24,6 +24,7 @@ import threading
 import time
 import urllib.parse
 import webbrowser
+from typing import Any
 
 try:
     import psutil

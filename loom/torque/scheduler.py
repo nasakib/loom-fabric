@@ -12,7 +12,7 @@ Evaluates query complexity heuristics, context length, and sovereign tags:
 from __future__ import annotations
 
 import re
-from typing import Optional
+from typing import Any, Optional
 from loom.config import get_settings
 from loom.types import (
     ExecutionTier,

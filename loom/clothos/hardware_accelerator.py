@@ -15,9 +15,12 @@ from __future__ import annotations
 import os
 import sys
 import json
+import logging
 import time
 import subprocess
 from typing import Any, Dict, List, Optional
+
+logger = logging.getLogger(__name__)
 
 
 class ComputeAffinity:

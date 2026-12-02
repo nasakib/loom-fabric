@@ -20,7 +20,7 @@ from pathlib import Path
 import subprocess
 import threading
 import time
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from loom.autonomy.operator_credentials import credential_vault
 from loom.autonomy.self_healer import self_healer

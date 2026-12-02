@@ -15,7 +15,7 @@ import logging
 import os
 from pathlib import Path
 import sys
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 logger = logging.getLogger("loom.fabric.startup_manager")
 

@@ -27,8 +27,11 @@ Rust Migration Blueprint:
     ```
 """
 
-from typing import Dict, List, Optional
+from typing import TYPE_CHECKING, Dict, List, Optional
 from pydantic import BaseModel, Field
+
+if TYPE_CHECKING:
+    from loom.stitch.allocator import ModelArchitectureProfile
 
 
 class ModelPreset(BaseModel):

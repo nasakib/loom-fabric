@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 from loom.genetics.types import Codon, Gene, Genome, PhenotypeExecutionResult

@@ -832,7 +832,7 @@ class SelfTrainingKnowledgeEngine:
             cycle_id=f"CYCLE-GEN-{gen+1}-{int(t0)}",
             generation=gen + 1,
             timestamp=t0,
-            knowledge_items_ingested=len(knowledge_items) if "knowledge_items" in locals() else len(training_pairs),
+            knowledge_items_ingested=len(locals().get("knowledge_items") or training_pairs),
             experiments_conducted=len(verdicts),
             experiments_confirmed=confirmed_cnt,
             new_training_pairs_generated=len(new_pairs),

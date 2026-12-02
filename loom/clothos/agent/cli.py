@@ -48,7 +48,11 @@ from enum import Enum
 
 from pathlib import Path
 
+import logging
+import socket
 from typing import Any, Dict, List, Optional, Tuple
+
+logger = logging.getLogger(__name__)
 
 from loom.security import get_master_token
 
@@ -2534,6 +2538,7 @@ class ModelRouter:
     MODE_BICAMERAL = "bicameral"  # Fast Pilot (7B) response + Heavy Flagship (32B/70B) lifting
 
     MODE_MANUAL = "manual"
+    MODE_PLANNER = "planner"     # Iterative planner: analyze -> (head + tools) -> adjust per step
 
     _mode: str = "auto"
 

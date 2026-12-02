@@ -199,7 +199,7 @@ class GatewayRouter:
 
     def _sanitize_sse_chunk(self, chunk: str) -> str:
         """Ensures streamed tool calls in SSE chunks contain valid IDs."""
-        import json, uuid
+        import uuid
         if not chunk.startswith("data: ") or chunk.strip() == "data: [DONE]":
             return chunk
         try:

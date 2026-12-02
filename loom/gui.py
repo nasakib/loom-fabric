@@ -28,6 +28,7 @@ import os
 import platform
 import shutil
 import socket
+import webbrowser
 import subprocess
 import threading
 import time
@@ -1888,8 +1889,9 @@ class LoomFabricCommandCenter(tk.Tk):
                         self.txt_chat.see(tk.END)
                     self.after(0, _fallback_render)
             except Exception as e2:
+                err_text = str(e2)
                 def _render_err():
-                    self.txt_chat.insert(tk.END, f"\n[Error: {e2}]\n\n")
+                    self.txt_chat.insert(tk.END, f"\n[Error: {err_text}]\n\n")
                     self.txt_chat.see(tk.END)
                 self.after(0, _render_err)
 
