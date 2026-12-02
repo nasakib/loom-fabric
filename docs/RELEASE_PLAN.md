@@ -24,7 +24,7 @@ It only works as an editable install inside this repo on this machine. Four bloc
 | Build | `uv build --wheel` succeeds: 1.8 MB, 582 entries, no package data. No `MANIFEST.in`, no `package-data` |
 | Name clash | Top-level package `fabric` and script `fabric` collide with the PyPI Fabric SSH library |
 | Dependencies | `ray[default]` is a hard dependency. Imported but undeclared: `prompt_toolkit` (11 uses, not installed), `z3`, `cryptography`, `zmq`, `playwright`, `soundfile`, `torch`, `pyttsx3`, `pypdf`, `fitz`, `docx`, `pptx`, `pandas`, `yaml`, `webview`. `typer[all]` no longer exists as an extra |
-| Real bugs | Was 22 undefined names and 1 syntax error. 20 fixed in `394344fb`; the 3 left are in untracked WIP files (`hardware/runner_plan.py` missing Dict/Any, `clothos/agent/_dispatch_planner_method.py` indentation) |
+| Real bugs | Was 22 undefined names and 1 syntax error; all resolved (`394344fb`, and the two planner files in the commit after it). `ruff --select E9,F821,F811,F823` and `compileall` now pass on `loom/` |
 | Lint debt | 1034 unused imports, 936 blind `except`, 312 `try/except/pass` |
 | Security | 20 `shell=True`, 3 `eval(`, 4 `exec(`, 3 `os.system(` in `loom/`. Bind defaults: `loom/cli/main.py:612`, `dashboard_server.py:12762`, `loom/gui.py:437`. CORS: `dashboard_server.py:54`, `gateway/app.py:54`. Guard: `_require_fabric_token` near `dashboard_server.py:3620` |
 | Secrets | No OpenRouter, Google, Hugging Face or private-key patterns in the tree or in history. `.loom_master_token` was never committed. Key-shaped strings exist in 4 test files (`test_enclave`, `test_qct_router`, `test_torque`, `test_harness_agent`); not checked whether they are dummies |
@@ -67,7 +67,7 @@ Gate, which must stay green:
 .venv\Scripts\python.exe -m pytest tests -q -m "not hardware and not integration" --timeout 60
 ```
 
-The first line passes except for the 3 items in untracked WIP files (see D5); compileall fails only on `_dispatch_planner_method.py`. `--timeout` needs Phase 3.3.
+The first two lines pass. `--timeout` needs Phase 3.3.
 
 ## 5. Plan
 
