@@ -44,6 +44,8 @@
 
 1. Authenticate the remaining mutating dashboard routes (`/api/agent/directive`,
    `/api/cluster/action`, `/api/files/analyze`) or restrict them to loopback.
+- Added SI context: durable per-workspace tab/task/chat state (`/api/si/context`),
+  dashboard restore, escaped chat rendering, and conversation context on inference.
 - Added `loom dataset` (versioned store), `loom train` (Axolotl/llama.cpp/
   Modelfile export), and the QLoRA continual-training run (`weft-4b-v2`).
 - Added LoRA/six-tool `weft` tools to the harness (`loom_gen_image`,

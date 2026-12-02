@@ -168,6 +168,24 @@ def register_loom_tools(tools: WorkspaceTools) -> None:
             },
         },
     )
+    def loom_env() -> ToolResult:
+        from loom.harness.environment import render, snapshot
+
+        return ToolResult(ok=True, output=render(snapshot(tools.root)))
+
+    tools.register(
+        "loom_env",
+        loom_env,
+        {
+            "type": "function",
+            "function": {
+                "name": "loom_env",
+                "description": "Report local GPU/RAM, git state, Ollama models, gateway, and peer status.",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        },
+    )
+
     tools.register(
         "loom_status",
         loom_status,

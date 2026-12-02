@@ -89,6 +89,23 @@ class InferenceRequest(BaseModel):
     prompt: str
     model: str = "auto"
     routing: str = "auto"
+    context: str = ""
+
+
+class SIContextChatItem(BaseModel):
+    sender: str = ""
+    text: str = ""
+    time: str = ""
+    channel: str = "user-consultation"
+    color: str = "#38bdf8"
+    bg: str = "rgba(56,189,248,0.12)"
+
+
+class SIContextPayload(BaseModel):
+    active_tab: str = "tab-comm"
+    active_chapter: str = "intent"
+    task: str = ""
+    chat: List[SIContextChatItem] = []
 
 
 class ScrubRequest(BaseModel):
@@ -681,6 +698,31 @@ def get_state_namespace(namespace: str) -> Dict[str, Any]:
     return {"namespace": namespace, "data": state_store.get_state(namespace)}
 
 
+@app.get("/api/si/context")
+def get_si_context() -> Dict[str, Any]:
+    """Returns the persisted SI context for this workspace (tab, task, chat)."""
+    from loom.context.store import si_context_store
+
+    return {"workspace": str(WORKSPACE_ROOT), "context": si_context_store.load(WORKSPACE_ROOT)}
+
+
+@app.post("/api/si/context")
+def put_si_context(payload: SIContextPayload) -> Dict[str, Any]:
+    """Persists the SI context so navigation and reloads resume where the user was."""
+    from loom.context.store import si_context_store
+
+    saved = si_context_store.save(WORKSPACE_ROOT, payload.model_dump())
+    return {"success": True, "context": saved}
+
+
+@app.delete("/api/si/context")
+def delete_si_context() -> Dict[str, Any]:
+    """Clears the persisted SI context for this workspace."""
+    from loom.context.store import si_context_store
+
+    si_context_store.clear(WORKSPACE_ROOT)
+    return {"success": True}
+
 @app.get("/api/ports/audit")
 def get_ports_audit() -> Dict[str, Any]:
     """Full CRUD Read: Audits all ports across Node 1, Node 2, and external services."""
@@ -910,6 +952,14 @@ def get_cluster_drillbit_api() -> Dict[str, Any]:
 def dispatch_inference(req: InferenceRequest) -> Dict[str, Any]:
     """Passes prompt through Torque Zero-Trust scrub and routes via Drill-Bit ModelRouter."""
     scrubbed = enclave.scrub_outbound(req.prompt)
+    prompt_text = scrubbed.sanitized_text
+    if req.context and req.context.strip():
+        scrubbed_context = enclave.scrub_outbound(req.context)
+        prompt_text = (
+            "Conversation so far (oldest first):\n"
+            f"{scrubbed_context.sanitized_text[:6000]}\n\n"
+            f"User: {prompt_text}"
+        )
     t0 = time.time()
     res_text = ""
     route_used = ""
@@ -921,7 +971,7 @@ def dispatch_inference(req: InferenceRequest) -> Dict[str, Any]:
         try:
             payload = json.dumps({
                 "model": requested_model,
-                "messages": [{"role": "user", "content": scrubbed.sanitized_text}],
+                "messages": [{"role": "user", "content": prompt_text}],
                 "stream": False,
             }).encode("utf-8")
             url_req = urllib.request.Request(
@@ -942,8 +992,8 @@ def dispatch_inference(req: InferenceRequest) -> Dict[str, Any]:
     if not res_text:
         try:
             from loom.clothos.agent_cli import ModelRouter
-            messages = [{"role": "user", "content": scrubbed.sanitized_text}]
-            reply = ModelRouter.dispatch_query(messages, prompt_hint=scrubbed.sanitized_text, timeout=45.0)
+            messages = [{"role": "user", "content": prompt_text}]
+            reply = ModelRouter.dispatch_query(messages, prompt_hint=prompt_text, timeout=45.0)
             if reply:
                 res_text = reply
                 route_used = ModelRouter.get_last_reason()
@@ -958,7 +1008,7 @@ def dispatch_inference(req: InferenceRequest) -> Dict[str, Any]:
             target_model = requested_model if requested_model != "auto" else ModelHead.CATALOGUE[0]["model"]
             payload = json.dumps({
                 "model": target_model,
-                "messages": [{"role": "user", "content": scrubbed.sanitized_text}],
+                "messages": [{"role": "user", "content": prompt_text}],
                 "stream": False,
             }).encode("utf-8")
             url_req = urllib.request.Request(
@@ -7815,6 +7865,8 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
         window.showSecondaryTools = false;
         function syncChapterNav(chapter) {
             if (!chapter) return;
+            window.currentChapter = chapter;
+            if (typeof scheduleSIContextSave === 'function') scheduleSIContextSave();
             document.querySelectorAll('#story-spine .story-step').forEach(el => {
                 el.classList.toggle('active', el.dataset.chapter === chapter);
             });
@@ -7878,6 +7930,7 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
             const clean = (topic || '').trim();
             window.clothosActiveThread = clean;
             try { sessionStorage.setItem('clothos_active_thread', clean); } catch (_) {}
+            if (typeof scheduleSIContextSave === 'function') scheduleSIContextSave();
             const inp = document.getElementById('thread-goal-input');
             if (inp && inp.value !== clean) inp.value = clean;
             if (clean) showToast(`🧵 Thread synchronized: "${clean.slice(0, 48)}"`);
@@ -7917,6 +7970,7 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
 
         function switchTab(tabId, btn) {
             window.currentActiveTab = tabId;
+            if (typeof scheduleSIContextSave === 'function') scheduleSIContextSave();
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             const targetEl = document.getElementById(tabId);
@@ -12144,6 +12198,88 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
         }
 
         window.commChatHistory = window.commChatHistory || [];
+
+        function escapeCommText(value) {
+            const div = document.createElement('div');
+            div.textContent = String(value == null ? '' : value);
+            return div.innerHTML;
+        }
+
+        function safeColor(value, fallback) {
+            const v = String(value || '');
+            return /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : fallback;
+        }
+
+        function safeBackground(value, fallback) {
+            const v = String(value || '');
+            return /^rgba?\\([0-9.,%\\s]+\\)$/.test(v) ? v : fallback;
+        }
+
+        function siContextState() {
+            const taskInput = document.getElementById('thread-goal-input');
+            return {
+                active_tab: window.currentActiveTab || 'tab-comm',
+                active_chapter: window.currentChapter || 'intent',
+                task: (taskInput && taskInput.value) || window.clothosActiveThread || '',
+                chat: (window.commChatHistory || []).slice(-40)
+            };
+        }
+
+        var siContextTimer = null;
+        async function saveSIContext() {
+            try {
+                await fetch('/api/si/context', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(siContextState()),
+                    keepalive: true
+                });
+            } catch (e) { console.warn('saveSIContext', e); }
+        }
+
+        function scheduleSIContextSave(delay = 700) {
+            clearTimeout(siContextTimer);
+            siContextTimer = setTimeout(saveSIContext, delay);
+        }
+
+        function beaconSIContext() {
+            try {
+                const blob = new Blob([JSON.stringify(siContextState())], {type: 'application/json'});
+                navigator.sendBeacon('/api/si/context', blob);
+            } catch (_) { }
+        }
+
+        async function loadSIContext() {
+            try {
+                const res = await fetch('/api/si/context', {cache: 'no-store'});
+                if (!res.ok) return;
+                const data = await res.json();
+                const ctx = data.context || {};
+                if (Array.isArray(ctx.chat) && ctx.chat.length) {
+                    const seen = new Set((window.commChatHistory || []).map(m => `${m.time}|${m.sender}|${m.text}`));
+                    for (const message of ctx.chat) {
+                        const key = `${message.time}|${message.sender}|${message.text}`;
+                        if (seen.has(key)) continue;
+                        window.commChatHistory.push(message);
+                        seen.add(key);
+                    }
+                    renderCommFeed();
+                }
+                if (ctx.task) {
+                    window.clothosActiveThread = ctx.task;
+                    const input = document.getElementById('thread-goal-input');
+                    if (input) input.value = ctx.task;
+                }
+                if (ctx.active_tab) {
+                    setTimeout(() => { try { switchTab(ctx.active_tab); } catch (_) { } }, 120);
+                }
+                if (ctx.updated) showToast('SI context restored');
+            } catch (e) { console.warn('loadSIContext', e); }
+        }
+
+        window.addEventListener('beforeunload', beaconSIContext);
+        window.addEventListener('DOMContentLoaded', () => setTimeout(loadSIContext, 350));
+
         window.commSystemFeed = window.commSystemFeed || [];
         let currentCommFilter = '';
 
@@ -12168,12 +12304,12 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
                 return;
             }
             feed.innerHTML = filtered.map(m => `
-                <div style="background:${m.bg || 'rgba(255,255,255,0.03)'}; border-left:3px solid ${m.color || '#38bdf8'}; padding:8px 10px; border-radius:4px;">
-                    <div style="display:flex; justify-content:space-between; font-size:10px; color:${m.color || '#38bdf8'}; font-weight:bold;">
-                        <span>${m.sender}</span>
-                        <span>${m.time || ''}</span>
+                <div style="background:${safeBackground(m.bg, 'rgba(255,255,255,0.03)')}; border-left:3px solid ${safeColor(m.color, '#38bdf8')}; padding:8px 10px; border-radius:4px;">
+                    <div style="display:flex; justify-content:space-between; font-size:10px; color:${safeColor(m.color, '#38bdf8')}; font-weight:bold;">
+                        <span>${escapeCommText(m.sender)}</span>
+                        <span>${escapeCommText(m.time || '')}</span>
                     </div>
-                    <div style="font-size:12px; color:#e2e8f0; margin-top:3px; white-space:pre-wrap;">${m.text}</div>
+                    <div style="font-size:12px; color:#e2e8f0; margin-top:3px; white-space:pre-wrap;">${escapeCommText(m.text)}</div>
                 </div>
             `).join('');
             feed.scrollTop = feed.scrollHeight;
@@ -12219,6 +12355,7 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
             updateThreadTopic(txt);
             if (input) input.value = '';
 
+            const priorContext = (window.commChatHistory || []).slice(-8).map(m => `${m.sender}: ${m.text}`).join(String.fromCharCode(10));
             const now = new Date().toLocaleTimeString();
             window.commChatHistory.push({
                 channel: 'user-consultation',
@@ -12229,13 +12366,14 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
                 bg: 'rgba(56,189,248,0.12)'
             });
             renderCommFeed();
+            scheduleSIContextSave();
             showToast('🤖 Asking local AI...');
 
             try {
                 const res = await fetch('/api/inference/dispatch', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ prompt: txt, tier: 'auto' })
+                    body: JSON.stringify({ prompt: txt, tier: 'auto', context: priorContext })
                 });
                 const replyTime = new Date().toLocaleTimeString();
                 if (res.ok) {
@@ -12261,6 +12399,7 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
                     });
                 }
                 renderCommFeed();
+                scheduleSIContextSave();
             } catch (e) {
                 window.commChatHistory.push({
                     channel: 'user-consultation',
@@ -12271,6 +12410,7 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
                     bg: 'rgba(239,68,68,0.12)'
                 });
                 renderCommFeed();
+                scheduleSIContextSave();
             }
         }
 

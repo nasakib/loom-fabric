@@ -173,7 +173,7 @@ class LoomTUI(App[None]):
             self.exit()
         elif name == "/help":
             self._log(
-                "[bold]commands[/]  /tools  /session  /model <name>  /permission <mode>  "
+                "[bold]commands[/]  /tools  /session  /env  /model <name>  /permission <mode>  "
                 "/providers  /provider <name>  /about  /clear  /exit"
             )
         elif name == "/about":
@@ -204,6 +204,10 @@ class LoomTUI(App[None]):
             self._log(f"[green]provider → {escape(argument)} ({escape(self.config.active_model)})[/]")
         elif name == "/session":
             self._log(f"[dim]{escape(str(self.session.path))}[/]")
+        elif name == "/env":
+            from loom.harness.environment import render, snapshot
+
+            self._log(escape(render(snapshot(self.config.workspace))))
         elif name == "/clear":
             self.query_one("#log", RichLog).clear()
         elif name == "/model" and argument:

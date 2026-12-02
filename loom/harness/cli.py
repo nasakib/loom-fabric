@@ -191,6 +191,42 @@ def show_about() -> None:
     print(brand.about())
 
 
+@app.command("env")
+def show_env(
+    as_json: bool = typer.Option(False, "--json", help="Emit the snapshot as JSON."),
+) -> None:
+    """Report local GPU, RAM, git, Ollama, gateway, and peer state."""
+    from loom.harness.environment import render, snapshot
+
+    snap = snapshot(Path.cwd())
+    typer.echo(json.dumps(snap.to_dict(), indent=2) if as_json else render(snap))
+
+@app.command("context")
+def context_command(
+    clear: bool = typer.Option(False, "--clear", help="Delete the stored context for this workspace."),
+    as_json: bool = typer.Option(False, "--json", help="Emit JSON."),
+) -> None:
+    """Show or clear the SI context (tab, task, chat) for this workspace."""
+    from loom.context.store import SIContextStore
+
+    store = SIContextStore()
+    workspace = Path.cwd()
+    if clear:
+        store.clear(workspace)
+        typer.echo(f"cleared SI context for {workspace}")
+        return
+    context = store.load(workspace)
+    if as_json:
+        typer.echo(json.dumps(context, indent=2))
+        return
+    if not context:
+        typer.echo("no SI context for this workspace")
+        return
+    typer.echo(f"task       {context.get('task') or '-'}")
+    typer.echo(f"tab        {context.get('active_tab') or '-'} ({context.get('active_chapter') or '-'})")
+    typer.echo(f"chat       {len(context.get('chat') or [])} message(s)")
+    typer.echo(f"updated    {context.get('updated') or '-'}")
+
 @app.command("models")
 def list_provider_models(
     provider: Optional[str] = typer.Option(None, "--provider", help="Provider name (default: active)."),

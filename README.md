@@ -215,6 +215,17 @@ tests/            pytest suite
 tools/            smoke test, asset fetcher, refactor and cleanup helpers
 ```
 
+## Environment awareness
+
+`weft env` (and the `loom_env` tool) reports GPU, RAM, git, Ollama, gateway,
+and peer state locally. See `docs/ENVIRONMENT.md`.
+
+## SI context
+
+The dashboard and CLI keep a small per-workspace context (active tab, task, last
+chat turns) so navigation and reloads resume where you left off. See
+`docs/SI_CONTEXT.md`.
+
 ## Training
 
 `loom dataset add|status|build` maintains a versioned, deduplicated training
