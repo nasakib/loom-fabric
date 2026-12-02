@@ -30,8 +30,9 @@ dependencies = [
     "pydantic>=2.5.0",
     "fastapi>=0.109.0",
     "uvicorn[standard]>=0.27.0",
-    "typer[all]>=0.9.0",
+    "typer>=0.9.0",
     "rich>=13.7.0",
+    "prompt-toolkit>=3.0.0",
     "nvidia-ml-py>=12.535.133",
     "psutil>=5.9.0",
     "httpx>=0.26.0",
@@ -43,6 +44,7 @@ dependencies = [
 dev = [
     "pytest>=7.4.0",
     "pytest-asyncio>=0.21.0",
+    "pytest-timeout>=2.2",
     "black>=23.9.0",
     "ruff>=0.1.0",
 ]
@@ -51,6 +53,23 @@ embeddings = [
 ]
 tui = [
     "textual>=0.80",
+]
+docs = [
+    "pypdf>=4.0",
+    "pymupdf>=1.24",
+    "python-docx>=1.1",
+    "python-pptx>=0.6.23",
+    "pandas>=2.0",
+    "pyyaml>=6.0",
+]
+labs = [
+    "z3-solver>=4.12",
+    "cryptography>=42.0",
+    "pyzmq>=25.1",
+    "playwright>=1.40",
+    "soundfile>=0.12",
+    "pyttsx3>=2.90",
+    "pywebview>=5.0",
 ]
 
 [project.scripts]
@@ -68,15 +87,29 @@ clothos-unified = "loom.clothos.unified:main"
 line-length = 120
 target-version = "py310"
 
+[tool.setuptools]
+include-package-data = false
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["loom*", "fabric*"]
+namespaces = false
+exclude = [
+    "loom.artifacts*",
+    "loom.clothos_root*",
+    "loom.data*",
+    "loom.deliverables*",
+]
+
+[tool.setuptools.package-data]
+"*" = ["*.html", "*.css", "*.js", "*.json", "*.svg", "*.s", "*.ld", "*.txt", "*.md"]
 
 [tool.pytest.ini_options]
 minversion = "7.4"
 addopts = "-ra --strict-markers --strict-config"
 testpaths = ["tests"]
 pythonpath = ["."]
+timeout = 60
 markers = [
     "slow: marks slow tests (>5s).",
     "integration: marks cross-process or hardware tests.",
