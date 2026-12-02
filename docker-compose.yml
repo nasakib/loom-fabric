@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   loom-gateway:
     build:
@@ -10,11 +8,30 @@ services:
     ports:
       - "8000:8000"
     environment:
-      - LOOM_CLUSTER_NAME=loom-saas-cloud
+      - LOOM_CLUSTER_NAME=loom
       - LOOM_GATEWAY_PORT=8000
-      - LOOM_TORQUE_CLOUD_THRESHOLD=300
+      - LOOM_TRUST_LOOPBACK=1
+      # Remote clients must present this token; generate one and export it,
+      # or let the container create /data/master_token and mount that path.
+      - LOOM_MASTER_TOKEN=${LOOM_MASTER_TOKEN:-}
     volumes:
-      - loom-data:/root/.loom
+      - loom-data:/data
+
+  # Opt-in GPU variant: docker compose --profile gpu up
+  loom-gateway-gpu:
+    profiles: ["gpu"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: loom-fabric-gateway-gpu
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    environment:
+      - LOOM_CLUSTER_NAME=loom-gpu
+      - LOOM_GATEWAY_PORT=8000
+    volumes:
+      - loom-data:/data
     deploy:
       resources:
         reservations:

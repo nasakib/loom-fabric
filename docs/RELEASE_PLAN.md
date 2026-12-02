@@ -138,7 +138,37 @@ Done when, in a fresh venv outside the repo: `uv pip install dist\*.whl`, then `
 - Move simulated modules into `loom.labs`.
 - Replace blind excepts in core packages with typed handling and logging.
 
-## 6. Model choice for execution
+## 6. Status at 2026-12-02
+
+Done and verified locally:
+
+- 1.1 untracked state, 1.2 example configs.
+- 3.1 all 22 undefined names and the syntax error.
+- 4.1 loopback default binds, 4.2 token guard on both apps, 4.3 CORS allow-list,
+  with `tests/test_security.py` covering 401, bearer and header tokens, exempt
+  health, loopback trust, token file mode and origin list.
+- 5.1 package data (HTML now ships), extras, declared dependencies.
+- 5.5 Dockerfile and compose (GPU behind a profile), 6.1 CI matrix plus a wheel
+  install job, 6.3 release workflow, 6.4 CHANGELOG, 4.6 SECURITY.md.
+
+Still open, in priority order:
+
+1. **2.2 and 2.3 (portability).** 170 `C:\Users\natsa` references and 583 node
+   IP/hostname references remain, in `clothos/agent/cli.py`, `fabric/dashboard_server.py`,
+   `gui.py` and `loom/config.py` first. This is the largest remaining blocker for
+   a universal build. Do it with `loom_home()` from `loom/security.py` and one
+   cluster loader.
+2. **2.4 platform shims.** 30 files shell out to PowerShell, 11 call `taskkill`.
+3. **5.2 name clash.** The top-level `fabric` package and script still collide
+   with the PyPI Fabric SSH library.
+4. **4.4 shell=True review.** 20 call sites, none in the dashboard or gateway.
+5. **1.3 and 1.5 cleanup.** Launchers and root Markdown were left in place
+   because desktop shortcuts reference them; moving them needs a shortcut update
+   in the same change.
+6. **7 structural split.** `dashboard_server.py` (12.8k lines) and `agent/cli.py`
+   (12.7k lines) stay monolithic until after 1.0.
+
+## 7. Model choice for execution
 
 OpenRouter list prices on 2026-12-02, in dollars per million tokens, input then output. All have a 1M context window and tool calling. None was benchmarked on this repo.
 

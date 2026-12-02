@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip ruff
+      - name: Undefined names and syntax
+        run: ruff check loom tests tools --select E9,F821,F811,F823
+      - name: Import-cycle smoke
+        run: python -m compileall -q loom
+
+  test:
+    # The full suite exercises real GPUs, Ollama and Windows shell integration.
+    # This job covers the hermetic core; hardware runs on the workstation.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.10", "3.12"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Smoke test
+        run: python tools/smoke_test.py
+      - name: Core pytest
+        env:
+          LOOM_MASTER_TOKEN: ci-placeholder
+          LOOM_HOME: ${{ runner.temp }}/loom-home
+        run: >-
+          python -m pytest -q --tb=short
+          tests/test_security.py
+          tests/test_allocator.py
+          tests/test_structured_pipeline.py
+          tests/test_sovereign_tools.py
+          tests/test_babelforge_clothos_integration.py
+          tests/test_desktop_startup_manager.py
+          tests/test_clothos_sovereign_runtime.py
+
+  package:
+    # Proves the wheel installs and runs outside the source tree.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Build
+        run: uv build --wheel
+      - name: Install into a clean environment
+        run: |
+          python -m venv /tmp/install-test
+          /tmp/install-test/bin/pip install --upgrade pip
+          /tmp/install-test/bin/pip install dist/*.whl
+      - name: Dashboard assets are present
+        run: |
+          /tmp/install-test/bin/python - <<'PY'
+          import pathlib, loom
+          root = pathlib.Path(loom.__file__).parent
+          html = sorted(p.name for p in root.rglob("*.html"))
+          assert html, "no HTML assets shipped in the wheel"
+          print("shipped html:", html[:5])
+          PY
+      - name: Entry points resolve
+        run: |
+          /tmp/install-test/bin/loom --help > /dev/null
+          /tmp/install-test/bin/weft about > /dev/null
