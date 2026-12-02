@@ -1,0 +1,14 @@
+{
+  "_comment": "Example hardware configuration. Copy to config/hardware.json and edit. auto_discovery=true probes local GPUs live; remote_node is optional and can be deleted for single-machine use.",
+  "auto_discovery": true,
+  "remote_node": {
+    "enabled": false,
+    "name": "remote-node",
+    "ip": "127.0.0.1",
+    "cpu_threads": 8,
+    "vram_gb": 0.0,
+    "bandwidth_gbps": 1.0,
+    "backend": "CPU",
+    "role": "Optional remote shard"
+  }
+}

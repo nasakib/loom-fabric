@@ -231,3 +231,23 @@ data/art/
 deliverables/.last_fingerprint
 loom/deliverables/
 loom/fabric/sync_bundle.zip
+
+# --- Phase 1.1: runtime state and generated output are never committed ---
+.clothos_learned_patterns.json
+.loom_ratchet_axioms.jsonl
+cluster.json
+!cluster.example.json
+config/hardware.json
+!config/hardware.example.json
+data/art/
+data/clothos_state.db*
+data/deliberation_trajectory.json
+data/distillation_curriculum.jsonl
+data/fiber_leases.json
+data/os_research_cache/
+data/sl_gas_ledger.json
+data/training/
+exports/
+interpretations/MORNING_BRIEFING.md
+loom/.agent/STATUS.md
+loom/data/

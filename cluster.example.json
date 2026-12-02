@@ -1,0 +1,38 @@
+{
+  "cluster_name": "loom-local",
+  "version": "2.0.0",
+  "environment": "development",
+  "topology": {
+    "node1": {
+      "name": "node1",
+      "role": "compute_worker",
+      "description": "Primary compute node",
+      "ip_wire": "127.0.0.1",
+      "ip_tailscale": null,
+      "ports": {
+        "stitch_bridge": 5555,
+        "ollama": 11434,
+        "sentinel_gateway": 8002
+      },
+      "compute": {
+        "vcpus": 8,
+        "ram_gb": 16.0,
+        "gpus": [],
+        "vram_gb": 0.0
+      },
+      "models": []
+    }
+  },
+  "routing_policy": {
+    "delegator_node": "node1",
+    "compute_node": "node1",
+    "keep_alive_seconds": -1,
+    "max_context_window": 32768,
+    "overflow_strategy": "local",
+    "timeouts": {
+      "fast_7b": 30.0,
+      "cortex_32b": 120.0,
+      "flagship_70b": 240.0
+    }
+  }
+}
