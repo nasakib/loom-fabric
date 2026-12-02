@@ -44,14 +44,17 @@ from loom.fabric.unified_gpu_mesh import unified_gpu_mesh
 from loom.postcomputational.pipeline_engine import postcomputational_pipeline
 from loom.torque.enclave import TorqueEnclave
 from loom.fabric.port_manager import port_manager
+from loom.security import TokenGuardMiddleware, cors_origins, exposure_notice
 
 logger = logging.getLogger("loom.fabric.dashboard_server")
 
 app = FastAPI(title="ClothOS Sovereign Compute Command Center", version="3.0.0")
 
+# Loopback is trusted; every other client must present the Loom token.
+app.add_middleware(TokenGuardMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -12759,9 +12762,12 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
 # Server Entrypoint
 # ---------------------------------------------------------
 
-def run_server(host: str = "0.0.0.0", port: int = 8087) -> None:
+def run_server(host: str = "127.0.0.1", port: int = 8087) -> None:
     """Launches the dashboard server with dedicated ClothOS port allocation and PID tracking."""
     selected_port = int(os.environ.get("CLOTHOS_PORT", 0)) or port_manager.find_best_available_clothos_port()
+    notice = exposure_notice(host)
+    if notice:
+        logger.warning(notice)
 
     # Write active port and PID to root directory and ~/.loom/
     port_files = [

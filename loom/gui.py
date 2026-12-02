@@ -435,7 +435,7 @@ class CrossPlatformClusterController:
                         "--node-ip-address=192.168.99.2",
                         "--port=6379",
                         f"--redis-password={MASTER_TOKEN}",
-                        "--dashboard-host=0.0.0.0",
+                        "--dashboard-host=127.0.0.1",
                         "--dashboard-port=8265",
                         "--disable-usage-stats",
                     ],

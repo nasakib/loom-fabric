@@ -38,6 +38,7 @@ from loom.cli.formatters import (
 from loom.stitch.profiler import HardwareProfiler, probe_clothos_riscv_state
 from loom.stitch.allocator import LayerAllocator
 from loom.models.registry import ModelRegistry
+from loom.security import exposure_notice
 from loom.config import get_settings
 from loom.gen.cli import gen_app
 
@@ -609,12 +610,15 @@ def shard_command(
 
 @cli.command("serve")
 def serve_command(
-    host: str = typer.Option("0.0.0.0", "--host", "-h", help="Bind host address"),
+    host: str = typer.Option("127.0.0.1", "--host", "-h", help="Bind host address (loopback by default)"),
     port: int = typer.Option(8087, "--port", "-p", help="Unified ClothOS Master HTTP port"),
     reload: bool = typer.Option(False, "--reload", help="Enable autoreload"),
 ):
     """Start the unified ClothOS single-port Master Application in the foreground."""
     render_cluster_banner()
+    notice = exposure_notice(host)
+    if notice:
+        console.print(f"[bold yellow]{notice}[/bold yellow]")
     console.print(f"[bold green]Starting Unified ClothOS Master Hub on http://{host}:{port}[/bold green]")
     console.print("[dim white]Available endpoints: /, /visuals, /guis, /v1/chat/completions, /v1/messages, /v1/models, /health[/dim white]")
     uvicorn.run("loom.fabric.dashboard_server:app", host=host, port=port, reload=reload)

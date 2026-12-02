@@ -48,10 +48,13 @@ app = FastAPI(
     description="Heterogeneous Ray-Orchestrated Distributed AI Compute Engine with Zero-Trust Sovereign Routing",
 )
 
-# Enable CORS for standard web and desktop client integrations
+# Access control: loopback is trusted, every other client must present the Loom token.
+from loom.security import TokenGuardMiddleware, cors_origins
+
+app.add_middleware(TokenGuardMiddleware)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins(),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
