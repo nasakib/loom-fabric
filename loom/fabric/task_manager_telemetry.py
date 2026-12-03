@@ -245,6 +245,8 @@ class TaskManagerTelemetryEngine:
 
         self.store = HypothesisStore()
         self._running = True
+        self._threads_started = False
+        self._lifecycle_lock = threading.Lock()
         self.refresh_rate_ms: int = 100  # Default 100ms (10 Hz) millisecond-level update speed
         self._current_send_kb_s: float = 0.0
         self._current_recv_kb_s: float = 0.0
@@ -321,13 +323,20 @@ class TaskManagerTelemetryEngine:
         self.node2_last_polled: float = 0.0
 
         self._sampler_thread = threading.Thread(target=self._sampling_loop, daemon=True, name="taskmgr-sampler")
-        self._sampler_thread.start()
-
         self._node2_thread = threading.Thread(target=self._node2_poll_loop, daemon=True, name="node2-poller")
-        self._node2_thread.start()
-
         self._pdh_thread = threading.Thread(target=self._pdh_gpu_poll_loop, daemon=True, name="pdh-gpu-poller")
-        self._pdh_thread.start()
+
+    def _ensure_started(self) -> None:
+        """Start samplers on first telemetry request, not on module import."""
+        if self._threads_started:
+            return
+        with self._lifecycle_lock:
+            if self._threads_started:
+                return
+            self._sampler_thread.start()
+            self._node2_thread.start()
+            self._pdh_thread.start()
+            self._threads_started = True
 
     @staticmethod
     def _discover_local_gpus() -> List[Dict[str, Any]]:
@@ -662,7 +671,7 @@ class TaskManagerTelemetryEngine:
         """Scans active processes related to the sovereign compute cluster."""
         targets = {"python", "ray", "ollama", "openclaw", "cmd", "powershell"}
         found = []
-        for p in psutil.process_iter(["pid", "name", "cpu_percent", "memory_info", "status", "create_time"]):
+        for p in psutil.process_iter(["pid", "name", "memory_info", "create_time"]):
             try:
                 pname = p.info["name"].lower()
                 if any(t in pname for t in targets):
@@ -764,9 +773,9 @@ class TaskManagerTelemetryEngine:
                 g1 = self._sample_rx580_gpu()
                 g2 = self._sample_node2_gpu()
 
-                # 4. Process list & research store decoupled: updated once every 1000ms
-                ticks_per_sec = max(1, int(1000 / self.refresh_rate_ms))
-                if tick % ticks_per_sec == 0:
+                # 4. Process list & research store decoupled: updated every 5 seconds.
+                process_scan_ticks = max(1, int(5000 / self.refresh_rate_ms))
+                if tick % process_scan_ticks == 0:
                     self._cached_procs = self._get_cluster_processes()
                     try:
                         self._cached_stats = self.store.get_statistics()
@@ -792,7 +801,8 @@ class TaskManagerTelemetryEngine:
             time.sleep(sleep_sec)
 
     def get_snapshot(self) -> Dict[str, Any]:
-        """Returns the full Windows Task Manager level telemetry frame in sub-millisecond time (< 0.1ms)."""
+        """Returns the full telemetry frame, starting samplers on first use."""
+        self._ensure_started()
         mem = psutil.virtual_memory()
         try:
             swap = psutil.swap_memory()
