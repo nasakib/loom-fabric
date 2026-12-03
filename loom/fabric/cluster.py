@@ -35,7 +35,10 @@ class DualHomedNetworkManager:
 
     def send_wol(self, mac_address: Optional[str] = None) -> bool:
         """Dispatches Wake-on-LAN magic packet to awaken remote worker node."""
-        mac = mac_address or self.settings.worker_nodes[0].wol_mac or "00:D8:61:A4:7B:12"
+        mac = mac_address or self.settings.worker_nodes[0].wol_mac
+        if not mac:
+            logger.warning("Wake-on-LAN requires a configured worker MAC address.")
+            return False
         clean_mac = mac.replace(":", "").replace("-", "").strip()
         if len(clean_mac) != 12:
             return False

@@ -25,6 +25,7 @@ from typing import Any, AsyncIterator, Dict, Optional, Tuple
 import httpx
 
 from loom.config import get_settings
+from loom import cluster_config
 from loom.fabric.cluster import RayClusterManager
 from loom.models.registry import ModelRegistry
 
@@ -88,8 +89,8 @@ class GatewayRouter:
         except Exception:
             pass
 
-        # 4. Fallback to local Ollama on 127.0.0.1:11434 or 192.168.99.1:11434
-        for ollama_host in ["http://127.0.0.1:11434", "http://192.168.99.1:11434"]:
+        # 4. Fallback to local Ollama, then the configured worker if present.
+        for ollama_host in cluster_config.endpoints(11434, ("node1",)):
             try:
                 res = await self.client.get(f"{ollama_host}/api/version", timeout=1.0)
                 if res.status_code == 200:
