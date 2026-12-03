@@ -104,6 +104,7 @@ def test_polyglot_python_execution(workspace_root, sandbox_manager):
 
 
 
+@pytest.mark.integration
 def test_polyglot_node_execution(workspace_root, sandbox_manager):
 
     poly = PolyglotEngine(workspace_root, sandbox_manager)
@@ -128,6 +129,7 @@ def test_polyglot_node_execution(workspace_root, sandbox_manager):
 
 
 
+@pytest.mark.integration
 def test_polyglot_rust_execution(workspace_root, sandbox_manager):
 
     poly = PolyglotEngine(workspace_root, sandbox_manager)
@@ -186,6 +188,7 @@ def test_polyglot_sql_execution(workspace_root, sandbox_manager):
 
 
 
+@pytest.mark.integration
 def test_polyglot_powershell_execution(workspace_root, sandbox_manager):
 
     poly = PolyglotEngine(workspace_root, sandbox_manager)
@@ -801,6 +804,7 @@ def test_autonomous_task_delegator(agent_engine):
 
 
 
+@pytest.mark.integration
 def test_multimodal_music_generation(agent_engine):
 
     # Test polyphonic ambient generative music synthesis (.wav + .html)
@@ -829,6 +833,7 @@ def test_multimodal_music_generation(agent_engine):
 
 
 
+@pytest.mark.integration
 def test_multimodal_video_generation(agent_engine):
 
     # Test animated video generation (.gif + interactive canvas HTML)
@@ -857,6 +862,7 @@ def test_multimodal_video_generation(agent_engine):
 
 
 
+@pytest.mark.integration
 def test_multimodal_visual_art_generation(agent_engine):
 
     # Test high-resolution SVG and PNG visual art generation
@@ -919,6 +925,7 @@ def test_realtime_stream_of_consciousness():
 
 
 
+@pytest.mark.integration
 def test_art_piece_companion_explainers(agent_engine):
 
     # 1. Test music generation with companion explainer
@@ -1091,6 +1098,7 @@ def test_entire_codebase_deep_ast_analysis(agent_engine):
 
 
 
+@pytest.mark.hardware
 def test_heterogeneous_hardware_and_all_gpus(agent_engine):
 
     # 1. Test hardware discovery across all GPUs and CPU threads
