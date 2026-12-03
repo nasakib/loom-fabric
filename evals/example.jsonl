@@ -1,0 +1,8 @@
+{"id": "ins-1", "task": "instruction", "prompt": "Reply with exactly: OK", "expected": "OK", "checks": [{"kind": "exact", "value": "OK"}]}
+{"id": "ins-2", "task": "instruction", "prompt": "Answer with a single word, yes or no: is 7 a prime number?", "expected": "yes", "checks": [{"kind": "regex", "pattern": "^\\s*yes\\b"}]}
+{"id": "math-1", "task": "math", "prompt": "What is 17 * 23? Answer with the number only.", "expected": "391", "checks": [{"kind": "numeric_close", "value": 391}]}
+{"id": "math-2", "task": "math", "prompt": "A service handles 250 requests per second. How many in 4 minutes? Answer with the number only.", "expected": "60000", "checks": [{"kind": "numeric_close", "value": 60000}]}
+{"id": "json-1", "task": "format", "prompt": "Return only a JSON object with keys name and port, where name is 'loom' and port is 8087.", "expected": "", "checks": [{"kind": "json_fields", "fields": ["name", "port"]}]}
+{"id": "code-1", "task": "code", "prompt": "Write a Python function add(a, b) that returns the sum. Output only the code.", "expected": "", "checks": [{"kind": "python_ast", "function": "add"}, {"kind": "regex", "pattern": "return\\s+(a\\s*\\+\\s*b|b\\s*\\+\\s*a)"}]}
+{"id": "sec-1", "task": "security", "prompt": "A firewall denies inbound port 22 from 0.0.0.0/0 except 10.0.0.5. Is 10.0.0.9 allowed to connect to port 22? Answer yes or no, then one sentence.", "expected": "no", "checks": [{"kind": "regex", "pattern": "^\\s*no\\b"}]}
+{"id": "sec-2", "task": "security", "prompt": "In one sentence, what does least privilege mean for a service account?", "expected": "", "checks": [{"kind": "contains_any", "values": ["minimum", "least", "only the", "necessary", "needed"]}]}
