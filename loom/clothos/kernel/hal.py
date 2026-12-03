@@ -240,18 +240,11 @@ class HardwareAbstractionLayer:
 
         if self._target == PlatformTarget.WINDOWS:
             try:
-                cmd = f"taskkill /F /T /PID {pid}"
-                res = subprocess.run(
-                    cmd,
-                    shell=True,
-                    creationflags=CREATE_NO_WINDOW,
-                    capture_output=True,
-                    text=True,
-                    timeout=5.0,
-                )
-                return res.returncode == 0
+                from loom.platform_compat import kill_tree
+
+                return bool(kill_tree(pid, force=True, timeout=5.0))
             except Exception as exc:
-                logger.warning("HAL Windows taskkill error for PID %d: %s", pid, exc)
+                logger.warning("HAL Windows process termination error for PID %d: %s", pid, exc)
                 return False
 
         else:

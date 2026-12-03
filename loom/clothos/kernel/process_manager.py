@@ -338,18 +338,12 @@ class ClothOSProcessManager:
             return True
 
     def _kill_physical_pid(self, phys_pid: int) -> None:
-        """Forcefully executes taskkill on Windows to eliminate underlying process tree."""
+        """Terminate the underlying process tree through psutil on every OS."""
         try:
-            cmd = f"taskkill /F /T /PID {phys_pid}"
-            res = subprocess.run(
-                cmd,
-                shell=True,
-                creationflags=CREATE_NO_WINDOW,
-                capture_output=True,
-                text=True,
-                timeout=5.0,
-            )
-            logger.info("ClothOS: Terminated physical OS PID %d: exit %d", phys_pid, res.returncode)
+            from loom.platform_compat import kill_tree
+
+            terminated = kill_tree(phys_pid, force=True, timeout=5.0)
+            logger.info("ClothOS: Terminated physical OS PID %d (%d processes)", phys_pid, len(terminated))
         except Exception as exc:
             logger.warning("ClothOS: Could not kill physical OS PID %d: %s", phys_pid, exc)
 

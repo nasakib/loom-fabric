@@ -1,86 +1,71 @@
-# Copyright (c) 2026 Najmos Sakib. All rights reserved.
-"""
-Comprehensive Node 2 Diagnostics & Driver Verification (`loom/fabric/node2_inspector.py`).
+"""Local hardware and process diagnostics for a fabric node.
+
+Portable through psutil and the hardware profiler. Windows-only startup and
+scheduled-task inspection uses explicit PowerShell argv, never ``shell=True``.
 """
 
-import json
+from __future__ import annotations
+
 import os
 import platform
 import subprocess
-import sys
 
-def run_diagnostics():
-    print("==================================================================")
-    print("NODE 2 SYSTEM, HARDWARE & DRIVER DIAGNOSTICS")
+import psutil
+
+from loom.platform_compat import no_window_kwargs, shell_argv
+from loom.stitch.profiler import HardwareProfiler
+
+
+def run_diagnostics() -> None:
+    print("=" * 66)
+    print("FABRIC NODE SYSTEM, HARDWARE & DRIVER DIAGNOSTICS")
     print(f"Platform: {platform.platform()} | Python: {platform.python_version()}")
-    print("==================================================================")
+    print("=" * 66)
 
-    # 1. Inspect Video Controllers and Drivers
     print("\n--- GPU & DRIVER STATUS ---")
     try:
-        wmi_cmd = 'powershell -NoProfile -Command "Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion, Status, PNPDeviceID | Format-List"'
-        res = subprocess.check_output(wmi_cmd, shell=True, text=True, errors="replace")
-        print(res.strip())
-    except Exception as e:
-        print(f"Failed to query video controllers: {e}")
+        profile = HardwareProfiler().build_node_profile()
+        for gpu in profile.gpus:
+            print(gpu)
+        if not profile.gpus:
+            print("No supported GPU detected; running on CPU.")
+    except Exception as exc:
+        print(f"GPU probe failed: {exc}")
 
-    # 2. Inspect CPU and Memory via CIM
     print("\n--- CPU & MEMORY ---")
-    try:
-        cpu_cmd = 'powershell -NoProfile -Command "Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Format-List"'
-        cpu_res = subprocess.check_output(cpu_cmd, shell=True, text=True, errors="replace")
-        print(cpu_res.strip())
-        mem_cmd = 'powershell -NoProfile -Command "Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize, FreePhysicalMemory | Format-List"'
-        mem_res = subprocess.check_output(mem_cmd, shell=True, text=True, errors="replace")
-        print(mem_res.strip())
-    except Exception as e:
-        print(f"CIM CPU/Mem error: {e}")
+    memory = psutil.virtual_memory()
+    print(f"Logical CPUs: {psutil.cpu_count()} | Physical CPUs: {psutil.cpu_count(logical=False)}")
+    print(f"RAM total: {memory.total / 1024**3:.1f} GiB | available: {memory.available / 1024**3:.1f} GiB")
 
-    # 3. Check Startup Folders and Run Keys (common culprit for flashing cmd windows)
-    print("\n--- STARTUP ENTRIES & RUN KEYS ---")
-    try:
-        startup_cmd = (
-            'powershell -NoProfile -Command "'
-            'Get-ItemProperty \'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\' -ErrorAction SilentlyContinue | Format-List; '
-            'Get-ItemProperty \'HKLM:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\' -ErrorAction SilentlyContinue | Format-List; '
-            'Get-ChildItem \"$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\" -ErrorAction SilentlyContinue | Select-Object Name, FullName | Format-List; '
-            'Get-ChildItem \"$env:ProgramData\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\" -ErrorAction SilentlyContinue | Select-Object Name, FullName | Format-List'
-            '"'
+    if os.name == "nt":
+        print("\n--- STARTUP ENTRIES & SCHEDULED TASKS ---")
+        script = (
+            "Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Run' "
+            "-ErrorAction SilentlyContinue | Format-List; "
+            "Get-ChildItem \"$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\" "
+            "-ErrorAction SilentlyContinue | Select-Object Name, FullName | Format-List; "
+            "Get-ScheduledTask -ErrorAction SilentlyContinue | "
+            "Where-Object { $_.TaskName -match 'Loom|ClothOS' } | "
+            "Select-Object TaskName, State | Format-Table -AutoSize"
         )
-        startup_res = subprocess.check_output(startup_cmd, shell=True, text=True, errors="replace")
-        print(startup_res.strip())
-    except Exception as e:
-        print(f"Startup check error: {e}")
-
-    # 4. Check specific tasks (StartCN, StartDVR, OpenClaw)
-    print("\n--- TASK ACTIONS FOR SUSPICIOUS TASKS ---")
-    for tname in ["StartCN", "StartDVR", "OpenClaw Gateway"]:
         try:
-            task_cmd = f'powershell -NoProfile -Command "(Get-ScheduledTask -TaskName \'{tname}\' -ErrorAction SilentlyContinue).Actions | Format-List"'
-            out = subprocess.check_output(task_cmd, shell=True, text=True, errors="replace").strip()
-            print(f"Task '{tname}':\n{out if out else 'Not found'}")
-        except Exception:
-            pass
+            result = subprocess.run(
+                shell_argv(script), capture_output=True, text=True, timeout=15, **no_window_kwargs()
+            )
+            print(result.stdout.strip() or "No Loom startup entries found.")
+        except Exception as exc:
+            print(f"Startup inspection failed: {exc}")
 
-    # 5. Check all active processes running cmd, powershell, python, or conhost
-    print("\n--- ACTIVE CMD / CONHOST / PYTHON PROCESSES ---")
-    try:
-        proc_cmd = (
-            'powershell -NoProfile -Command "'
-            'Get-CimInstance Win32_Process | '
-            'Where-Object { $_.Name -match \'cmd|powershell|pwsh|conhost|python\' } | '
-            'Select-Object ProcessId, ParentProcessId, Name, CommandLine | '
-            'Format-List'
-            '"'
-        )
-        proc_res = subprocess.check_output(proc_cmd, shell=True, text=True, errors="replace")
-        print(proc_res.strip())
-    except Exception as e:
-        print(f"Process check error: {e}")
+    print("\n--- ACTIVE SHELL / PYTHON PROCESSES ---")
+    for process in psutil.process_iter(["pid", "ppid", "name", "cmdline"]):
+        try:
+            name = (process.info["name"] or "").lower()
+            if any(part in name for part in ("python", "powershell", "pwsh", "cmd", "conhost")):
+                command = " ".join(process.info.get("cmdline") or [])
+                print(f"{process.info['pid']:>6} {process.info['ppid']:>6} {name}: {command[:160]}")
+        except (psutil.Error, OSError):
+            continue
 
-    print("\n==================================================================")
-    print("NODE 2 DIAGNOSTICS COMPLETE")
-    print("==================================================================")
 
 if __name__ == "__main__":
     run_diagnostics()

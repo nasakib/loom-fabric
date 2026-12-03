@@ -1299,7 +1299,9 @@ def clothos_bench(cmd: str, workspace_root: Path):
 
     t0 = time.perf_counter()
 
-    res = subprocess.run(cmd, cwd=str(workspace_root), shell=True, capture_output=True, text=True)
+    from loom.platform_compat import run_shell
+
+    res = run_shell(cmd, cwd=str(workspace_root))
 
     dur = time.perf_counter() - t0
 

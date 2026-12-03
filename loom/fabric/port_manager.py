@@ -238,7 +238,7 @@ class ClothOSPortManager:
         legacy_ports = [8000, 8002, 8081, 8085, 8086, 8087, 8088, 8089, 8090, 5555]
         # Use netstat to identify only stale ClothOS/legacy processes without popping console windows
         try:
-            out = subprocess.check_output("netstat -ano", shell=True, text=True, stderr=subprocess.DEVNULL, creationflags=no_win, timeout=5.0)
+            out = subprocess.check_output(["netstat", "-ano"], text=True, stderr=subprocess.DEVNULL, creationflags=no_win, timeout=5.0)
             for line in out.splitlines():
                 if "LISTENING" not in line:
                     continue

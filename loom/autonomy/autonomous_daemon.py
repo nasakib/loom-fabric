@@ -205,12 +205,11 @@ class AutonomousMindDaemon:
             return True, "No-op step verified"
 
         try:
-            res = subprocess.run(
+            from loom.platform_compat import run_shell
+
+            res = run_shell(
                 step.command,
-                shell=True,
                 cwd=str(WORKSPACE_ROOT),
-                capture_output=True,
-                text=True,
                 timeout=20,
             )
             out = (res.stdout or "") + (res.stderr or "")

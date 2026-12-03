@@ -160,7 +160,7 @@ class CrossPlatformClusterController:
 
         if self.sys_name == "windows":
             try:
-                out = subprocess.check_output("netstat -ano", shell=True, text=True, stderr=subprocess.DEVNULL)
+                out = subprocess.check_output(["netstat", "-ano"], text=True, stderr=subprocess.DEVNULL)
                 pids_to_kill: Dict[int, int] = {}
                 for line in out.splitlines():
                     if "LISTENING" not in line:
