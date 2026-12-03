@@ -8,6 +8,15 @@ from loom import autostart
 class FakeProcess:
     pid = 4242
 
+    def __init__(self):
+        self.terminated = False
+
+    def poll(self):
+        return None
+
+    def terminate(self):
+        self.terminated = True
+
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
@@ -30,7 +39,7 @@ def test_unhealthy_state_spawns_and_records(monkeypatch):
     monkeypatch.setattr(autostart, "healthy", lambda port, host=autostart.HOST: False)
     monkeypatch.setattr(autostart, "port_open", lambda port, host=autostart.HOST: False)
     monkeypatch.setattr(autostart, "_spawn", lambda port: calls.append(port) or FakeProcess())
-    monkeypatch.setattr(autostart, "_wait_for_health", lambda port, timeout: True)
+    monkeypatch.setattr(autostart, "_wait_for_health", lambda port, timeout, process=None: True)
 
     state = autostart.ensure_fabric()
     assert calls == [8087]
@@ -44,7 +53,7 @@ def test_busy_port_is_skipped(monkeypatch):
         autostart, "port_open", lambda port, host=autostart.HOST: port in (8087, 8088)
     )
     monkeypatch.setattr(autostart, "_spawn", lambda port: FakeProcess())
-    monkeypatch.setattr(autostart, "_wait_for_health", lambda port, timeout: True)
+    monkeypatch.setattr(autostart, "_wait_for_health", lambda port, timeout, process=None: True)
 
     state = autostart.ensure_fabric()
     assert state["port"] == 8089
@@ -54,7 +63,7 @@ def test_failure_raises_with_log_path(monkeypatch):
     monkeypatch.setattr(autostart, "healthy", lambda port, host=autostart.HOST: False)
     monkeypatch.setattr(autostart, "port_open", lambda port, host=autostart.HOST: False)
     monkeypatch.setattr(autostart, "_spawn", lambda port: FakeProcess())
-    monkeypatch.setattr(autostart, "_wait_for_health", lambda port, timeout: False)
+    monkeypatch.setattr(autostart, "_wait_for_health", lambda port, timeout, process=None: False)
 
     with pytest.raises(autostart.FabricStartError) as excinfo:
         autostart.ensure_fabric(timeout=0.1)

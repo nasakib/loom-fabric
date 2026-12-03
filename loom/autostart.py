@@ -27,7 +27,7 @@ HOST = "127.0.0.1"
 DEFAULT_PORT = 8087
 PORT_SCAN_LIMIT = 20
 PROBE_TIMEOUT = 0.3
-START_TIMEOUT = 20.0
+START_TIMEOUT = 90.0
 POLL_INTERVAL = 0.2
 STATE_NAME = "fabric.json"
 LOG_NAME = "fabric.log"
@@ -148,11 +148,13 @@ def _spawn(port: int) -> subprocess.Popen:
         handle.close()
 
 
-def _wait_for_health(port: int, timeout: float) -> bool:
+def _wait_for_health(port: int, timeout: float, process: Optional[subprocess.Popen] = None) -> bool:
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         if healthy(port):
             return True
+        if process is not None and process.poll() is not None:
+            return False
         time.sleep(POLL_INTERVAL)
     return False
 
@@ -179,7 +181,11 @@ def ensure_fabric(
     except OSError as exc:
         raise FabricStartError(f"could not start the fabric: {exc}", log_file()) from exc
 
-    if not _wait_for_health(chosen, timeout):
+    if not _wait_for_health(chosen, timeout, process):
+        try:
+            process.terminate()
+        except OSError:
+            pass
         raise FabricStartError(
             f"fabric did not become healthy on port {chosen}", log_file()
         )
