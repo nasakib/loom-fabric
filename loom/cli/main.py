@@ -220,6 +220,22 @@ def main_callback(
         app.mainloop()
 
 
+@cli.command("up")
+def up_command(
+    port: int = typer.Option(0, "--port", help="Force a port; default reuses the running instance or the next free one"),
+):
+    """Ensure the fabric is running and start it if it is not (idempotent)."""
+    from loom.autostart import FabricStartError, ensure_fabric, fabric_url
+
+    try:
+        state = ensure_fabric(port=port or None, quiet=False)
+    except FabricStartError as exc:
+        console.print(f"[bold red]{exc}[/bold red]")
+        console.print(f"[dim]Log: {exc.log_path}[/dim]")
+        raise typer.Exit(code=1) from exc
+    console.print(f"[bold green]Fabric ready[/bold green] [white]{fabric_url(state)}[/white]")
+
+
 @cli.command("start")
 def start_command(
     both: bool = typer.Option(False, "--both", "-b", help="Start services on BOTH machines (192.168.99.1 & 192.168.99.2)"),
@@ -245,6 +261,9 @@ def stop_command(
     if both:
         ctrl.trigger_peer_action("stop")
     ctrl.sanitize_local_ports(ports=MANAGED_PORTS)
+    from loom import autostart
+
+    autostart.stop_fabric()
     console.print("[bold green]✔ Ports sanitized and services stopped.[/bold green]")
 
 
@@ -264,21 +283,33 @@ def restart_command(
 
 @cli.command("status")
 def status_command():
-    """Display live service & TCP port health across both 192.168.99.1 (skyTech) and 192.168.99.2 (Ryzen Head)."""
+    """Display live fabric state and TCP port health across the configured nodes."""
     from rich.table import Table
+    from loom import autostart, cluster_config
     from loom.gui import CrossPlatformClusterController
     render_cluster_banner()
+
+    state = autostart.read_state()
+    running = autostart.is_running(state)
+    badge = "[bold green]● running[/bold green]" if running else "[bold red]○ stopped[/bold red]"
+    console.print(
+        f"[bold]Fabric:[/bold] {badge} [white]{autostart.fabric_url(state)}[/white] "
+        f"[dim]pid={state.get('pid', '-')}[/dim]"
+    )
+
     ctrl = CrossPlatformClusterController()
 
-    table = Table(title="[bold magenta]Loom Fabric Dual-Machine Cluster Port Matrix[/bold magenta]")
+    table = Table(title="[bold magenta]Loom Fabric Port Matrix[/bold magenta]")
     table.add_column("Node", style="bold white", width=26)
     table.add_column("Service", style="cyan", width=22)
     table.add_column("Endpoint", style="dim white", width=22)
     table.add_column("State", justify="center", width=14)
 
+    worker_ip = cluster_config.host("node1")
+    head_ip = cluster_config.host("node2")
     nodes = [
-        ("skyTech Worker (192.168.99.1)", "192.168.99.1", [(8087, "ClothOS Unified (:8087)"), (11434, "Ollama Engine"), (18789, "OpenClaw Bot")]),
-        ("Ryzen 7 Head (192.168.99.2)", "192.168.99.2", [(8087, "ClothOS Unified (:8087)"), (6379, "Ray GCS Redis"), (8265, "Ray Dashboard"), (11434, "Ollama Engine")]),
+        (f"Worker ({worker_ip})", worker_ip, [(8087, "Unified (:8087)"), (11434, "Ollama Engine"), (18789, "OpenClaw Bot")]),
+        (f"Head ({head_ip})", head_ip, [(8087, "Unified (:8087)"), (6379, "Ray GCS Redis"), (8265, "Ray Dashboard"), (11434, "Ollama Engine")]),
     ]
 
     for node_label, ip, ports in nodes:
