@@ -45,6 +45,7 @@ from loom.postcomputational.pipeline_engine import postcomputational_pipeline
 from loom.torque.enclave import TorqueEnclave
 from loom.fabric.port_manager import port_manager
 from loom.security import TokenGuardMiddleware, cors_origins, exposure_notice
+from loom import cluster_config
 
 logger = logging.getLogger("loom.fabric.dashboard_server")
 
@@ -638,22 +639,26 @@ def get_cluster_ports() -> Dict[str, Any]:
     for p, name in n1_ports:
         node1_status[str(p)] = {"name": name, "online": probe_port("127.0.0.1", p)}
 
-    node2_ip = task_manager_telemetry.node2_ip or "192.168.99.2"
-    node2_host = task_manager_telemetry.node2_host or "Ryzen-Head"
+    node2_ip = task_manager_telemetry.node2_ip or cluster_config.host("node2")
+    node2_host = task_manager_telemetry.node2_host or "head"
     node2_status = {}
     for p, name in n2_ports:
         is_up = probe_port(node2_ip, p)
-        if not is_up and node2_ip != "100.74.98.21":
-            is_up = probe_port("100.74.98.21", p)
-            if is_up:
-                node2_ip = "100.74.98.21"
+        if not is_up:
+            for fallback in cluster_config.hosts("node2"):
+                if fallback == node2_ip:
+                    continue
+                if probe_port(fallback, p):
+                    is_up = True
+                    node2_ip = fallback
+                    break
         node2_status[str(p)] = {"name": name, "online": is_up}
 
     node2_alive = any(v["online"] for v in node2_status.values())
 
     return {
         "node1": {
-            "ip": "192.168.99.1",
+            "ip": cluster_config.host("node1"),
             "hostname": socket.gethostname() or "skyTech-Worker",
             "online": True,
             "ports": node1_status,
@@ -1028,14 +1033,14 @@ def dispatch_inference(req: InferenceRequest) -> Dict[str, Any]:
             pass
 
     # Fallback 2: Node 2 Shuttle (:5555) if remote requested
-    if not res_text and req.routing == "node2" and probe_port("192.168.99.2", 5555):
+    if not res_text and req.routing == "node2" and probe_port(cluster_config.host("node2"), 5555):
         try:
             payload = json.dumps({
                 "prompt": scrubbed.sanitized_text,
                 "model": req.model,
             }).encode("utf-8")
             url_req = urllib.request.Request(
-                "http://192.168.99.2:5555/api/inference",
+                f"http://{cluster_config.host('node2')}:5555/api/inference",
                 data=payload,
                 headers={"Content-Type": "application/json"},
             )
@@ -3603,7 +3608,7 @@ def emergency_kill_all_os() -> Dict[str, Any]:
     return pm.emergency_kill_all(force=True)
 
 
-TRUSTED_SHELL_CLIENTS = {"127.0.0.1", "::1", "192.168.99.1", "192.168.1.110", "100.85.230.105"}
+TRUSTED_SHELL_CLIENTS = {"127.0.0.1", "::1"} | set(cluster_config.hosts("node1")) | set(cluster_config.hosts("node2"))
 
 
 def _require_trusted_shell_client(request: Request) -> None:
@@ -3692,8 +3697,7 @@ def get_clothos_motherboard_telemetry() -> Dict[str, Any]:
             {
                 "slot": "SLOT_1_HOST_ZEN3",
                 "name": "Ryzen 7 7730U Head Node",
-                "ip": "192.168.99.2",
-                "compute": "16 vCPUs (Zen 3 7730U) + Radeon Graphics gfx90c",
+                "ip": cluster_config.host("node2"),
                 "memory": "32 GB DDR4 (31.4 GB Accessible)",
                 "role": "Orchestrator Head & GCS",
                 "status": "CONNECTED_ONLINE",
@@ -3702,7 +3706,7 @@ def get_clothos_motherboard_telemetry() -> Dict[str, Any]:
             {
                 "slot": "SLOT_2_WORKER_DUAL_GPU",
                 "name": "skyTech Dual-GPU Desktop (Node 1)",
-                "ip": "192.168.99.1",
+                "ip": cluster_config.host("node1"),
                 "compute": "Ryzen 7 5700 + RTX 3060 (12GB CUDA) + RX 580 (8GB Vulkan)",
                 "memory": "40 GB DDR4-3200",
                 "role": "Tensor & Inference Accelerator",
