@@ -15,7 +15,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Sequence
 
 from loom.paths import repo_path, state_path
 
@@ -78,14 +78,46 @@ def node(name: str, config: Optional[Dict[str, Any]] = None) -> Optional[Dict[st
     return nodes(config).get(name)
 
 
-def host(name: str, default: str = "127.0.0.1", config: Optional[Dict[str, Any]] = None) -> str:
-    """Address of a named node; loopback when it is unknown."""
+def host(
+    name: str,
+    default: str = "127.0.0.1",
+    config: Optional[Dict[str, Any]] = None,
+    key: Optional[str] = None,
+) -> str:
+    """Address of a named node; ``default`` when it is unknown or unset."""
     entry = node(name, config) or {}
-    for key in ("ip_wire", "ip", "host", "ip_tailscale"):
-        value = entry.get(key)
+    keys = (key,) if key else ("ip_wire", "ip", "host", "ip_tailscale")
+    for field_name in keys:
+        value = entry.get(field_name)
         if value:
             return str(value)
     return default
+
+
+def hosts(name: str, config: Optional[Dict[str, Any]] = None) -> List[str]:
+    """Every configured address for a node, in preference order."""
+    entry = node(name, config) or {}
+    result: List[str] = []
+    for field_name in ("ip_wire", "ip", "host", "ip_tailscale"):
+        value = entry.get(field_name)
+        if value and str(value) not in result:
+            result.append(str(value))
+    return result
+
+
+def endpoints(
+    port: int,
+    names: Sequence[str] = ("node1", "node2"),
+    include_loopback: bool = True,
+) -> List[str]:
+    """Candidate ``http://host:port`` URLs, loopback first, deduplicated."""
+    urls: List[str] = [f"http://127.0.0.1:{port}"] if include_loopback else []
+    for name in names:
+        for address in hosts(name):
+            url = f"http://{address}:{port}"
+            if url not in urls:
+                urls.append(url)
+    return urls
 
 
 def port(name: str, kind: str = "dashboard") -> int:

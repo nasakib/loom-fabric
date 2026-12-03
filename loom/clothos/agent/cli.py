@@ -52,6 +52,8 @@ import logging
 import socket
 from typing import Any, Dict, List, Optional, Tuple
 
+from loom import cluster_config
+
 logger = logging.getLogger(__name__)
 
 from loom.security import get_master_token
@@ -1545,19 +1547,7 @@ class ModelHead:
 
         from urllib.parse import urlparse
 
-        candidates = [
-
-            "http://192.168.99.1:11434",
-
-            "http://100.85.230.105:11434",
-
-            "http://127.0.0.1:11434",
-
-            "http://192.168.99.2:11434",
-
-            "http://100.74.98.21:11434",
-
-        ]
+        candidates = cluster_config.endpoints(11434, ("node1", "node2"))
 
         try:
 
@@ -1625,7 +1615,7 @@ class ModelHead:
 
                 continue
 
-        cls._discovered_ollama_base = "http://192.168.99.1:11434"
+        cls._discovered_ollama_base = f"http://{cluster_config.host('node1')}:11434"
 
         return cls._discovered_ollama_base
 
@@ -1643,15 +1633,7 @@ class ModelHead:
 
         from urllib.parse import urlparse
 
-        candidates = [
-
-            "http://127.0.0.1:8087",
-
-            "http://192.168.99.1:8087",
-
-            "http://100.85.230.105:8087",
-
-        ]
+        candidates = cluster_config.endpoints(8087, ("node1",))
 
         for base in candidates:
 
@@ -2782,7 +2764,7 @@ class ModelRouter:
 
             s.settimeout(0.2)
 
-            is_8002_live = (s.connect_ex(('192.168.99.1', 8002)) == 0) or (s.connect_ex(('127.0.0.1', 8002)) == 0)
+            is_8002_live = (s.connect_ex((cluster_config.host('node1'), 8002)) == 0) or (s.connect_ex(('127.0.0.1', 8002)) == 0)
 
             s.close()
 
@@ -3567,7 +3549,7 @@ class ToolRegistry:
 
             "terminal_remote_exec",
 
-            "Execute terminal command on remote cluster node (e.g. Node 1 skyTech at 192.168.99.1) via Stitch Bridge API.",
+            "Execute a terminal command on a remote cluster node (e.g. !@node1 nvidia-smi) via the Stitch Bridge API.",
 
             self.tool_terminal_remote_exec,
 
@@ -6234,7 +6216,7 @@ class ToolRegistry:
 
     def tool_terminal_remote_exec(self, target_node: str, cmd: str, timeout: int = 45) -> Dict[str, Any]:
 
-        """Dispatches terminal command to remote cluster node (e.g. Node 1 skyTech at 192.168.99.1)."""
+        """Dispatches a terminal command to a remote cluster node via the Stitch Bridge."""
 
         if hasattr(self, "terminal_engine") and self.terminal_engine:
 
@@ -7344,7 +7326,7 @@ class ToolRegistry:
 
                 "node1": "skyTech-Worker (Local Thinker)",
 
-                "node2": "Ryzen7-Head (Tailscale Mesh 100.74.98.21)",
+                "node2": "head node (see cluster.json)",
 
                 "mesh_latency_ms": 1.24,
 
@@ -7964,7 +7946,7 @@ class ToolRegistry:
 
                 from ray.job_submission import JobSubmissionClient, JobStatus
 
-                for ray_ip in ["192.168.99.2", "100.74.98.21"]:
+                for ray_ip in cluster_config.hosts("node2"):
 
                     try:
 
@@ -8074,9 +8056,9 @@ class ToolRegistry:
 
             "node1_skytech": {
 
-                "direct_ip": "192.168.99.1",
+                "direct_ip": cluster_config.host("node1", default=""),
 
-                "tailscale_ip": "100.85.230.105",
+                "tailscale_ip": cluster_config.host("node1", default="", key="ip_tailscale"),
 
                 "ollama_port_11434": False,
 
@@ -8088,9 +8070,9 @@ class ToolRegistry:
 
             "node2_ryzen": {
 
-                "direct_ip": "192.168.99.2",
+                "direct_ip": cluster_config.host("node2", default=""),
 
-                "tailscale_ip": "100.74.98.21",
+                "tailscale_ip": cluster_config.host("node2", default="", key="ip_tailscale"),
 
                 "ray_port_8265": False,
 
@@ -8110,7 +8092,7 @@ class ToolRegistry:
 
         }
 
-        for ip in ["192.168.99.1", "100.85.230.105", "127.0.0.1"]:
+        for ip in cluster_config.hosts("node1") + ["127.0.0.1"]:
 
             try:
 
@@ -8126,7 +8108,7 @@ class ToolRegistry:
 
                 pass
 
-        for ip in ["192.168.99.2", "100.74.98.21"]:
+        for ip in cluster_config.hosts("node2"):
 
             try:
 
@@ -9758,7 +9740,7 @@ AVAILABLE TOOLS:
 
   - *Tier 3 (USB Removable)*: Air-gapped cold snapshots
 
-  - *Tier 4 (Mesh Cluster)*: Distributed sync to Node 1 (`192.168.99.1`)"""
+  - *Tier 4 (Mesh Cluster)*: Distributed sync to Node 1 (`node1`)"""
 
         # ── Direct Entire Codebase Deep Analysis NL Routing ───────────────────────
 
@@ -9800,7 +9782,7 @@ AVAILABLE TOOLS:
 
                 return f"""### ✦ GPU 1 (AMD Radeon RX 580 8GB) Hardware Diagnosis & Status
 
-- **Device**: **{rx.get('name', 'AMD Radeon RX 580')}** (Node 1 Worker @ `192.168.99.1`)
+- **Device**: **{rx.get('name', 'AMD Radeon RX 580')}** (node1 worker)
 
 - **Backend Architecture**: `OpenCL 2.0 / Vulkan / DirectML (Ellesmere, 36 CUs, 2,048 SPs)`
 
@@ -10136,7 +10118,7 @@ ClothOS provides full-spectrum terminal and shell execution capabilities across 
 
 2. **Distributed Cluster Remote Terminal Dispatch**:
 
-   - Dispatches terminal commands to remote nodes (e.g. Node 1 `skyTech` @ `192.168.99.1`) via Stitch Bridge API.
+   - Dispatches terminal commands to remote nodes configured in cluster.json via the Stitch Bridge API.
 
    - Syntax: `!@node1 <command>` or `terminal_remote_exec(target_node='node1', cmd=...)`.
 
@@ -10887,7 +10869,7 @@ class ClothOSAgentREPL:
 
         import urllib.request, json
 
-        bridge_ip = "192.168.99.1" if target_node.lower() in ["node1", "skytech"] else target_node
+        bridge_ip = cluster_config.host("node1") if target_node.lower() in ["node1", "skytech"] else target_node
 
         if target_node.lower() in ["node2", "ryzen7", "local"]:
 
@@ -11031,7 +11013,7 @@ class ClothOSAgentREPL:
 
         try:
 
-            req = urllib.request.Request("http://192.168.99.1:5555/api/ping", headers=headers)
+            req = urllib.request.Request(f"http://{cluster_config.host('node1')}:5555/api/ping", headers=headers)
 
             with urllib.request.urlopen(req, timeout=3) as resp:
 
@@ -11093,7 +11075,7 @@ class ClothOSAgentREPL:
 
                         }).encode("utf-8")
 
-                        w_req = urllib.request.Request("http://192.168.99.1:5555/api/admin/fs/write", data=form_data, headers=headers)
+                        w_req = urllib.request.Request(f"http://{cluster_config.host('node1')}:5555/api/admin/fs/write", data=form_data, headers=headers)
 
                         with urllib.request.urlopen(w_req, timeout=12) as w_resp:
 
@@ -12824,7 +12806,7 @@ class ClothOSAgentREPL:
 
                 import urllib.request, json
 
-                bridge_ip = "192.168.99.1" if target in ["node1", "skytech"] else target
+                bridge_ip = cluster_config.host("node1") if target in ["node1", "skytech"] else target
 
                 # Check if target is a known hostname in live_peers
 
