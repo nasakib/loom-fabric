@@ -1,0 +1,120 @@
+{"checks": [{"kind": "numeric_close", "value": 1560}], "expected": "1560", "id": "math-mul-0", "prompt": "What is 52 * 30? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 8}], "expected": "8", "id": "math-pct-1", "prompt": "What is 20% of 40? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 3000}], "expected": "3000", "id": "math-rate-2", "prompt": "A service handles 50 requests per second. How many requests in 1 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 4845}], "expected": "4845", "id": "math-mul-3", "prompt": "What is 57 * 85? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 17}], "expected": "17", "id": "math-pct-4", "prompt": "What is 5% of 340? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 7200}], "expected": "7200", "id": "math-rate-5", "prompt": "A service handles 120 requests per second. How many requests in 1 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 1452}], "expected": "1452", "id": "math-mul-6", "prompt": "What is 22 * 66? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 12}], "expected": "12", "id": "math-pct-7", "prompt": "What is 20% of 60? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 7200}], "expected": "7200", "id": "math-rate-8", "prompt": "A service handles 120 requests per second. How many requests in 1 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 5265}], "expected": "5265", "id": "math-mul-9", "prompt": "What is 81 * 65? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 19}], "expected": "19", "id": "math-pct-10", "prompt": "What is 5% of 380? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 6000}], "expected": "6000", "id": "math-rate-11", "prompt": "A service handles 50 requests per second. How many requests in 2 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 8281}], "expected": "8281", "id": "math-mul-12", "prompt": "What is 91 * 91? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 10}], "expected": "10", "id": "math-pct-13", "prompt": "What is 25% of 40? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 24000}], "expected": "24000", "id": "math-rate-14", "prompt": "A service handles 400 requests per second. How many requests in 1 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 624}], "expected": "624", "id": "math-mul-15", "prompt": "What is 39 * 16? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 25}], "expected": "25", "id": "math-pct-16", "prompt": "What is 25% of 100? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 150000}], "expected": "150000", "id": "math-rate-17", "prompt": "A service handles 250 requests per second. How many requests in 10 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 2320}], "expected": "2320", "id": "math-mul-18", "prompt": "What is 29 * 80? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 19}], "expected": "19", "id": "math-pct-19", "prompt": "What is 5% of 380? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 30000}], "expected": "30000", "id": "math-rate-20", "prompt": "A service handles 250 requests per second. How many requests in 2 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 2040}], "expected": "2040", "id": "math-mul-21", "prompt": "What is 24 * 85? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 35}], "expected": "35", "id": "math-pct-22", "prompt": "What is 25% of 140? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 15000}], "expected": "15000", "id": "math-rate-23", "prompt": "A service handles 250 requests per second. How many requests in 1 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 1539}], "expected": "1539", "id": "math-mul-24", "prompt": "What is 81 * 19? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 10}], "expected": "10", "id": "math-pct-25", "prompt": "What is 25% of 40? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 72000}], "expected": "72000", "id": "math-rate-26", "prompt": "A service handles 120 requests per second. How many requests in 10 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 7742}], "expected": "7742", "id": "math-mul-27", "prompt": "What is 98 * 79? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 44}], "expected": "44", "id": "math-pct-28", "prompt": "What is 20% of 220? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 240000}], "expected": "240000", "id": "math-rate-29", "prompt": "A service handles 400 requests per second. How many requests in 10 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 2793}], "expected": "2793", "id": "math-mul-30", "prompt": "What is 57 * 49? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 12}], "expected": "12", "id": "math-pct-31", "prompt": "What is 10% of 120? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 7200}], "expected": "7200", "id": "math-rate-32", "prompt": "A service handles 120 requests per second. How many requests in 1 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 4116}], "expected": "4116", "id": "math-mul-33", "prompt": "What is 84 * 49? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 80}], "expected": "80", "id": "math-pct-34", "prompt": "What is 25% of 320? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 150000}], "expected": "150000", "id": "math-rate-35", "prompt": "A service handles 250 requests per second. How many requests in 10 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 4136}], "expected": "4136", "id": "math-mul-36", "prompt": "What is 47 * 88? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 4}], "expected": "4", "id": "math-pct-37", "prompt": "What is 5% of 80? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 48000}], "expected": "48000", "id": "math-rate-38", "prompt": "A service handles 400 requests per second. How many requests in 2 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 1620}], "expected": "1620", "id": "math-mul-39", "prompt": "What is 54 * 30? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 56}], "expected": "56", "id": "math-pct-40", "prompt": "What is 20% of 280? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 3000}], "expected": "3000", "id": "math-rate-41", "prompt": "A service handles 50 requests per second. How many requests in 1 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 6888}], "expected": "6888", "id": "math-mul-42", "prompt": "What is 82 * 84? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 165}], "expected": "165", "id": "math-pct-43", "prompt": "What is 75% of 220? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 60000}], "expected": "60000", "id": "math-rate-44", "prompt": "A service handles 250 requests per second. How many requests in 4 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 6438}], "expected": "6438", "id": "math-mul-45", "prompt": "What is 87 * 74? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 75}], "expected": "75", "id": "math-pct-46", "prompt": "What is 25% of 300? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 3000}], "expected": "3000", "id": "math-rate-47", "prompt": "A service handles 50 requests per second. How many requests in 1 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 3195}], "expected": "3195", "id": "math-mul-48", "prompt": "What is 45 * 71? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 24}], "expected": "24", "id": "math-pct-49", "prompt": "What is 40% of 60? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 12000}], "expected": "12000", "id": "math-rate-50", "prompt": "A service handles 50 requests per second. How many requests in 4 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 7812}], "expected": "7812", "id": "math-mul-51", "prompt": "What is 93 * 84? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 120}], "expected": "120", "id": "math-pct-52", "prompt": "What is 40% of 300? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 150000}], "expected": "150000", "id": "math-rate-53", "prompt": "A service handles 250 requests per second. How many requests in 10 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 5280}], "expected": "5280", "id": "math-mul-54", "prompt": "What is 96 * 55? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 15}], "expected": "15", "id": "math-pct-55", "prompt": "What is 5% of 300? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 30000}], "expected": "30000", "id": "math-rate-56", "prompt": "A service handles 250 requests per second. How many requests in 2 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 2225}], "expected": "2225", "id": "math-mul-57", "prompt": "What is 89 * 25? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 8}], "expected": "8", "id": "math-pct-58", "prompt": "What is 20% of 40? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 28800}], "expected": "28800", "id": "math-rate-59", "prompt": "A service handles 120 requests per second. How many requests in 4 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 1134}], "expected": "1134", "id": "math-mul-60", "prompt": "What is 27 * 42? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 52}], "expected": "52", "id": "math-pct-61", "prompt": "What is 20% of 260? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 24000}], "expected": "24000", "id": "math-rate-62", "prompt": "A service handles 400 requests per second. How many requests in 1 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 2176}], "expected": "2176", "id": "math-mul-63", "prompt": "What is 32 * 68? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 72}], "expected": "72", "id": "math-pct-64", "prompt": "What is 20% of 360? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 30000}], "expected": "30000", "id": "math-rate-65", "prompt": "A service handles 250 requests per second. How many requests in 2 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 5346}], "expected": "5346", "id": "math-mul-66", "prompt": "What is 66 * 81? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 42}], "expected": "42", "id": "math-pct-67", "prompt": "What is 15% of 280? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 150000}], "expected": "150000", "id": "math-rate-68", "prompt": "A service handles 250 requests per second. How many requests in 10 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 1200}], "expected": "1200", "id": "math-mul-69", "prompt": "What is 40 * 30? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 6}], "expected": "6", "id": "math-pct-70", "prompt": "What is 5% of 120? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 14400}], "expected": "14400", "id": "math-rate-71", "prompt": "A service handles 120 requests per second. How many requests in 2 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 3800}], "expected": "3800", "id": "math-mul-72", "prompt": "What is 95 * 40? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 16}], "expected": "16", "id": "math-pct-73", "prompt": "What is 5% of 320? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 28800}], "expected": "28800", "id": "math-rate-74", "prompt": "A service handles 120 requests per second. How many requests in 4 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 517}], "expected": "517", "id": "math-mul-75", "prompt": "What is 47 * 11? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 28}], "expected": "28", "id": "math-pct-76", "prompt": "What is 10% of 280? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 60000}], "expected": "60000", "id": "math-rate-77", "prompt": "A service handles 250 requests per second. How many requests in 4 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 2673}], "expected": "2673", "id": "math-mul-78", "prompt": "What is 27 * 99? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 255}], "expected": "255", "id": "math-pct-79", "prompt": "What is 75% of 340? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 30000}], "expected": "30000", "id": "math-rate-80", "prompt": "A service handles 50 requests per second. How many requests in 10 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 8036}], "expected": "8036", "id": "math-mul-81", "prompt": "What is 98 * 82? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 52}], "expected": "52", "id": "math-pct-82", "prompt": "What is 20% of 260? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 240000}], "expected": "240000", "id": "math-rate-83", "prompt": "A service handles 400 requests per second. How many requests in 10 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 1728}], "expected": "1728", "id": "math-mul-84", "prompt": "What is 24 * 72? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 104}], "expected": "104", "id": "math-pct-85", "prompt": "What is 40% of 260? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 6000}], "expected": "6000", "id": "math-rate-86", "prompt": "A service handles 50 requests per second. How many requests in 2 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 703}], "expected": "703", "id": "math-mul-87", "prompt": "What is 19 * 37? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 24}], "expected": "24", "id": "math-pct-88", "prompt": "What is 20% of 120? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 12000}], "expected": "12000", "id": "math-rate-89", "prompt": "A service handles 50 requests per second. How many requests in 4 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 1479}], "expected": "1479", "id": "math-mul-90", "prompt": "What is 87 * 17? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 1}], "expected": "1", "id": "math-pct-91", "prompt": "What is 5% of 20? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 7200}], "expected": "7200", "id": "math-rate-92", "prompt": "A service handles 120 requests per second. How many requests in 1 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 5073}], "expected": "5073", "id": "math-mul-93", "prompt": "What is 57 * 89? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 3}], "expected": "3", "id": "math-pct-94", "prompt": "What is 5% of 60? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 72000}], "expected": "72000", "id": "math-rate-95", "prompt": "A service handles 120 requests per second. How many requests in 10 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 2760}], "expected": "2760", "id": "math-mul-96", "prompt": "What is 30 * 92? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 36}], "expected": "36", "id": "math-pct-97", "prompt": "What is 15% of 240? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 150000}], "expected": "150000", "id": "math-rate-98", "prompt": "A service handles 250 requests per second. How many requests in 10 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 650}], "expected": "650", "id": "math-mul-99", "prompt": "What is 26 * 25? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 240}], "expected": "240", "id": "math-pct-100", "prompt": "What is 75% of 320? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 240000}], "expected": "240000", "id": "math-rate-101", "prompt": "A service handles 400 requests per second. How many requests in 10 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 3600}], "expected": "3600", "id": "math-mul-102", "prompt": "What is 72 * 50? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 5}], "expected": "5", "id": "math-pct-103", "prompt": "What is 5% of 100? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 12000}], "expected": "12000", "id": "math-rate-104", "prompt": "A service handles 50 requests per second. How many requests in 4 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 3168}], "expected": "3168", "id": "math-mul-105", "prompt": "What is 44 * 72? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 90}], "expected": "90", "id": "math-pct-106", "prompt": "What is 75% of 120? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 6000}], "expected": "6000", "id": "math-rate-107", "prompt": "A service handles 50 requests per second. How many requests in 2 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 4446}], "expected": "4446", "id": "math-mul-108", "prompt": "What is 78 * 57? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 36}], "expected": "36", "id": "math-pct-109", "prompt": "What is 10% of 360? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 12000}], "expected": "12000", "id": "math-rate-110", "prompt": "A service handles 50 requests per second. How many requests in 4 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 2046}], "expected": "2046", "id": "math-mul-111", "prompt": "What is 93 * 22? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 72}], "expected": "72", "id": "math-pct-112", "prompt": "What is 40% of 180? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 30000}], "expected": "30000", "id": "math-rate-113", "prompt": "A service handles 250 requests per second. How many requests in 2 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 2184}], "expected": "2184", "id": "math-mul-114", "prompt": "What is 56 * 39? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 90}], "expected": "90", "id": "math-pct-115", "prompt": "What is 25% of 360? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 30000}], "expected": "30000", "id": "math-rate-116", "prompt": "A service handles 250 requests per second. How many requests in 2 minutes? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 3115}], "expected": "3115", "id": "math-mul-117", "prompt": "What is 89 * 35? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 120}], "expected": "120", "id": "math-pct-118", "prompt": "What is 75% of 160? Answer with the number only.", "task": "math"}
+{"checks": [{"kind": "numeric_close", "value": 48000}], "expected": "48000", "id": "math-rate-119", "prompt": "A service handles 400 requests per second. How many requests in 2 minutes? Answer with the number only.", "task": "math"}

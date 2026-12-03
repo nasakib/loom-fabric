@@ -259,3 +259,7 @@ scripts/_rpc_payload/
 # Lab scope with operator acknowledgement (keep local)
 config/lab-scope.json
 
+
+# Evaluation reports (compare artefacts, not source)
+reports/
+

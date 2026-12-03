@@ -34,6 +34,11 @@ def test_numeric_close_reads_the_first_number():
     assert scorers.score_case(case, "392")[0] is False
 
 
+def test_numeric_close_tolerates_thousands_separators():
+    case = Case(id="n", task="math", prompt="", checks=({"kind": "numeric_close", "value": 60000},))
+    assert scorers.score_case(case, "60,000 requests")[0] is True
+
+
 def test_python_ast_requires_the_named_function():
     case = Case(id="c", task="code", prompt="", checks=({"kind": "python_ast", "function": "add"},))
     assert scorers.score_case(case, "def add(a, b):\n    return a + b\n")[0] is True

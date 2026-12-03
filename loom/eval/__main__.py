@@ -44,7 +44,21 @@ def main(argv: list[str] | None = None) -> int:
     run_cmd.add_argument("--out", default="")
     run_cmd.add_argument("--baseline", default="", help="compare against an earlier report")
 
+    gen_cmd = sub.add_parser("generate", help="write a deterministic suite")
+    gen_cmd.add_argument("--suite", required=True)
+    gen_cmd.add_argument("--count", type=int, default=100)
+    gen_cmd.add_argument("--seed", type=int, default=7)
+    gen_cmd.add_argument("--out", required=True)
+
     args = parser.parse_args(argv)
+    if args.command == "generate":
+        from loom.eval.generate import generate, write_jsonl
+
+        rows = generate(args.suite, args.count, seed=args.seed)
+        path = write_jsonl(rows, args.out)
+        print(f"{len(rows)} cases written to {path}")
+        return 0
+
     if args.command != "run":
         parser.print_help()
         return 2

@@ -43,6 +43,41 @@ One JSON object per line. `checks` is a list; all must pass.
 An unknown check kind fails the case. A missing `checks` list defaults to
 `exact`, so a malformed suite cannot silently pass.
 
+## Generated suites
+
+Four hundred cases ship in `evals/`, generated rather than hand-written, with a
+fixed seed so every expected answer is reproducible and derived from its inputs:
+
+| Suite | Cases | Checks |
+| --- | --- | --- |
+| `math.jsonl` | 120 | multiplication, percentage, rate arithmetic |
+| `security.jsonl` | 120 | firewall allow/deny from generated CIDRs |
+| `format.jsonl` | 60 | JSON object with generated keys |
+| `instruction.jsonl` | 60 | exact token echo |
+| `code.jsonl` | 40 | Python AST plus a return-shape regex |
+
+```powershell
+python -m loom.eval generate --suite math --count 120 --out evals/math.jsonl
+```
+
+Add templates in `loom/eval/generate.py` when a real failure appears; regenerate
+with the same seed so the suite stays comparable.
+
+## Classification metrics (IDS work)
+
+`loom/eval/ids.py` scores any classifier — callable from features to label —
+against labelled traffic, and ships a deliberately weak rule baseline so a trained
+model has something to beat:
+
+```python
+from loom.eval import ids
+result = ids.run(ids.load_labelled("flows.jsonl"), ids.rule_baseline)
+# {"precision": ..., "recall": ..., "f1": ..., "tp/fp/fn/tn": ..., "errors": [...]}
+```
+
+If a model cannot beat `rule_baseline`, it has not learned anything worth shipping.
+
+
 ## Fences are stripped before scoring
 
 Models wrap code and JSON in fences even when told not to. Scoring capability

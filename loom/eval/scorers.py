@@ -61,7 +61,8 @@ def _check(kind: str, check: Check, output: str, expected: Any) -> Tuple[bool, s
         return not missing, f"missing keys {missing}"
 
     if kind == "numeric_close":
-        numbers = re.findall(r"-?\d+(?:\.\d+)?", output)
+        cleaned = (output or "").replace(",", "")
+        numbers = re.findall(r"-?\d+(?:\.\d+)?", cleaned)
         if not numbers:
             return False, "no number in output"
         target = float(check.get("value", expected))
