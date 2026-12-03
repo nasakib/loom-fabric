@@ -42,10 +42,15 @@ class DualHomedNetworkManager:
         try:
             mac_bytes = bytes.fromhex(clean_mac)
             magic_payload = b"\xff" * 6 + mac_bytes * 16
+            targets = ["255.255.255.255"]
+            worker_ip = self.settings.worker_nodes[0].ip
+            parts = worker_ip.split(".")
+            if len(parts) == 4:
+                targets.append(".".join(parts[:3] + ["255"]))
             with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
                 sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-                sock.sendto(magic_payload, ("192.168.99.255", 9))
-                sock.sendto(magic_payload, ("255.255.255.255", 9))
+                for target in targets:
+                    sock.sendto(magic_payload, (target, 9))
             logger.info(f"Dispatched WoL magic packet to MAC {mac}.")
             return True
         except Exception as e:

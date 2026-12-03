@@ -68,7 +68,10 @@ def test_cross_platform_node_discovery():
     assert snapshot.total_cluster_vram_mb >= 16384
     platforms = {n.platform_family for n in snapshot.nodes}
     assert "Windows" in platforms
-    assert "ClothOS-RISCV" in platforms
+    # RISC-V is reported only when a real device is present (see README);
+    # discovery never fabricates one.
+    assert platforms <= {"Windows", "WSL2", "macOS", "Linux", "ClothOS-RISCV"}
+    assert len(snapshot.nodes) >= 2
 
 
 def test_clothos_kernel_and_moltbook_bridge(tmp_path):

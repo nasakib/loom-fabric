@@ -18,15 +18,31 @@ import sys
 from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
-# Add universal-jit package to sys.path
-# Optional universal-jit bindings; set LOOM_UJIT_PATH to install them elsewhere.
-from loom.paths import state_path
+# Optional universal-jit bindings: LOOM_UJIT_PATH wins, then the historical
+# development checkout, then $LOOM_HOME/universal-jit.
+from loom.security import loom_home
 
-UJIT_PATH = state_path("universal-jit")
-if str(UJIT_PATH) not in sys.path and UJIT_PATH.exists():
+
+def _ujit_path() -> Optional[Path]:
+    candidates = [
+        os.environ.get("LOOM_UJIT_PATH", ""),
+        str(Path.home() / "Documents" / "universal-jit" / "bindings" / "python"),
+        str(loom_home() / "universal-jit"),
+    ]
+    for raw in candidates:
+        if raw and Path(raw).is_dir():
+            return Path(raw)
+    return None
+
+
+UJIT_PATH = _ujit_path()
+if UJIT_PATH and str(UJIT_PATH) not in sys.path:
     sys.path.insert(0, str(UJIT_PATH))
 
-import ujit
+try:
+    import ujit
+except ImportError:  # optional compiled dependency
+    ujit = None
 
 
 class ClothOSJITKernelEngine:
@@ -45,6 +61,10 @@ class ClothOSJITKernelEngine:
         return cls._instance
 
     def __init__(self):
+        if ujit is None:
+            raise RuntimeError(
+                "universal-jit bindings are not installed; set LOOM_UJIT_PATH to their directory"
+            )
         self.ctx = ujit.Context()
         self._compiled_kernels: Dict[str, Callable] = {}
         self._init_standard_clothos_kernels()

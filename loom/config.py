@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from loom import cluster_config
 from loom.security import get_master_token
 from typing import Dict, List, Optional
 from pydantic import BaseModel, Field, field_validator
@@ -137,6 +138,58 @@ class TorqueSecurityConfig(BaseModel):
     )
 
 
+def _default_head_node() -> "NodeEndpointConfig":
+    """Delegator from the cluster config; loopback when nothing is configured."""
+    config = cluster_config.load()
+    policy = config.get("routing_policy") or {}
+    name = str(policy.get("delegator_node") or "local")
+    entry = cluster_config.node(name, config) or {}
+    return NodeEndpointConfig(
+        name=str(entry.get("name") or name),
+        ip=cluster_config.host(name, config=config),
+        role="head",
+        ray_port=6379,
+        dashboard_port=8265,
+        gateway_port=8087,
+        is_local=cluster_config.is_single_node(config),
+    )
+
+
+def _default_worker_nodes() -> List["NodeEndpointConfig"]:
+    """Compute nodes from the cluster config; one loopback worker by default."""
+    config = cluster_config.load()
+    policy = config.get("routing_policy") or {}
+    delegator = str(policy.get("delegator_node") or "local")
+    workers: List["NodeEndpointConfig"] = []
+    for key, entry in (config.get("topology") or {}).items():
+        if key == delegator or not isinstance(entry, dict):
+            continue
+        workers.append(
+            NodeEndpointConfig(
+                name=str(entry.get("name") or key),
+                ip=cluster_config.host(key, config=config),
+                role=str(entry.get("role") or "worker"),
+                ray_port=6379,
+                dashboard_port=8265,
+                gateway_port=int((entry.get("ports") or {}).get("sentinel_gateway", 8087)),
+                is_local=bool(entry.get("is_local", False)),
+            )
+        )
+    if not workers:
+        workers.append(
+            NodeEndpointConfig(
+                name="local",
+                ip="127.0.0.1",
+                role="worker",
+                ray_port=6379,
+                dashboard_port=8265,
+                gateway_port=8087,
+                is_local=True,
+            )
+        )
+    return workers
+
+
 class LoomSettings(BaseModel):
     """Global configuration object unifying Loom, Stitch, and Fabric subsystems."""
 
@@ -144,29 +197,11 @@ class LoomSettings(BaseModel):
 
     cluster_name: str = Field(default="loom-connectome", description="Identifier for the distributed compute fabric.")
     head_node: NodeEndpointConfig = Field(
-        default_factory=lambda: NodeEndpointConfig(
-            name="ryzenHead",
-            ip="192.168.99.2",
-            role="head",
-            ray_port=6379,
-            dashboard_port=8265,
-            gateway_port=8087,
-            is_local=False,
-        ),
+        default_factory=_default_head_node,
         description="Ray cluster head node coordinates.",
     )
     worker_nodes: List[NodeEndpointConfig] = Field(
-        default_factory=lambda: [
-            NodeEndpointConfig(
-                name="skyTech",
-                ip="192.168.99.1",
-                role="worker",
-                ray_port=6379,
-                dashboard_port=8265,
-                gateway_port=8087,
-                is_local=True,
-            )
-        ],
+        default_factory=_default_worker_nodes,
         description="List of compute worker nodes registered in the cluster.",
     )
     memory: MemoryBudgetConfig = Field(default_factory=MemoryBudgetConfig, description="VRAM and RAM allocation guards.")
