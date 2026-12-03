@@ -36,11 +36,11 @@ class TestDesktopStartupManager(unittest.TestCase):
             startup.mkdir()
             with mock.patch.object(dsm, "get_desktop_dirs", return_value=[desktop]), \
                  mock.patch.object(dsm, "get_startup_dir", return_value=startup):
-                desktops = get_desktop_dirs()
+                desktops = dsm.get_desktop_dirs()
                 self.assertGreater(len(desktops), 0)
                 for d in desktops:
                     self.assertTrue(d.exists(), f"Desktop dir does not exist: {d}")
-                self.assertTrue(get_startup_dir().exists())
+                self.assertTrue(dsm.get_startup_dir().exists())
 
     def test_service_ports_active(self):
         # Verify the probe against a socket this test owns instead of assuming
