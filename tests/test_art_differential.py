@@ -129,6 +129,7 @@ def test_stem_svg_engine_synthesis():
     assert Path(svg_res["svg_file"]).exists()
 
 
+@pytest.mark.integration
 def test_closed_loop_evolutionary_transmutation():
     """Verifies that creative_art_engine uses the differential seed across successive creations."""
     art1 = creative_art_engine.generate_art()

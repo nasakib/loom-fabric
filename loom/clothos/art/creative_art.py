@@ -375,7 +375,9 @@ class CreativeArtEngine:
         return record
 
     def notify_user(self, art_record: Dict[str, Any]) -> None:
-        """Sends native Windows Toast Notification with sound and action tailored to the medium."""
+        """Optionally displays a Windows toast when LOOM_ENABLE_NOTIFICATIONS=1."""
+        if os.environ.get("LOOM_ENABLE_NOTIFICATIONS", "0").strip().lower() not in {"1", "true", "yes", "on"}:
+            return
         medium_icons = {
             "music": "🎵",
             "animated_video": "🎥",
