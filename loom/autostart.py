@@ -54,7 +54,7 @@ def log_file() -> Path:
 
 def read_state() -> Dict[str, Any]:
     try:
-        return json.loads(state_file().read_text(encoding="utf-8"))
+        return json.loads(state_file().read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return {}
 

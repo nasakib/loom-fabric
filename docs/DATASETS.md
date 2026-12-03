@@ -33,7 +33,7 @@ is restricted to defensive use.
 
 ## Network security corpora
 
-Admitted for testing networks you operate and for building detection:
+Admitted for testing networks you operate, and for building detection:
 
 | Source | Use | Licence state |
 | --- | --- | --- |
@@ -42,9 +42,10 @@ Admitted for testing networks you operate and for building detection:
 | `nsl-kdd` | baseline regression only | unverified (research) |
 | `adfa-ld` | host syscall anomaly detection | unverified (research) |
 
-They are labelled traffic, not attack tooling. A model trained on them learns to
-recognise and classify, which is what a defender needs; it does not learn to
-generate exploits, and it should not be asked to.
+They are labelled traffic, not attack tooling. They belong in a detector or in the
+baseline the lab harness compares against — see `docs/LAB.md` — not in the chat
+model's training mix. Teaching the assistant to write attacks is out of scope for
+this project; teaching it to recognise and classify them is not.
 
 ## Workflow
 

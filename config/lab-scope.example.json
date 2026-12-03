@@ -1,0 +1,7 @@
+{
+  "_comment": "Copy to config/lab-scope.json and edit. acknowledged_by is required; public ranges need allow_public=true and a contract.",
+  "name": "home-lab",
+  "cidrs": ["192.168.99.0/24"],
+  "acknowledged_by": "",
+  "allow_public": false
+}

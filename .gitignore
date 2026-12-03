@@ -255,3 +255,7 @@ loom/artifacts/
 
 # Local RPC payload (binaries, not source)
 scripts/_rpc_payload/
+
+# Lab scope with operator acknowledgement (keep local)
+config/lab-scope.json
+

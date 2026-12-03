@@ -62,7 +62,7 @@ def load() -> Dict[str, Any]:
     for candidate in config_candidates():
         try:
             if candidate.is_file():
-                data = json.loads(candidate.read_text(encoding="utf-8"))
+                data = json.loads(candidate.read_text(encoding="utf-8-sig"))
                 if isinstance(data, dict):
                     return data
         except (OSError, ValueError):
