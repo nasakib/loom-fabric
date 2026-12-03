@@ -1167,6 +1167,7 @@ def test_heterogeneous_hardware_and_all_gpus(agent_engine):
 
 
 
+@pytest.mark.integration
 def test_terminal_task_execution(agent_engine, workspace_root):
 
     """Verify full-spectrum terminal and shell task execution capabilities."""
