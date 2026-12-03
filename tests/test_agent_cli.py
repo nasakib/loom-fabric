@@ -760,6 +760,7 @@ def test_idle_art_and_closed_loop_learning_feedback(agent_engine):
 
 
 
+@pytest.mark.integration
 def test_autonomous_task_delegator(agent_engine):
 
     # 1. Test Task Delegation tool

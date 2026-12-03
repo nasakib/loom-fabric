@@ -55,6 +55,7 @@ import httpx
 import numpy as np
 
 from loom.security import get_master_token
+from loom import cluster_config
 
 # ClothOS Core Subsystems
 from loom.clothos.hal import get_hal
@@ -103,7 +104,7 @@ logger = logging.getLogger("clothos.unified_autonomous_engine")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [ClothOS Engine]: %(message)s")
 
 WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
-PEER_IP = "192.168.99.2"
+PEER_IP = cluster_config.host("node2")
 TOKEN = get_master_token()
 
 

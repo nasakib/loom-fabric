@@ -53,7 +53,9 @@ logger = logging.getLogger("continuous_worker")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [ContinuousWorker]: %(message)s")
 
 TOKEN = get_master_token()
-PEER_IP = "192.168.99.2"
+from loom import cluster_config
+
+PEER_IP = cluster_config.host("node2")
 
 
 class ContinuousComputeWorker:
