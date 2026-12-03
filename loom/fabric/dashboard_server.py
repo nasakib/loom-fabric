@@ -3384,8 +3384,6 @@ def serve_screensaver_ui() -> HTMLResponse:
     candidate_paths = [
         Path(__file__).parent / "screensaver.html",
         Path(__file__).resolve().parents[2] / "apps" / "loom-screensaver" / "screensaver.html",
-        Path(r"c:\Users\natsa\Documents\loom-fabric\loom\fabric\screensaver.html"),
-        Path(r"c:\Users\natsa\Documents\loom-fabric\apps\loom-screensaver\screensaver.html"),
     ]
     for cp in candidate_paths:
         if cp.exists():
@@ -3909,8 +3907,9 @@ def serve_visual_interpretation_ui() -> HTMLResponse:
     if visual_path.exists():
         content = visual_path.read_text(encoding="utf-8")
         return HTMLResponse(content=content)
-    artifact_path = Path(r"C:\Users\natsa\.gemini\antigravity\brain\125a7ebb-99f8-43da-b690-954ac4ca85ca\visual_dashboard.html")
-    if artifact_path.exists():
+    override = os.environ.get("LOOM_VISUAL_DASHBOARD", "").strip()
+    artifact_path = Path(override) if override else None
+    if artifact_path and artifact_path.exists():
         content = artifact_path.read_text(encoding="utf-8")
         return HTMLResponse(content=content)
     return HTMLResponse(content="<h1>Visual Dashboard not found</h1>", status_code=404)

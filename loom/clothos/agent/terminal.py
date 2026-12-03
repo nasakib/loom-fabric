@@ -1339,7 +1339,7 @@ def clothos_monitors(sub_cmd: Optional[str] = None):
 
     if sub in ["gui", "open", "web", "matrix"]:
 
-        gui_path = Path("C:/Users/natsa/Documents/loom-fabric/guis/desktop-hud/monitors.html")
+        gui_path = Path(__file__).resolve().parents[3] / "guis" / "desktop-hud" / "monitors.html"
 
         if gui_path.exists():
 

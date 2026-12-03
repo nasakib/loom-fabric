@@ -220,7 +220,7 @@ class ContinuousComputeWorker:
             with httpx.Client(timeout=3.0) as client:
                 resp = client.get(
                     f"http://{PEER_IP}:5555/api/admin/fs/read",
-                    params={"path": "C:/Users/natsa/.loom/continuous_worker_state.json"},
+                    params={"path": str(Path.home() / ".loom" / "continuous_worker_state.json")},
                     headers={"X-Fabric-Token": TOKEN},
                 )
                 if resp.status_code == 200:

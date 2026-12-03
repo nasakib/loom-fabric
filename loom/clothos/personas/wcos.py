@@ -68,7 +68,7 @@ class WCOS:
 
     @staticmethod
     def path_to_clothos(win_path: str) -> str:
-        """Converts a Windows path (e.g. C:\\Users\\natsa) to ClothOS POSIX path (/mnt/c/Users/natsa)."""
+        """Converts a Windows path (e.g. C:\\Users\\<user>) to ClothOS POSIX path (/mnt/c/Users/<user>)."""
         clean = os.path.normpath(win_path)
         if len(clean) >= 2 and clean[1] == ":":
             drive = clean[0].lower()
@@ -78,7 +78,7 @@ class WCOS:
 
     @staticmethod
     def path_to_windows(clothos_path: str) -> str:
-        """Converts a ClothOS POSIX path (/mnt/c/Users/natsa) to Windows path (C:\\Users\\natsa)."""
+        """Converts a ClothOS POSIX path (/mnt/c/Users/<user>) to Windows path (C:\\Users\\<user>)."""
         norm = os.path.normpath(clothos_path).replace("\\", "/")
         parts = [p for p in norm.split("/") if p]
         if len(parts) >= 2 and parts[0] == "mnt":

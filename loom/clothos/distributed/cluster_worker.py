@@ -239,7 +239,7 @@ class ClothOSClusterWorker:
 
                 @ray.remote(num_gpus=1)
                 def remote_sync_directive(text):
-                    target = Path(r"C:\Users\natsa\Documents\loom-fabric\clothos_root\etc\clothos\master_directive.json")
+                    target = Path(__file__).resolve().parents[3] / "clothos_root" / "etc" / "clothos" / "master_directive.json"
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_text(text, encoding="utf-8")
                     return len(text)
@@ -255,7 +255,7 @@ class ClothOSClusterWorker:
 
                     @ray.remote(num_gpus=1)
                     def remote_sync_module(name, data):
-                        p = Path(r"C:\Users\natsa\Documents\loom-fabric\loom\clothos") / name
+                        p = Path(__file__).resolve().parents[1] / name
                         p.parent.mkdir(parents=True, exist_ok=True)
                         p.write_text(data, encoding="utf-8")
                         return len(data)

@@ -19,7 +19,7 @@ from loom.tools.crystallized_memory import CrystallizedMemoryVault
 
 logger = logging.getLogger("loom.si.distiller")
 
-VAULT_DIR = Path(r"C:\Users\natsa\Documents\loom-fabric\sovereign_vault")
+VAULT_DIR = Path(__file__).resolve().parents[2] / "sovereign_vault"
 KNOWLEDGE_FILE = VAULT_DIR / "sovereign_curriculum.jsonl"
 
 

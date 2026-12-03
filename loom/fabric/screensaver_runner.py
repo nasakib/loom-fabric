@@ -39,7 +39,7 @@ def get_inline_screensaver_html() -> str:
     candidates = [
         Path(__file__).parent / "screensaver.html",
         Path(__file__).resolve().parents[2] / "apps" / "loom-screensaver" / "screensaver.html",
-        Path(r"c:\Users\natsa\Documents\loom-fabric\loom\fabric\screensaver.html"),
+        Path(__file__).parent / "screensaver.html",
     ]
     for c in candidates:
         if c.exists():

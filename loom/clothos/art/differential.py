@@ -58,7 +58,6 @@ GALLERY_DIR.mkdir(parents=True, exist_ok=True)
 
 # FreeCAD CLI discovery
 DEFAULT_FREECAD_PATHS = [
-    r"C:\Users\natsa\AppData\Local\Programs\FreeCAD 1.1\FreeCAD_1.1.3-Windows-x86_64-py311\bin\freecadcmd.exe",
     r"C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe",
     r"C:\Program Files\FreeCAD 0.21\bin\freecadcmd.exe",
     r"C:\Program Files\FreeCAD 0.20\bin\freecadcmd.exe",

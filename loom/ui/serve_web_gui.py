@@ -9,7 +9,9 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 def serve(port=8087):
-    dist_dir = os.path.abspath(r"c:\Users\natsa\Documents\loom-fabric\apps\loom-react-native\dist")
+    from loom.paths import repo_root
+
+    dist_dir = str(repo_root() / "apps" / "loom-react-native" / "dist")
     if not os.path.isdir(dist_dir):
         print(f"Error: Directory not found: {dist_dir}")
         sys.exit(1)

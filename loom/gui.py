@@ -421,7 +421,7 @@ class CrossPlatformClusterController:
 
         # 5. Ray Head (:6379 / :8265) on Ryzen 7 Head Node (192.168.99.2)
         if self.self_ip == "192.168.99.2" and not self.is_port_open("127.0.0.1", 6379) and self._can_spawn_port(6379, force=force, cooldown=45.0):
-            ray_exe = Path(r"C:\Users\natsa\AppData\Local\Programs\Python\Python312\Scripts\ray.exe")
+            ray_exe = Path(sys.executable).parent / "ray.exe"
             if not ray_exe.exists():
                 found_ray = shutil.which("ray")
                 ray_exe = Path(found_ray) if found_ray else ray_exe
@@ -491,7 +491,7 @@ class CrossPlatformClusterController:
         try:
             payload = json.dumps({
                 "command": py_cmd,
-                "cwd": r"C:\Users\natsa\Documents\loom-fabric",
+                "cwd": str(Path(__file__).resolve().parents[1]),
                 "approval_id": "auto",
                 "timeout_sec": 12,
             }).encode("utf-8")
@@ -518,7 +518,7 @@ class CrossPlatformClusterController:
                 f"ctrl = CrossPlatformClusterController(); {method_call}"
             )
             b64 = base64.b64encode(code.encode("utf-8")).decode("ascii")
-            py_exe = "C:/Users/natsa/AppData/Local/Programs/Python/Python312/python.exe"
+            py_exe = sys.executable
             ray_payload = json.dumps({
                 "entrypoint": f'{py_exe} -c "import base64; exec(base64.b64decode(\'{b64}\').decode(\'utf-8\'))"',
             }).encode("utf-8")

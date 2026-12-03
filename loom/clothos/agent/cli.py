@@ -11013,7 +11013,7 @@ class ClothOSAgentREPL:
 
         console.print("\n[bold #00ff7f]✦ Initiating ClothOS Cluster-Wide Code & Config Synchronization...[/bold #00ff7f]\n")
 
-        base_dir = Path("C:/Users/natsa/Documents/loom-fabric")
+        base_dir = Path(__file__).resolve().parents[3]
 
         core_files = sorted([f"loom/clothos/{f.name}" for f in (base_dir / "loom" / "clothos").glob("*.py")])
 
@@ -11087,7 +11087,7 @@ class ClothOSAgentREPL:
 
                         form_data = urllib.parse.urlencode({
 
-                            "path": f"C:/Users/natsa/Documents/loom-fabric/{rel_path}",
+                            "path": str(Path(__file__).resolve().parents[3] / rel_path),
 
                             "content": content
 

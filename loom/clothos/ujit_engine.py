@@ -19,7 +19,10 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Optional
 
 # Add universal-jit package to sys.path
-UJIT_PATH = Path("c:/Users/natsa/Documents/universal-jit/bindings/python").resolve()
+# Optional universal-jit bindings; set LOOM_UJIT_PATH to install them elsewhere.
+from loom.paths import state_path
+
+UJIT_PATH = state_path("universal-jit")
 if str(UJIT_PATH) not in sys.path and UJIT_PATH.exists():
     sys.path.insert(0, str(UJIT_PATH))
 

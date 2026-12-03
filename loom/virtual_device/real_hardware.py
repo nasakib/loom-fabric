@@ -42,7 +42,7 @@ class RealClusterBridge:
     def __init__(self, ray_head_ip: str = "192.168.99.2", ray_dash_port: int = 8265):
         self.ray_head_ip = ray_head_ip
         self.ray_dash_port = ray_dash_port
-        self.python_312_bin = r"C:\Users\natsa\Documents\fabric-core\.fabric-env\Scripts\python.exe"
+        self.python_312_bin = sys.executable
 
     def probe_local_gpu(self) -> RealDeviceStats:
         """Queries real physical NVIDIA RTX 3060 via nvidia-smi."""
