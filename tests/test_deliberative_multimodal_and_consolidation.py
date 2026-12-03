@@ -1,4 +1,4 @@
-"""
+﻿"""
 Comprehensive End-to-End Verification Suite:
 - Rolling Trajectory Summarization in Gonzalez Pruning (`prune_messages_gonzalez`)
 - Deliberative Planning, Novelty Gate & Non-Collapsing Creation
@@ -258,7 +258,7 @@ def test_distillation_appends_without_overwrite_and_consolidator_deduplicates(tm
 
 
 def test_dashboard_universal_analyze_and_simplex_endpoints(tmp_path: Path):
-    client = TestClient(app)
+    client = TestClient(app, client=("127.0.0.1", 50000))
 
     r_simp = client.get("/api/simplex/status")
     assert r_simp.status_code == 200
@@ -298,7 +298,7 @@ def test_prompt_multimedia_inference_cli_and_api(tmp_path: Path):
     assert Path(tmp_path / res["png_file"]).exists()
 
     # Dashboard auto-inferring prompt API
-    client = TestClient(app)
+    client = TestClient(app, client=("127.0.0.1", 50000))
     api_res = client.post("/api/media/generate", json={"medium": "auto", "prompt": "compose a short 432Hz melody"})
     assert api_res.status_code == 200
     body = api_res.json()

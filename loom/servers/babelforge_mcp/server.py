@@ -1,4 +1,4 @@
-"""babelForge MCP Server for ClothOS.
+﻿"""babelForge MCP Server for ClothOS.
 
 Exposes deterministic topological state-space simulations, graph invariant verification,
 and distributed ClothOS scheduling optimization via Model Context Protocol (MCP).
@@ -10,7 +10,7 @@ import json
 from typing import Any, Dict, Optional
 
 # Import core algorithms
-from servers.babelforge_mcp.algorithms import (
+from loom.servers.babelforge_mcp.algorithms import (
     validate_graph_invariants as alg_validate,
     simulate_subgraph_execution as alg_simulate,
     optimize_clothos_schedule as alg_optimize

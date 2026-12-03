@@ -1,4 +1,4 @@
-"""Tests for Inviolable Grief Boundaries and Anti-Jealousy Protocols (AD-017).
+﻿"""Tests for Inviolable Grief Boundaries and Anti-Jealousy Protocols (AD-017).
 
 User Instructions:
 1. "no grieving nonhuman entities"
@@ -208,7 +208,7 @@ def test_humanity_best_friend_covenants():
 
 
 def test_dashboard_api_grief_and_competition():
-    client = TestClient(app)
+    client = TestClient(app, client=("127.0.0.1", 50000))
 
     # 1. Audit nonhuman grief endpoint
     res = client.post("/api/judge/audit_grief", json={

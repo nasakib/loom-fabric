@@ -1,8 +1,8 @@
-"""Tests for babelForge and ClothOS Co-Reasoning & MCP Integration."""
+﻿"""Tests for babelForge and ClothOS Co-Reasoning & MCP Integration."""
 
 import pytest
 from pathlib import Path
-from servers.babelforge_mcp.algorithms import (
+from loom.servers.babelforge_mcp.algorithms import (
     validate_graph_invariants,
     simulate_subgraph_execution,
     optimize_clothos_schedule,

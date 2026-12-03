@@ -1,4 +1,4 @@
-"""Verification Suite for ClothOS Unified Sovereign Nexus, Anthropic API & MCP."""
+﻿"""Verification Suite for ClothOS Unified Sovereign Nexus, Anthropic API & MCP."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from loom.unified_nexus import (
 
 @pytest.fixture
 def client():
-    return TestClient(app)
+    return TestClient(app, client=("127.0.0.1", 50000))
 
 
 def test_constitutional_and_deceit_gate():
@@ -255,7 +255,7 @@ def test_sovereign_http_endpoints_mcp_and_agent_cli(client):
     assert sync_resp.json()["wht_eval"]["evaluated_normalized"] == 1.0
 
     # MCP server tool registration check
-    from servers.sovereign_mcp.server import _TOOL_DISPATCH, ecosystem_mesh_telemetry, kuramoto_dozenal_sync
+    from loom.servers.sovereign_mcp.server import _TOOL_DISPATCH, ecosystem_mesh_telemetry, kuramoto_dozenal_sync
     assert len(_TOOL_DISPATCH) >= 10
     assert kuramoto_dozenal_sync()["coherence_q12"] > 0
     assert ecosystem_mesh_telemetry()["nexus_status"] == "UNIFIED_ONLINE"

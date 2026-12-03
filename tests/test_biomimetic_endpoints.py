@@ -1,9 +1,9 @@
-# Tests for Biomimetic Drive FastAPI Endpoints in loom/fabric/dashboard_server.py
+﻿# Tests for Biomimetic Drive FastAPI Endpoints in loom/fabric/dashboard_server.py
 import pytest
 from fastapi.testclient import TestClient
 from loom.fabric.dashboard_server import app
 
-client = TestClient(app)
+client = TestClient(app, client=("127.0.0.1", 50000))
 
 def test_biomimetic_state_endpoint():
     res = client.get("/api/neuro/biomimetic/state")

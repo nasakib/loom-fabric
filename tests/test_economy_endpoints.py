@@ -1,4 +1,4 @@
-"""Tests for Dashboard REST APIs for the Economy of Resource Allocation and Automated Legal Entity Fiduciary Governance (`loom/fabric/dashboard_server.py`)."""
+﻿"""Tests for Dashboard REST APIs for the Economy of Resource Allocation and Automated Legal Entity Fiduciary Governance (`loom/fabric/dashboard_server.py`)."""
 
 from fastapi.testclient import TestClient
 import pytest
@@ -7,7 +7,7 @@ from loom.fabric.dashboard_server import app
 
 @pytest.fixture
 def client():
-    return TestClient(app)
+    return TestClient(app, client=("127.0.0.1", 50000))
 
 
 def test_api_economy_state(client):

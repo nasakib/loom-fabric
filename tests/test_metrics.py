@@ -1,4 +1,4 @@
-"""OpenMetrics output and request accounting."""
+﻿"""OpenMetrics output and request accounting."""
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -25,7 +25,7 @@ def test_middleware_counts_requests_and_latency():
     def ok():
         return {"ok": True}
 
-    client = TestClient(app)
+    client = TestClient(app, client=("127.0.0.1", 50000))
     assert client.get("/ok").status_code == 200
     text = metrics.render()
     assert "loom_fabric_requests_total 1" in text

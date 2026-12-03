@@ -100,7 +100,7 @@ def in_process_gateway():
         from loom.fabric.dashboard_server import app  # type: ignore
     except Exception as e:  # pragma: no cover
         pytest.skip(f"in-process gateway requires fastapi: {e}")
-    return TestClient(app)
+    return TestClient(app, client=("127.0.0.1", 50000))
 
 
 # ---------------------------------------------------------------------------

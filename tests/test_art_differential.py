@@ -1,4 +1,4 @@
-"""
+﻿"""
 Unit and Integration Tests for STEM Art Differential Signal Engine & CAD/SVG Synthesizers
 (`tests/test_art_differential.py`).
 """
@@ -25,7 +25,7 @@ from loom.fabric.dashboard_server import app
 
 @pytest.fixture
 def test_client():
-    return TestClient(app)
+    return TestClient(app, client=("127.0.0.1", 50000))
 
 
 def test_art_signal_analyzer_text():

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Najmos Sakib. All rights reserved.
+﻿# Copyright (c) 2026 Najmos Sakib. All rights reserved.
 # Proprietary and confidential. Commercial distribution prohibited.
 """
 Comprehensive Unit & Integration Test Suite for:
@@ -263,7 +263,7 @@ class TestDashboardServerEndpoints:
     @pytest.fixture(scope="class")
     def client(self):
         from loom.fabric.dashboard_server import app
-        return TestClient(app)
+        return TestClient(app, client=("127.0.0.1", 50000))
 
     def test_occipital_api(self, client):
         res = client.get("/api/neuro/occipital/stream")

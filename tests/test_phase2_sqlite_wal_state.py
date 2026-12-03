@@ -1,4 +1,4 @@
-"""Phase 2 verification: Atomic SQLite WAL state store & concurrency hardening."""
+﻿"""Phase 2 verification: Atomic SQLite WAL state store & concurrency hardening."""
 
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def test_gas_ledger_and_fiber_lease_persist_to_sqlite_wal(tmp_path: Path, monkey
 def test_fastapi_state_endpoints():
     from loom.fabric.dashboard_server import app
 
-    client = TestClient(app)
+    client = TestClient(app, client=("127.0.0.1", 50000))
     r_wal = client.get("/api/state/wal_status")
     assert r_wal.status_code == 200
     assert r_wal.json()["journal_mode"] == "WAL"

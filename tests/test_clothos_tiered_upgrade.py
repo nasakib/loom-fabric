@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Najmos Sakib / VectorCore Holdings, LLC.
+﻿# Copyright (c) 2026 Najmos Sakib / VectorCore Holdings, LLC.
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Comprehensive Verification Suite for ClothOS Tiered Upgrade (P1-P3, Tiers 1-3).
@@ -339,7 +339,7 @@ def test_seamless_gateway_specialized_dispatch():
 
 
 def test_vfs_vs_spa_route_isolation():
-    client = TestClient(app)
+    client = TestClient(app, client=("127.0.0.1", 50000))
 
     # 1. API request (Accept: application/json) -> returns JSON telemetry
     r_json = client.get("/v1/fabric/modem/status", headers={"Accept": "application/json"})

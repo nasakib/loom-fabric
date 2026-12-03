@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Najmos Sakib / VectorCore Holdings, LLC.
+﻿# Copyright (c) 2026 Najmos Sakib / VectorCore Holdings, LLC.
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """
 ClothOS Unified Sovereign Nexus (`loom/unified_nexus.py`).
@@ -51,7 +51,7 @@ from loom.tools.epistemic_grounding import EpistemicRigorGauge
 from loom.tools.fiduciary_guard import FiduciaryMandateGuard
 from loom.tools.ratchet import RatchetEngine
 from loom.torque.scrubber import RehydrationVault, TorqueScrubber
-from servers.babelforge_mcp.algorithms import (
+from loom.servers.babelforge_mcp.algorithms import (
     optimize_clothos_schedule,
     simulate_subgraph_execution,
     validate_graph_invariants,

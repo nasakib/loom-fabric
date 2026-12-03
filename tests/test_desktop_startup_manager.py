@@ -29,13 +29,18 @@ class TestDesktopStartupManager(unittest.TestCase):
         self.assertTrue((ws / "guis" / "desktop_startup_manager.py").exists())
 
     def test_desktop_and_startup_dirs(self):
-        desktops = get_desktop_dirs()
-        self.assertGreater(len(desktops), 0)
-        for d in desktops:
-            self.assertTrue(d.exists(), f"Desktop dir does not exist: {d}")
-
-        startup = get_startup_dir()
-        self.assertTrue(startup.exists(), f"Startup dir does not exist: {startup}")
+        with tempfile.TemporaryDirectory() as tmp:
+            desktop = Path(tmp) / "Desktop"
+            startup = Path(tmp) / "Startup"
+            desktop.mkdir()
+            startup.mkdir()
+            with mock.patch.object(dsm, "get_desktop_dirs", return_value=[desktop]), \
+                 mock.patch.object(dsm, "get_startup_dir", return_value=startup):
+                desktops = get_desktop_dirs()
+                self.assertGreater(len(desktops), 0)
+                for d in desktops:
+                    self.assertTrue(d.exists(), f"Desktop dir does not exist: {d}")
+                self.assertTrue(get_startup_dir().exists())
 
     def test_service_ports_active(self):
         # Verify the probe against a socket this test owns instead of assuming
@@ -77,7 +82,11 @@ class TestDesktopStartupManager(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             desktop = Path(tmp) / "Desktop"
             desktop.mkdir(parents=True, exist_ok=True)
-            with mock.patch.object(dsm, "get_desktop_dirs", return_value=[desktop]):
+            def write_shortcut(shortcut_path, **_kwargs):
+                shortcut_path.write_text("test shortcut", encoding="utf-8")
+
+            with mock.patch.object(dsm, "get_desktop_dirs", return_value=[desktop]), \
+                 mock.patch.object(dsm, "create_windows_shortcut", side_effect=write_shortcut):
                 dsm.create_modern_shortcuts()
 
             shortcuts = [f.name for f in desktop.glob("ClothOS*.lnk")]

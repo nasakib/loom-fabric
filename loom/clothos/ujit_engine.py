@@ -133,5 +133,14 @@ class ClothOSJITKernelEngine:
         return {k: "Native x86-64 Machine Code" for k in self._compiled_kernels.keys()}
 
 
-# Global singleton instance
-clothos_jit = ClothOSJITKernelEngine.get_instance()
+class _UnavailableJIT:
+    """Lazy placeholder that keeps optional JIT bindings out of import time."""
+
+    def __getattr__(self, name: str):
+        raise RuntimeError(
+            "universal-jit bindings are not installed; set LOOM_UJIT_PATH to their directory"
+        )
+
+
+# Global singleton instance, created only when the optional bindings exist.
+clothos_jit = ClothOSJITKernelEngine.get_instance() if ujit is not None else _UnavailableJIT()

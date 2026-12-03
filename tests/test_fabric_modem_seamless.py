@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Najmos Sakib / VectorCore Holdings, LLC.
+﻿# Copyright (c) 2026 Najmos Sakib / VectorCore Holdings, LLC.
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """
 Automated Verification Suite for the Loom Fabric Modem & Seamless Mesh Router.
@@ -138,7 +138,7 @@ def test_seamless_offline_fallback():
 
 
 def test_fastapi_modem_endpoints():
-    client = TestClient(app)
+    client = TestClient(app, client=("127.0.0.1", 50000))
 
     # 1. GET /v1/fabric/modem/status
     r_status = client.get("/v1/fabric/modem/status")

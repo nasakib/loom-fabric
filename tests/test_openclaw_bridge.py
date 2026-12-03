@@ -1,4 +1,4 @@
-"""
+﻿"""
 Test Suite: OpenClaw API Bridge (`loom/gateway/openclaw_bridge.py`).
 
 Tests:
@@ -18,7 +18,7 @@ from loom.gateway.app import app
 
 @pytest.fixture
 def client():
-    return TestClient(app)
+    return TestClient(app, client=("127.0.0.1", 50000))
 
 
 def test_openclaw_dispatch_scrubbed_payload(client):

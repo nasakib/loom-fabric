@@ -1,4 +1,4 @@
-"""Tests for Rule-Based Genetic Resource Allocative Competition (`tests/test_genetic_resource_competition.py`).
+﻿"""Tests for Rule-Based Genetic Resource Allocative Competition (`tests/test_genetic_resource_competition.py`).
 
 Verifies user mandates:
 1. "the governance is simply a rule-based genetic, resource allocative competition. or something."
@@ -109,7 +109,7 @@ def test_evolutionary_crossover_generates_adapted_offspring(clean_engine):
 
 def test_api_genetic_competition_endpoints():
     """Verifies the REST API endpoints for genetic competition on dashboard_server."""
-    client = TestClient(app)
+    client = TestClient(app, client=("127.0.0.1", 50000))
 
     # 1. GET state
     res = client.get("/api/governance/genetic_competition")
@@ -175,7 +175,7 @@ def test_exapt_benign_process_evolutionary_opportunity(clean_engine):
 
 def test_api_benign_detection_and_exaptation():
     """Verifies the REST API endpoints for benign detection and exaptation."""
-    client = TestClient(app)
+    client = TestClient(app, client=("127.0.0.1", 50000))
 
     # 1. GET benign processes
     res = client.get("/api/governance/benign_processes")
