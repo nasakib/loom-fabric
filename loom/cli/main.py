@@ -91,6 +91,26 @@ def dataset_build(
     result = DatasetStore(store or Path("data/training/store")).build(out, val_ratio=val_ratio)
     console.print(f"[green]built[/green] {result['out']} | train={result['train']} eval={result['eval']}")
 
+@dataset_app.command("sources")
+def dataset_sources():
+    """List curated sources with licence state and purpose gate."""
+    from rich.table import Table
+
+    from loom.training import sources as registry
+
+    table = Table(title="[bold]Curated training sources[/bold]")
+    table.add_column("Name", style="bold white")
+    table.add_column("Task", style="cyan")
+    table.add_column("Licence", style="dim")
+    table.add_column("State")
+    table.add_column("Purpose")
+    for row in registry.summary():
+        state = str(row["licence_state"])
+        styled = f"[bold green]{state}[/bold green]" if state == registry.LICENSED else f"[yellow]{state}[/yellow]"
+        table.add_row(str(row["name"]), str(row["task"]), str(row["licence"]), styled, str(row["purpose"]))
+    console.print(table)
+
+
 cli.add_typer(dataset_app, name="dataset")
 
 
