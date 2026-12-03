@@ -427,13 +427,13 @@ class ClothOSCompleter(Completer):
 
             nodes = {
 
-                "node1": "skyTech Dual-GPU Worker (192.168.99.1)",
+                "node1": "Worker node",
 
-                "skytech": "skyTech Dual-GPU Worker (192.168.99.1)",
+                "skytech": "Worker node",
 
-                "node2": "Ryzen 7 7730U Decider / Local (192.168.99.2)",
+                "node2": "Head node",
 
-                "ryzen7": "Ryzen 7 7730U Decider / Local (192.168.99.2)",
+                "ryzen7": "Head node",
 
                 "node3": "Brother's PC (Stealth Sentry Node)",
 
@@ -1157,7 +1157,7 @@ def clothos_sysinfo():
 
 
 
-    cpu_info = "AMD Ryzen 7 7730U (8c/16t)" if "ryzen" in host.lower() or host == "WIN-7CMAQLVP8MV" else "Host CPU"
+    cpu_info = "AMD Ryzen 7 7730U (8c/16t)" if "ryzen" in host.lower() else "Host CPU"
 
     ram_info = f"{psutil.virtual_memory().total // (1024**3)} GB Total" if HAS_PSUTIL else "32 GB"
 
@@ -1201,7 +1201,7 @@ def clothos_sysinfo():
 
         f"[bold cyan]Memory:[/bold cyan] {ram_info}\n"
 
-        f"[bold cyan]Cluster Mesh:[/bold cyan] Node 1 (skyTech Dual-GPU) ⟵2.5GbE⟶ Node 2\n"
+        f"[bold cyan]Cluster mesh:[/bold cyan] worker ⟵2.5GbE⟶ head\n"
 
         f"[bold cyan]Mesh GPUs:[/bold cyan] NVIDIA RTX 3060 (12GB) + AMD RX 580 (8GB)\n"
 
@@ -1363,7 +1363,7 @@ def clothos_monitors(sub_cmd: Optional[str] = None):
 
             from loom.clothos.input_bridge import send_hotkey
 
-            console.print("[bold cyan]⚡ Switching Focus ➔ Node 1 (skyTech Dual-GPU Desktop)[/bold cyan]")
+            console.print("[bold cyan]⚡ Switching focus ➔ worker node[/bold cyan]")
 
             send_hotkey(["ctrl", "alt", "f1"])
 
@@ -1403,13 +1403,13 @@ def clothos_monitors(sub_cmd: Optional[str] = None):
 
         "[bold cyan]💻 NODE 2 (Laptop Display)[/bold cyan]\n"
 
-        "[dim]Host: WIN-7CMAQLVP8MV[/dim]\n\n"
+        "[dim]Host: head node[/dim]\n\n"
 
         "📐 [bold white]1280 × 720[/bold white] (Primary)\n"
 
         "🎮 AMD Radeon 7730U APU\n"
 
-        "🌐 192.168.99.2 (Decider)\n\n"
+        "🌐 decider\n\n"
 
         "📍 [bold green]ACTIVE LOCAL HEAD[/bold green]\n"
 
@@ -1445,13 +1445,13 @@ def clothos_monitors(sub_cmd: Optional[str] = None):
 
         "[bold green]🖥️ NODE 1 (Gaming Display 1)[/bold green]\n"
 
-        "[dim]Host: skyTech Worker[/dim]\n\n"
+        "[dim]Host: worker node[/dim]\n\n"
 
         "📐 [bold white]1920 × 1080[/bold white] (FHD)\n"
 
         "🎮 NVIDIA RTX 3060 (12GB)\n"
 
-        "🌐 192.168.99.1 (2.5GbE)\n\n"
+        "🌐 worker (2.5GbE)\n\n"
 
         "🧠 70B & 32B VRAM Resident\n"
 
@@ -1487,13 +1487,13 @@ def clothos_monitors(sub_cmd: Optional[str] = None):
 
         "[bold green]🖥️ NODE 1 (Aux Display 2)[/bold green]\n"
 
-        "[dim]Host: skyTech Auxiliary[/dim]\n\n"
+        "[dim]Host: auxiliary node[/dim]\n\n"
 
         "📐 [bold white]1536 × 864[/bold white] (Aux)\n"
 
         "🎮 AMD RX 580 (8GB)\n"
 
-        "🌐 192.168.99.1 (Secondary)\n\n"
+        "🌐 worker (secondary)\n\n"
 
         "📊 Telemetry & HUD Monitor\n"
 

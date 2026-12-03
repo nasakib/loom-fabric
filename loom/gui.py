@@ -3,7 +3,7 @@ LOOM FABRIC COMMAND CENTER — Sovereign Heterogeneous Compute & Zero-Trust Orch
 
 All-in-One Cross-Platform Application (Windows, macOS, Linux) for Single-Node & Dual-Machine Clusters:
 - MASTER CLUSTER BAR: 1-Click Start All, Stop & Sanitize Ports, Restart Both Machines, Stop Both Machines, and Open Gateway in Separate Terminal Window.
-- THE WEAVE: Physical Cluster Hardware Topology, Live Dual-Node Port Matrix & Service Orchestration Log (skyTech 192.168.99.1 + Ryzen Head 192.168.99.2).
+- THE WEAVE: physical cluster hardware topology, live port matrix and service orchestration log.
 - THE SHUTTLE: Multi-Model Inference Dispatcher, Layer Sharding Telemetry & SSE Streaming Console.
 - TORQUE VAULT: Sovereign Zero-Trust IP/PII De-identification, Rehydration Mapping & Cloud Arbitrage Audit.
 - THE SPOOL: Preset Model Registry, Quantization Footprints & Memory Budgets.
@@ -39,6 +39,7 @@ import urllib.request
 import urllib.error
 
 from loom.security import get_master_token
+from loom import cluster_config
 
 # Botanical Meadow & Floral Breeze Palette with Royal Purple Accents
 CLR_OBSIDIAN = "#07120a"      # Deep Forest Night Canvas
@@ -70,8 +71,8 @@ class CrossPlatformClusterController:
         self.sys_name = platform.system().lower()  # 'windows', 'darwin', 'linux'
         self.hostname = socket.gethostname()
         self.is_skytech = "skytech" in self.hostname.lower()
-        self.self_ip = "192.168.99.1" if self.is_skytech else "192.168.99.2"
-        self.peer_ip = "192.168.99.2" if self.is_skytech else "192.168.99.1"
+        self.self_ip = cluster_config.host("node1" if self.is_skytech else "node2")
+        self.peer_ip = cluster_config.host("node2" if self.is_skytech else "node1")
         self.loom_dir = Path(__file__).resolve().parent.parent
         self.stitch_dir = self._resolve_stitch_dir()
         self.log_callback = log_callback
@@ -419,8 +420,8 @@ class CrossPlatformClusterController:
                     log_name="openclaw.log",
                 )
 
-        # 5. Ray Head (:6379 / :8265) on Ryzen 7 Head Node (192.168.99.2)
-        if self.self_ip == "192.168.99.2" and not self.is_port_open("127.0.0.1", 6379) and self._can_spawn_port(6379, force=force, cooldown=45.0):
+        # 5. Ray head (:6379 / :8265) on the configured head node
+        if self.self_ip == cluster_config.host("node2") and not self.is_port_open("127.0.0.1", 6379) and self._can_spawn_port(6379, force=force, cooldown=45.0):
             ray_exe = Path(sys.executable).parent / "ray.exe"
             if not ray_exe.exists():
                 found_ray = shutil.which("ray")
@@ -432,7 +433,7 @@ class CrossPlatformClusterController:
                         str(ray_exe),
                         "start",
                         "--head",
-                        "--node-ip-address=192.168.99.2",
+                        f"--node-ip-address={cluster_config.host('node2')}",
                         "--port=6379",
                         f"--redis-password={MASTER_TOKEN}",
                         "--dashboard-host=127.0.0.1",
@@ -839,13 +840,13 @@ class LoomFabricCommandCenter(tk.Tk):
         grid = tk.Frame(parent, bg=CLR_OBSIDIAN)
         grid.pack(fill="x", pady=(0, 10))
 
-        # Worker Node Card (192.168.99.1)
+        # Worker node card
         w_card = tk.Frame(grid, bg=CLR_CARD, padx=14, pady=10, highlightbackground=CLR_BORDER, highlightthickness=1)
         w_card.pack(side="left", fill="both", expand=True, padx=(0, 5))
 
         w_head = tk.Frame(w_card, bg=CLR_CARD)
         w_head.pack(fill="x", pady=(0, 4))
-        tk.Label(w_head, text="WORKER NODE // SKYTECH (192.168.99.1)", font=("Segoe UI", 10, "bold"), fg=CLR_PURPLE, bg=CLR_CARD).pack(side="left")
+        tk.Label(w_head, text="WORKER NODE", font=("Segoe UI", 10, "bold"), fg=CLR_PURPLE, bg=CLR_CARD).pack(side="left")
         self.lbl_node1_status = tk.Label(w_head, text="● ONLINE", font=("Consolas", 8, "bold"), fg=CLR_EMERALD, bg=CLR_OBSIDIAN, padx=6, pady=1)
         self.lbl_node1_status.pack(side="right")
 
@@ -873,18 +874,18 @@ class LoomFabricCommandCenter(tk.Tk):
         w_ports_frame = tk.Frame(p1_frame, bg=CLR_CARD)
         w_ports_frame.pack(fill="x", pady=(4, 0))
         for port, name in [(8002, "Loom GW"), (8088, "Dash:8088"), (5555, "Shuttle"), (11434, "Ollama"), (18789, "OpenClaw"), (5559, "ZMQ Bus")]:
-            key = f"192.168.99.1:{port}"
+            key = f"{cluster_config.host('node1')}:{port}"
             lbl = tk.Label(w_ports_frame, text=f"● {name} (:{port})", font=("Consolas", 8, "bold"), fg=CLR_MUTED, bg=CLR_OBSIDIAN, padx=5, pady=2)
             lbl.pack(side="left", padx=(0, 4))
             self.port_badges[key] = lbl
 
-        # Head Node Card (192.168.99.2)
+        # Head node card
         h_card = tk.Frame(grid, bg=CLR_CARD, padx=14, pady=10, highlightbackground=CLR_BORDER, highlightthickness=1)
         h_card.pack(side="left", fill="both", expand=True, padx=(5, 0))
 
         h_head = tk.Frame(h_card, bg=CLR_CARD)
         h_head.pack(fill="x", pady=(0, 4))
-        tk.Label(h_head, text="HEAD NODE // RYZEN 7 7730U (192.168.99.2)", font=("Segoe UI", 10, "bold"), fg=CLR_PURPLE, bg=CLR_CARD).pack(side="left")
+        tk.Label(h_head, text="HEAD NODE", font=("Segoe UI", 10, "bold"), fg=CLR_PURPLE, bg=CLR_CARD).pack(side="left")
         self.lbl_node2_status = tk.Label(h_head, text="● ONLINE", font=("Consolas", 8, "bold"), fg=CLR_EMERALD, bg=CLR_OBSIDIAN, padx=6, pady=1)
         self.lbl_node2_status.pack(side="right")
 
@@ -912,7 +913,7 @@ class LoomFabricCommandCenter(tk.Tk):
         h_ports_frame = tk.Frame(p2_frame, bg=CLR_CARD)
         h_ports_frame.pack(fill="x", pady=(4, 0))
         for port, name in [(6379, "Ray GCS"), (8265, "Ray UI"), (5555, "Shuttle"), (8002, "Loom GW"), (11434, "Ollama")]:
-            key = f"192.168.99.2:{port}"
+            key = f"{cluster_config.host('node2')}:{port}"
             lbl = tk.Label(h_ports_frame, text=f"● {name} (:{port})", font=("Consolas", 8, "bold"), fg=CLR_MUTED, bg=CLR_OBSIDIAN, padx=5, pady=2)
             lbl.pack(side="left", padx=(0, 3))
             self.port_badges[key] = lbl
@@ -932,7 +933,7 @@ class LoomFabricCommandCenter(tk.Tk):
             tk.END,
             "═══════════════════════════════════════════════════════════════════════════════════════════════\n"
             " PHYSICAL ACCELERATOR & CONTINUOUS SOVEREIGN COMPUTE TELEMETRY STREAM\n"
-            " Dual-Node Silicon Mesh: skyTech (192.168.99.1) + Ryzen 7 Head (192.168.99.2)\n"
+            " Dual-node silicon mesh: worker + head, configured in cluster.json\n"
             " • Node 1: NVIDIA RTX 3060 (12GB CUDA) + AMD RX 580 (8GB OpenCL Ellesmere) + 16 Host CPUs\n"
             " • Node 2: AMD Ryzen 7 7730U (16 Zen 3 vCPUs) + AMD Radeon 680M + Ray Cluster Master\n"
             " Zero-OOM Auto-Preemption Standby: Active\n"
@@ -1386,7 +1387,7 @@ class LoomFabricCommandCenter(tk.Tk):
             lines.append("2. macOS Native (.app Bundle)          : ~/Applications/Loom Fabric Commander.app (Apple Silicon Metal & Intel)")
             lines.append("3. Linux / WSL2 Native (.desktop)      : ~/.local/share/applications/loom-fabric.desktop + `loom` CLI")
             lines.append("4. React Native Universal App          : apps/loom-react-native/App.tsx (iOS, Android, Windows, macOS, Web)")
-            lines.append("5. The Shuttle PWA & Web Dashboard     : http://192.168.99.1:5555 & http://192.168.99.1:8002")
+            lines.append(f"5. The Shuttle PWA & Web Dashboard     : http://{cluster_config.host('node1')}:5555 & http://{cluster_config.host('node1')}:8002")
 
             lines.append("\n[Tip] Any query requiring >300s compute is automatically sanitized via Torque Vault and dispatched to Cloud APIs.")
 
@@ -1581,7 +1582,7 @@ class LoomFabricCommandCenter(tk.Tk):
         threading.Thread(target=_fetch, daemon=True).start()
 
     def _update_port_matrix(self):
-        """Probes live TCP ports across both 192.168.99.1 and 192.168.99.2 and updates UI badges."""
+        """Probes live TCP ports on the configured worker and head nodes and updates UI badges."""
         for key, badge in list(self.port_badges.items()):
             ip, port_str = key.split(":")
             port = int(port_str)
