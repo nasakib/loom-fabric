@@ -9,6 +9,7 @@ Identifies programming languages, configuration formats, tabular datasets, and a
 from __future__ import annotations
 
 import os
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
 
@@ -58,7 +59,8 @@ def traverse_directory(
     max_depth: int = 4,
     extension_filter: Optional[str] = None,
     exclude_dirs: Optional[Set[str]] = None,
-    max_files: int = 500
+    max_files: int = 500,
+    max_seconds: float = 10.0,
 ) -> Dict[str, Any]:
     """
     Recursively scans and profiles a directory tree.
@@ -77,6 +79,7 @@ def traverse_directory(
     total_dirs = 0
     total_bytes = 0
     total_lines = 0
+    deadline = time.monotonic() + max(0.1, max_seconds)
 
     extension_stats: Dict[str, Dict[str, int]] = {}
     file_records: List[Dict[str, Any]] = []
@@ -84,17 +87,21 @@ def traverse_directory(
 
     def _walk(current_dir: Path, current_depth: int):
         nonlocal total_files, total_dirs, total_bytes, total_lines
-        if current_depth > max_depth or total_files >= max_files:
+        if current_depth > max_depth or total_files >= max_files or time.monotonic() >= deadline:
             return
 
         try:
             entries = sorted(list(current_dir.iterdir()), key=lambda x: (not x.is_dir(), x.name.lower()))
-        except PermissionError:
+        except OSError:
             return
 
         for entry in entries:
+            if time.monotonic() >= deadline or total_files >= max_files:
+                return
             name = entry.name
             if name in excludes or name.startswith(".git"):
+                continue
+            if entry.is_symlink():
                 continue
 
             if entry.is_dir():
