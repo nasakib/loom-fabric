@@ -45,6 +45,8 @@ from loom.postcomputational.pipeline_engine import postcomputational_pipeline
 from loom.torque.enclave import TorqueEnclave
 from loom.fabric.port_manager import port_manager
 from loom.security import TokenGuardMiddleware, cors_origins, exposure_notice
+from loom.metrics import MetricsMiddleware, render as render_metrics
+from starlette.responses import PlainTextResponse
 from loom import cluster_config
 
 logger = logging.getLogger("loom.fabric.dashboard_server")
@@ -52,6 +54,7 @@ logger = logging.getLogger("loom.fabric.dashboard_server")
 app = FastAPI(title="ClothOS Sovereign Compute Command Center", version="3.0.0")
 
 # Loopback is trusted; every other client must present the Loom token.
+app.add_middleware(MetricsMiddleware)
 app.add_middleware(TokenGuardMiddleware)
 app.add_middleware(
     CORSMiddleware,
@@ -677,6 +680,7 @@ def get_cluster_ports() -> Dict[str, Any]:
     }
 
 
+@app.get("/health")
 @app.get("/api/health")
 def get_health_check() -> Dict[str, Any]:
     """Health check for desktop GUI launcher and external orchestrators."""
@@ -687,6 +691,12 @@ def get_health_check() -> Dict[str, Any]:
         "version": "3.1.0",
         "active_port": port_manager.get_active_dashboard_port(),
     }
+
+
+@app.get("/metrics", response_class=PlainTextResponse)
+def get_metrics() -> str:
+    """Prometheus/OpenMetrics telemetry for the unified dashboard."""
+    return render_metrics()
 
 
 @app.get("/api/state/wal_status")

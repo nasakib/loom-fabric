@@ -33,6 +33,14 @@ def test_middleware_counts_requests_and_latency():
     assert "loom_fabric_request_latency_seconds_total" in text
 
 
+def test_dashboard_health_alias_and_metrics_are_available():
+    from loom.fabric.dashboard_server import app
+
+    client = TestClient(app, client=("127.0.0.1", 50000))
+    assert client.get("/health").status_code == 200
+    assert "loom_fabric_up 1" in client.get("/metrics").text
+
+
 def test_middleware_counts_server_errors():
     metrics.reset()
     app = FastAPI()
