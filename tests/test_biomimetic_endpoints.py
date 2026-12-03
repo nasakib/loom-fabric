@@ -88,6 +88,7 @@ def test_rest_and_subconscious_endpoints():
     assert wake_data["endorphin_level"] >= 1.3
 
 
+@pytest.mark.integration
 def test_creative_art_points_to_computation_and_memory_signals():
     from loom.clothos.creative_art import CreativeArtEngine
     engine = CreativeArtEngine()

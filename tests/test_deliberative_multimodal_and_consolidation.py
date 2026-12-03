@@ -17,6 +17,7 @@ import sqlite3
 import tempfile
 import zipfile
 
+import pytest
 from fastapi.testclient import TestClient
 
 from loom.unified_nexus import prune_messages_gonzalez
@@ -67,6 +68,7 @@ def test_rolling_trajectory_memory_prevents_context_collapse():
     assert pruned2[0]["content"].count("[ROLLING_TRAJECTORY_MEMORY]") == 1
 
 
+@pytest.mark.integration
 def test_deliberative_creator_novelty_and_non_resetting_counter(tmp_path: Path):
     ledger = TrajectoryLedger(tmp_path)
     n1 = ledger.allocate_dream_num()
@@ -123,6 +125,7 @@ def test_deliberative_creator_novelty_and_non_resetting_counter(tmp_path: Path):
     assert Path(p1.file_path).exists() and Path(p2.file_path).exists()
 
 
+@pytest.mark.integration
 def test_multimodal_synth_and_universal_file_analyzer(tmp_path: Path):
     # 1. Image (Gray-Scott + ST-GNN Geometric Fingerprint)
     img_res = synthesize_high_res_image(
@@ -284,6 +287,7 @@ def test_dashboard_universal_analyze_and_simplex_endpoints(tmp_path: Path):
     assert r_up.json()["metadata"]["width"] == 32
 
 
+@pytest.mark.integration
 def test_prompt_multimedia_inference_cli_and_api(tmp_path: Path):
     from loom.clothos.agent_cli import ClothOSAgentEngine, ClothOSAgentREPL, ExecutionMode
 
