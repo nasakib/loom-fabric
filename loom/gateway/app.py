@@ -50,7 +50,10 @@ app = FastAPI(
 
 # Access control: loopback is trusted, every other client must present the Loom token.
 from loom.security import TokenGuardMiddleware, cors_origins
+from loom.metrics import MetricsMiddleware, render as render_metrics
+from starlette.responses import PlainTextResponse
 
+app.add_middleware(MetricsMiddleware)
 app.add_middleware(TokenGuardMiddleware)
 app.add_middleware(
     CORSMiddleware,
@@ -655,6 +658,12 @@ async def health_check() -> Dict[str, Any]:
         "timestamp": time.time(),
         "torque_guard_active": True,
     }
+
+
+@app.get("/metrics", response_class=PlainTextResponse)
+async def metrics_endpoint() -> str:
+    """Prometheus/OpenMetrics telemetry for local and remote monitors."""
+    return render_metrics()
 
 
 @app.get("/v1/models")
