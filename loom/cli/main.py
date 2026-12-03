@@ -1102,6 +1102,8 @@ def worker_stop():
     import subprocess
     render_cluster_banner()
 
+    from loom.platform_compat import kill_tree
+
     stopped_pids = []
     lock_file = Path.home() / ".loom" / "24x7_worker.lock"
     if lock_file.exists():
@@ -1109,24 +1111,21 @@ def worker_stop():
             info = json.loads(lock_file.read_text(encoding="utf-8"))
             pid = int(info.get("pid", 0))
             if pid > 0:
-                if sys.platform == "win32":
-                    extra_flags = 0x08000000
-                    subprocess.run(["taskkill", "/F", "/PID", str(pid)], capture_output=True, creationflags=extra_flags)
-                else:
-                    os.kill(pid, signal.SIGTERM)
-                stopped_pids.append(pid)
+                stopped_pids.extend(kill_tree(pid))
             lock_file.unlink(missing_ok=True)
         except Exception:
             pass
 
-    if sys.platform == "win32":
-        cmd = (
-            "Get-CimInstance Win32_Process -Filter \"Name like 'python%'\" | "
-            "Where-Object { $_.CommandLine -match 'continuous_worker|continuous_24x7_orchestrator' } | "
-            "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
-        )
-        extra_flags = 0x08000000
-        subprocess.run(["powershell.exe", "-NoProfile", "-Command", cmd], capture_output=True, creationflags=extra_flags)
+    # Also stop any remaining worker processes without relying on taskkill/WMI.
+    import psutil
+
+    for process in psutil.process_iter(["pid", "name", "cmdline"]):
+        try:
+            command = " ".join(process.info.get("cmdline") or [])
+            if process.pid != os.getpid() and "continuous_worker" in command:
+                stopped_pids.extend(kill_tree(process.pid, force=True))
+        except (psutil.Error, OSError):
+            continue
 
     console.print(f"[dim yellow]✔ Continuous Compute Worker stop signal dispatched (lock PIDs: {stopped_pids or 'none'}).[/dim yellow]")
 

@@ -400,9 +400,9 @@ def _iter_files(root: Path) -> Sequence[Path]:
 
 
 def _shell_argv(command: str) -> List[str]:
-    if os.name == "nt":
-        shell = shutil.which("pwsh") or shutil.which("powershell")
-        if not shell:
-            raise ToolError("no PowerShell available")
-        return [shell, "-NoProfile", "-NonInteractive", "-Command", command]
-    return ["bash", "-lc", command]
+    from loom.platform_compat import shell_argv
+
+    try:
+        return shell_argv(command)
+    except RuntimeError as exc:
+        raise ToolError(str(exc)) from exc
