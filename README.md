@@ -47,7 +47,7 @@ not have.
 ```powershell
 git clone https://github.com/nasakib/loom-fabric.git
 cd loom-fabric
-.\Install-ClothOS.bat      # venv + pip install -e .
+.\scripts\windows\Install-ClothOS.bat   # venv + pip install -e .
 .\start.bat               # start on http://127.0.0.1:8087/ and open a browser
 .\tools\install_shortcut.ps1   # optional: create the ClothOS desktop shortcut
 ```
@@ -82,7 +82,7 @@ loom serve --port 8087
 
 ## Weft (coding harness)
 
-Double-click `Launch-Weft.bat` (or the **Weft Harness** desktop shortcut) to
+Double-click `scripts\windows\Launch-Weft.bat` (or the **Weft Harness** desktop shortcut) to
 open it in this repo; `tools/install_weft_shortcut.ps1` recreates the shortcut.
 From any shell:
 

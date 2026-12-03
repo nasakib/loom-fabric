@@ -89,7 +89,7 @@ foreach ($BinDir in $BinDirs) {
     [System.IO.File]::WriteAllText($ShimPath, $ShimContent)
 
     $GuiShimPath = "$BinDir\loom-gui.cmd"
-    $GuiShimContent = "@echo off`r`ncall `"$RepoDir\Start-Loom-GUI.bat`""
+    $GuiShimContent = "@echo off`r`ncall `"$RepoDir\scripts\windows\Start-Loom-GUI.bat`""
     [System.IO.File]::WriteAllText($GuiShimPath, $GuiShimContent)
 }
 

@@ -3,7 +3,7 @@
 Creates a desktop shortcut that opens the Weft coding harness.
 
 .DESCRIPTION
-Points at Launch-Weft.bat in the repository root and runs it there.
+Points at scripts\windows\Launch-Weft.bat in the repository and runs it there.
 Safe to re-run; it overwrites an existing shortcut.
 #>
 param(
@@ -12,7 +12,7 @@ param(
 )
 
 $root = Split-Path -Parent $PSScriptRoot
-$target = Join-Path $root "Launch-Weft.bat"
+$target = Join-Path $root "scripts\windows\Launch-Weft.bat"
 if (-not (Test-Path -LiteralPath $target)) {
     throw "Launch-Weft.bat not found at $target"
 }

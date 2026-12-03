@@ -103,14 +103,14 @@ try {
 
     # Shortcut 1: ClothOS Command Center GUI
     $GuiShortcut = $WshShell.CreateShortcut("$DesktopPath\ClothOS Command Center.lnk")
-    $GuiShortcut.TargetPath = "$RepoDir\Launch-Loom-GUI.bat"
+    $GuiShortcut.TargetPath = "$RepoDir\scripts\windows\Launch-Loom-GUI.bat"
     $GuiShortcut.WorkingDirectory = "$RepoDir"
     $GuiShortcut.Description = "ClothOS Sovereign Command Center (Task Manager GUI)"
     $GuiShortcut.Save()
 
     # Shortcut 2: ClothOS Universal React Native App
     $RnShortcut = $WshShell.CreateShortcut("$DesktopPath\ClothOS React Native.lnk")
-    $RnShortcut.TargetPath = "$RepoDir\Launch-React-Native.bat"
+    $RnShortcut.TargetPath = "$RepoDir\scripts\windows\Launch-React-Native.bat"
     $RnShortcut.WorkingDirectory = "$RepoDir"
     $RnShortcut.Description = "ClothOS Universal React Native App (Port 8086)"
     $RnShortcut.Save()
@@ -131,8 +131,8 @@ Write-Host "`n==========================================================" -Foreg
 Write-Host "   CLOTHOS & LOOM FABRIC INSTALLATION / REINSTALL COMPLETE" -ForegroundColor Green
 Write-Host "==========================================================" -ForegroundColor Green
 Write-Host "Next Steps:" -ForegroundColor Cyan
-Write-Host "  - Launch Command Center:     Launch-Loom-GUI.bat (or desktop shortcut)" -ForegroundColor White
-Write-Host "  - Launch React Native App:   Launch-React-Native.bat (Port 8086)" -ForegroundColor White
+Write-Host "  - Launch Command Center:     scripts\windows\Launch-Loom-GUI.bat (or desktop shortcut)" -ForegroundColor White
+Write-Host "  - Launch React Native App:   scripts\windows\Launch-React-Native.bat (Port 8086)" -ForegroundColor White
 Write-Host "  - Launch Interactive Shell:  clothsh (or 'python -m loom.clothos.shell')" -ForegroundColor White
 Write-Host "  - RISC-V Migration Status:   clothsh riscv" -ForegroundColor White
 Write-Host "==========================================================`n" -ForegroundColor Green

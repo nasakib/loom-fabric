@@ -283,8 +283,8 @@ class HardwareAbstractionLayer:
         vbs_content = (
             'Set WshShell = CreateObject("WScript.Shell")\n'
             f'WshShell.CurrentDirectory = "{workspace_root}"\n'
-            f'WshShell.Run "{workspace_root}\\Launch-Loom-GUI.bat", 0, False\n'
-            f'WshShell.Run "{workspace_root}\\Launch-React-Native.bat", 0, False\n'
+            f'WshShell.Run "{workspace_root}\\scripts\\windows\\Launch-Loom-GUI.bat", 0, False\n'
+            f'WshShell.Run "{workspace_root}\\scripts\\windows\\Launch-React-Native.bat", 0, False\n'
             'Set WshShell = Nothing\n'
         )
         results["windows_vbs"] = vbs_content
