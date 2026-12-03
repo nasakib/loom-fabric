@@ -279,6 +279,9 @@ class SandboxVirtualizationEngine:
                 # Safe evaluation of mathematical / algorithmic expressions
                 safe_globals = {"math": math, "abs": abs, "min": min, "max": max, "sum": sum, "round": round, "len": len}
                 try:
+                    from loom.security import require_code_execution
+
+                    require_code_execution()
                     res_eval = eval(code_or_expression, safe_globals)
                     output_payload = {"result": res_eval, "evaluation_mode": "SAFE_RESTRICTED_EVAL"}
                 except Exception:

@@ -87,7 +87,14 @@ except ImportError:
         return vars_summary
 
     def execute(self, code: str, timeout_seconds: float = 30.0) -> Dict[str, Any]:
-        """Executes a code snippet inside the persistent session."""
+        """Executes a code snippet inside the persistent session.
+
+        This is full-trust in-process execution, not a sandbox, and is disabled
+        unless LOOM_ENABLE_CODE_EXEC=1. The timeout argument is advisory only.
+        """
+        from loom.security import require_code_execution
+
+        require_code_execution()
         self.execution_count += 1
         t0 = time.time()
         stdout_buf = io.StringIO()

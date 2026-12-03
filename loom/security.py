@@ -132,6 +132,21 @@ class TokenGuardMiddleware(BaseHTTPMiddleware):
         return JSONResponse({"detail": "missing or invalid Loom token"}, status_code=401)
 
 
+def code_execution_enabled() -> bool:
+    """Arbitrary Python execution is opt-in because it is not a sandbox."""
+    return (os.environ.get("LOOM_ENABLE_CODE_EXEC", "0") or "0").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
+
+
+def require_code_execution() -> None:
+    if not code_execution_enabled():
+        raise PermissionError(
+            "Python code execution is disabled. Set LOOM_ENABLE_CODE_EXEC=1 only in a "
+            "disposable environment you trust; the in-process interpreter is not a security sandbox."
+        )
+
+
 def exposure_notice(host: str) -> str:
     """One-line hint to print when binding to a non-loopback address."""
     if is_loopback_host(host):
