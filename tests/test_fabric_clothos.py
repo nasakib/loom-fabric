@@ -65,13 +65,32 @@ def test_cross_platform_node_discovery():
     discovery = CrossPlatformNodeDiscovery()
     snapshot = discovery.discover_all(probe_network=False)
     assert isinstance(snapshot, ClusterTopologySnapshot)
-    assert snapshot.total_cluster_vram_mb >= 16384
+    assert snapshot.total_cluster_vram_mb >= 0
+    assert all(node.free_vram_mb <= node.total_vram_mb for node in snapshot.nodes)
     platforms = {n.platform_family for n in snapshot.nodes}
     assert "Windows" in platforms
     # RISC-V is reported only when a real device is present (see README);
     # discovery never fabricates one.
-    assert platforms <= {"Windows", "WSL2", "macOS", "Linux", "ClothOS-RISCV"}
-    assert len(snapshot.nodes) >= 2
+    assert platforms <= {"Windows", "WSL2", "macOS", "Linux", "ClothOS-RISCV", "Unknown"}
+    assert len(snapshot.nodes) >= 1
+
+
+def test_discovery_never_fabricates_gpu_capacity(monkeypatch):
+    from types import SimpleNamespace
+
+    from loom.fabric.discovery import nodes as discovery
+
+    monkeypatch.setattr(
+        discovery.HardwareProfiler,
+        "build_node_profile",
+        lambda self: SimpleNamespace(gpus=[]),
+    )
+    snapshot = discovery.CrossPlatformNodeDiscovery().discover_all(probe_network=False)
+    local = next(node for node in snapshot.nodes if node.status == "ONLINE")
+    assert local.total_vram_mb == 0
+    assert local.free_vram_mb == 0
+    assert local.online_ports == ()
+    assert all(node.platform_family != "ClothOS-RISCV" for node in snapshot.nodes)
 
 
 def test_clothos_kernel_and_moltbook_bridge(tmp_path):

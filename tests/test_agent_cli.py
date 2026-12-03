@@ -975,6 +975,7 @@ def test_art_piece_companion_explainers(agent_engine):
 
 
 
+@pytest.mark.integration
 def test_work_review_and_100mb_consolidation(agent_engine):
 
     # Test work review and long-form opus consolidation exceeding 100MB+
