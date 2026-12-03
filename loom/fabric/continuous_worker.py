@@ -1,4 +1,4 @@
-"""
+﻿"""
 Fabric & ClothOS 24/7 Continuous Dual-Machine Sovereign Autonomous Compute Engine.
 
 Concurrent Dual-GPU Architecture:
@@ -31,9 +31,9 @@ from typing import Any, Dict, List, Optional
 import httpx
 import numpy as np
 
-from fabric.discovery.nodes import CrossPlatformNodeDiscovery
-from fabric.ipc.zmq_bus import StitchZMQTelemetryBus
-from fabric.routing.router import QCTHybridRouter
+from loom.fabric.discovery.nodes import CrossPlatformNodeDiscovery
+from loom.fabric.ipc.zmq_bus import StitchZMQTelemetryBus
+from loom.fabric.routing.router import QCTHybridRouter
 from loom.fabric.aha_engine import AhaEngine
 from loom.fabric.deliverable_synthesizer import DeliverableSynthesizer
 from loom.fabric.experimentation_engine import ExperimentationEngine

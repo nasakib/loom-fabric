@@ -252,3 +252,6 @@ interpretations/MORNING_BRIEFING.md
 loom/.agent/STATUS.md
 loom/data/
 loom/artifacts/
+
+# Local RPC payload (binaries, not source)
+scripts/_rpc_payload/

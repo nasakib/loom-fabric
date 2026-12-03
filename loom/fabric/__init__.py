@@ -1,33 +1,22 @@
-"""
-Backward-compatibility facade for ``loom.fabric`` (`loom/fabric/__init__.py`).
+"""Fabric mesh surface: IPC, routing, and node discovery.
 
-The canonical mesh surface lives at the top-level ``fabric`` package
-(`fabric.ipc`, `fabric.routing`, `fabric.discovery`). The 46-file flat
-``loom/fabric/<file>.py`` layout is preserved for backwards compatibility
-but deprecated; new code should import from the top-level ``fabric``
-namespace.
-
-Importing this module emits a single DeprecationWarning. Individual
-symbols continue to work; only their import path is deprecated.
+Everything importable lives under ``loom``: this module re-exports the mesh
+primitives from ``loom.fabric.ipc``, ``loom.fabric.routing`` and
+``loom.fabric.discovery`` so a single package root covers the project.
 """
 from __future__ import annotations
 
-import warnings as _warnings
-
-from fabric.ipc import TelemetryEnvelope, StitchZMQTelemetryBus  # noqa: F401
-from fabric.routing import (  # noqa: F401
-    DAGNode, DAGExecutionPlan, QCTRouteDecision, QCTHybridRouter,
+from loom.fabric.discovery import (  # noqa: F401
+    ClusterTopologySnapshot,
+    CrossPlatformNodeDiscovery,
+    DiscoveredFabricNode,
 )
-from fabric.discovery import (  # noqa: F401
-    DiscoveredFabricNode, ClusterTopologySnapshot, CrossPlatformNodeDiscovery,
-)
-
-_warnings.warn(
-    "`loom.fabric` is deprecated; use the top-level `fabric` package "
-    "(`fabric.ipc`, `fabric.routing`, `fabric.discovery`). The 46-file "
-    "flat layout in `loom/fabric/` is preserved for one minor release.",
-    DeprecationWarning,
-    stacklevel=2,
+from loom.fabric.ipc import StitchZMQTelemetryBus, TelemetryEnvelope  # noqa: F401
+from loom.fabric.routing import (  # noqa: F401
+    DAGExecutionPlan,
+    DAGNode,
+    QCTHybridRouter,
+    QCTRouteDecision,
 )
 
 __version__ = "0.3.0"

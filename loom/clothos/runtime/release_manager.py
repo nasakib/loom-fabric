@@ -266,8 +266,10 @@ class ClothOSReleaseManager:
         )
         launcher_bat.write_text(launcher_content, encoding="utf-8")
 
-        # Copy a shortcut to the workspace root for instant access
-        root_launcher = self.workspace_root / "Run-ClothOS-Release.bat"
+        # Keep an entry point with the other launchers, never at the repo root.
+        launcher_dir = self.workspace_root / "scripts" / "windows"
+        launcher_dir.mkdir(parents=True, exist_ok=True)
+        root_launcher = launcher_dir / "Run-ClothOS-Release.bat"
         root_launcher.write_text(launcher_content, encoding="utf-8")
 
         # Compute Cryptographic Bill of Materials (BOM) Hash

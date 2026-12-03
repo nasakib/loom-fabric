@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Najmos Sakib. All rights reserved.
+﻿# Copyright (c) 2026 Najmos Sakib. All rights reserved.
 # Proprietary and confidential. Commercial distribution prohibited.
 """
 ClothOS Master Sovereign Unified Autonomous Engine (`loom/clothos/runtime/unified_autonomous.py`).
@@ -94,9 +94,9 @@ from loom.tools.crystallized_memory import (
     AttractorContractionTool,
     CrystallizedMemoryVault,
 )
-from fabric.discovery.nodes import CrossPlatformNodeDiscovery
-from fabric.ipc.zmq_bus import StitchZMQTelemetryBus
-from fabric.routing.router import QCTHybridRouter
+from loom.fabric.discovery.nodes import CrossPlatformNodeDiscovery
+from loom.fabric.ipc.zmq_bus import StitchZMQTelemetryBus
+from loom.fabric.routing.router import QCTHybridRouter
 from loom.torque.enclave import TorqueEnclave
 
 logger = logging.getLogger("clothos.unified_autonomous_engine")

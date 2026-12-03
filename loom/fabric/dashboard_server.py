@@ -1,4 +1,4 @@
-"""
+﻿"""
 Live Sovereign System Dashboard & Operatability Server (`loom/fabric/dashboard_server.py`).
 
 Provides a real-time, responsive dark-mode Web UI and REST API for ClothOS & Loom:
@@ -34,7 +34,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import uvicorn
 
-from fabric.ipc.zmq_bus import StitchZMQTelemetryBus
+from loom.fabric.ipc.zmq_bus import StitchZMQTelemetryBus
 from loom.fabric.aha_engine import AhaEngine
 from loom.fabric.cluster_discovery import cluster_discovery
 from loom.fabric.hypothesis_store import HypothesisStore

@@ -1,6 +1,6 @@
-"""Cross-Platform Node Discovery for Fabric & ClothOS."""
+﻿"""Cross-Platform Node Discovery for Fabric & ClothOS."""
 
-from fabric.discovery.nodes import (
+from loom.fabric.discovery.nodes import (
     DiscoveredFabricNode,
     ClusterTopologySnapshot,
     CrossPlatformNodeDiscovery,

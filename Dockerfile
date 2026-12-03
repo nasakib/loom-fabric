@@ -20,7 +20,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY pyproject.toml README.md LICENSE ./
 COPY loom ./loom
-COPY fabric ./fabric
 
 RUN pip install --upgrade pip && pip install .
 

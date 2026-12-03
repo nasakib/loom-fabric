@@ -2145,7 +2145,6 @@ def test_sovereign_terminal_usability_and_antigravity_clearing(workspace_root):
 
     import sys
 
-    import os
 
     import re
 
@@ -2477,7 +2476,7 @@ def test_computer_wisdom_windows_cmd_and_hardware_curriculum(workspace_root):
         WindowsCommandTranslator,
         FOUNDATIONAL_COMPUTER_WISDOM
     )
-    from loom.clothos.agent_cli import ClothOSAgentREPL, ToolRegistry
+    from loom.clothos.agent_cli import ClothOSAgentREPL
     from loom.clothos.wisdom_engine import wisdom_engine
     from loom.clothos.self_training_knowledge_engine import SelfTrainingKnowledgeEngine
 

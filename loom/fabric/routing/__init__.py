@@ -1,6 +1,6 @@
-"""QCT Hybrid Routing & Directed Acyclic Graph (DAG) Planner for Fabric."""
+﻿"""QCT Hybrid Routing & Directed Acyclic Graph (DAG) Planner for Fabric."""
 
-from fabric.routing.router import (
+from loom.fabric.routing.router import (
     DAGNode,
     DAGExecutionPlan,
     QCTRouteDecision,

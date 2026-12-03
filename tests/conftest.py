@@ -1,4 +1,4 @@
-"""
+﻿"""
 Shared pytest fixtures (`tests/conftest.py`).
 ============================================
 
@@ -43,7 +43,7 @@ def loom_settings():
 
 
 @pytest.fixture
-def monkeypatched_settings(monkeypatch: pytest.MonkeyPatch) -> "LoomSettingsLike":
+def monkeypatched_settings(monkeypatch: pytest.MonkeyPatch):
     """Yield a ``LoomSettings`` whose post-init env-overrides can be set.
 
     Usage::

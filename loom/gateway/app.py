@@ -1,4 +1,4 @@
-"""
+﻿"""
 FastAPI OpenAI-Compatible Gateway Server for Loom Fabric.
 
 Features:
@@ -897,7 +897,7 @@ def clothos_status() -> Dict[str, Any]:
 @app.get("/v1/clothos/dag")
 def clothos_dag_get(prompt: str = "Analyze ClothOS DAG & QCT routing", model: str = "auto", prefer_riscv: bool = False) -> Dict[str, Any]:
     """Evaluates a prompt through the Fabric QCTHybridRouter and returns the frozen QCTRouteDecision + DAGExecutionPlan."""
-    from fabric.routing.router import QCTHybridRouter
+    from loom.fabric.routing.router import QCTHybridRouter
     router = QCTHybridRouter()
     decision = router.route_query(prompt=prompt, requested_model=model, prefer_riscv=prefer_riscv)
     return json.loads(decision.model_dump_json())

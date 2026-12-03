@@ -92,7 +92,7 @@ include-package-data = false
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["loom*", "fabric*"]
+include = ["loom*"]
 namespaces = false
 exclude = [
     "loom.artifacts*",

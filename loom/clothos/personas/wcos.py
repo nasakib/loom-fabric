@@ -293,47 +293,38 @@ class WCOS:
 
     @staticmethod
     def install_system_wrappers() -> None:
-        """Installs wcos, wcoss, and wcospath batch/cmd wrappers into workspace and virtualenv."""
-        scripts_dir = WORKSPACE_ROOT / ".venv" / "Scripts"
-        scripts_dir.mkdir(parents=True, exist_ok=True)
-        py_exe = scripts_dir / "python.exe"
+        """Installs wcos, wcoss and wcospath launchers under ``$LOOM_HOME/bin``."""
+        import sys
 
-        # wcos.cmd and wcoss.cmd in virtualenv and root
-        wcos_content = (
-            "@echo off\n"
-            f'"{py_exe}" -m loom.clothos.clothos/personas/wcos %*\n'
-        )
-        for base in ["wcos", "wcoss"]:
-            (scripts_dir / f"{base}.cmd").write_text(wcos_content, encoding="utf-8")
-            (scripts_dir / f"{base}.bat").write_text(wcos_content, encoding="utf-8")
-            (WORKSPACE_ROOT / f"{base}.cmd").write_text(wcos_content, encoding="utf-8")
-            (WORKSPACE_ROOT / f"{base}.bat").write_text(wcos_content, encoding="utf-8")
+        from loom.paths import state_path
 
-        # wcospath.cmd and wcosspath.cmd
-        wcospath_content = (
-            "@echo off\n"
-            f'"{py_exe}" -m loom.clothos.clothos/personas/wcos --wcospath %*\n'
-        )
-        for base in ["wcospath", "wcosspath"]:
-            (scripts_dir / f"{base}.cmd").write_text(wcospath_content, encoding="utf-8")
-            (scripts_dir / f"{base}.bat").write_text(wcospath_content, encoding="utf-8")
-            (WORKSPACE_ROOT / f"{base}.cmd").write_text(wcospath_content, encoding="utf-8")
-            (WORKSPACE_ROOT / f"{base}.bat").write_text(wcospath_content, encoding="utf-8")
+        bin_dir = state_path("bin")
+        bin_dir.mkdir(parents=True, exist_ok=True)
+        py_exe = sys.executable
 
-        # PowerShell profile snippet / install helper
+        def launcher(extra: str) -> str:
+            return "@echo off\n" f'"{py_exe}" -m loom.clothos.personas.wcos {extra}%*\n'
+
+        for base in ("wcos", "wcoss"):
+            text = launcher("")
+            (bin_dir / f"{base}.cmd").write_text(text, encoding="utf-8")
+            (bin_dir / f"{base}.bat").write_text(text, encoding="utf-8")
+
+        for base in ("wcospath", "wcosspath"):
+            text = launcher("--wcospath ")
+            (bin_dir / f"{base}.cmd").write_text(text, encoding="utf-8")
+            (bin_dir / f"{base}.bat").write_text(text, encoding="utf-8")
+
         ps_wrapper = (
-            f"function wcos {{ & '{py_exe}' -m loom.clothos.clothos/personas/wcos $args }}\n"
-            f"function wcoss {{ & '{py_exe}' -m loom.clothos.wcos $args }}\n"
-            f"function wcospath {{ & '{py_exe}' -m loom.clothos.wcos --wcospath $args }}\n"
+            f"function wcos {{ & '{py_exe}' -m loom.clothos.personas.wcos $args }}\n"
+            f"function wcoss {{ & '{py_exe}' -m loom.clothos.personas.wcos $args }}\n"
+            f"function wcospath {{ & '{py_exe}' -m loom.clothos.personas.wcos --wcospath $args }}\n"
         )
-        (WORKSPACE_ROOT / "wcos.ps1").write_text(ps_wrapper, encoding="utf-8")
-        (WORKSPACE_ROOT / "wcoss.ps1").write_text(ps_wrapper, encoding="utf-8")
+        (bin_dir / "wcos.ps1").write_text(ps_wrapper, encoding="utf-8")
 
         print("✔ [WCOS] Subsystem wrappers installed:")
-        print(f"   • {scripts_dir / 'wcos.cmd'} (and wcoss.cmd)")
-        print(f"   • {WORKSPACE_ROOT / 'wcos.cmd'} (and wcoss.cmd)")
-        print(f"   • {scripts_dir / 'wcospath.cmd'}")
-        print(f"   • {WORKSPACE_ROOT / 'wcos.ps1'}")
+        for name in ("wcos.cmd", "wcoss.cmd", "wcospath.cmd", "wcos.ps1"):
+            print(f"   • {bin_dir / name}")
 
 
 # ----------------------------------------------------------------------

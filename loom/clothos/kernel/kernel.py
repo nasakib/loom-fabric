@@ -1,4 +1,4 @@
-"""
+﻿"""
 Phase 2: ClothOS Agentic Operating System Kernel (`loom/clothos/kernel/kernel.py`).
 
 Unifies:
@@ -20,9 +20,9 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 from pydantic import BaseModel, ConfigDict, Field
 
-from fabric.discovery.nodes import ClusterTopologySnapshot, CrossPlatformNodeDiscovery
-from fabric.ipc.zmq_bus import StitchZMQTelemetryBus, TelemetryEnvelope
-from fabric.routing.router import QCTHybridRouter, QCTRouteDecision
+from loom.fabric.discovery.nodes import ClusterTopologySnapshot, CrossPlatformNodeDiscovery
+from loom.fabric.ipc.zmq_bus import StitchZMQTelemetryBus, TelemetryEnvelope
+from loom.fabric.routing.router import QCTHybridRouter, QCTRouteDecision
 from loom.clothos.moltbook_bridge import (
     ArchitecturalHypothesis,
     MoltbookAgentRegistration,

@@ -1,16 +1,16 @@
-"""Unit & Integration tests for the Fabric stack and ClothOS Moltbook Synergy."""
+﻿"""Unit & Integration tests for the Fabric stack and ClothOS Moltbook Synergy."""
 
 import pytest
 from pydantic import ValidationError
 from fastapi.testclient import TestClient
 
-from fabric.routing.router import (
+from loom.fabric.routing.router import (
     QCTHybridRouter,
     QCTRouteDecision,
     DAGExecutionPlan,
 )
-from fabric.ipc.zmq_bus import StitchZMQTelemetryBus, TelemetryEnvelope
-from fabric.discovery.nodes import CrossPlatformNodeDiscovery, ClusterTopologySnapshot
+from loom.fabric.ipc.zmq_bus import StitchZMQTelemetryBus, TelemetryEnvelope
+from loom.fabric.discovery.nodes import CrossPlatformNodeDiscovery, ClusterTopologySnapshot
 from loom.clothos.moltbook_bridge import MoltbookWisdomBridge
 from loom.clothos.kernel import ClothOSKernel
 from loom.gateway.app import app
