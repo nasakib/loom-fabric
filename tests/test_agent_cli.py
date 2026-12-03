@@ -1054,6 +1054,7 @@ def test_storage_hierarchy_and_strategic_tiering(agent_engine):
 
 
 
+@pytest.mark.integration
 def test_entire_codebase_deep_ast_analysis(agent_engine):
 
     # 1. Test entire codebase analysis
