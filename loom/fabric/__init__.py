@@ -19,7 +19,7 @@ from loom.fabric.routing import (  # noqa: F401
     QCTRouteDecision,
 )
 
-__version__ = "0.3.0"
+__version__ = "1.0.0rc1"
 
 __all__ = [
     "TelemetryEnvelope",

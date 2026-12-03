@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "loom-fabric"
-version = "0.3.0"
+version = "1.0.0rc1"
 description = "Loom Fabric // ClothOS: local-first AI workspace, hardware telemetry, and experiment worker"
 readme = "README.md"
 requires-python = ">=3.10"

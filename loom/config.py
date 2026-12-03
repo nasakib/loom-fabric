@@ -19,7 +19,7 @@ from loom.security import get_master_token
 from typing import Dict, List, Optional
 from pydantic import BaseModel, Field, field_validator
 
-LOOM_VERSION: str = "0.3.0"
+LOOM_VERSION: str = "1.0.0rc1"
 
 
 class NodeEndpointConfig(BaseModel):
