@@ -1,4 +1,4 @@
-﻿"""
+"""
 Live Sovereign System Dashboard & Operatability Server (`loom/fabric/dashboard_server.py`).
 
 Provides a real-time, responsive dark-mode Web UI and REST API for ClothOS & Loom:
@@ -97,6 +97,12 @@ class InferenceRequest(BaseModel):
     model: str = "auto"
     routing: str = "auto"
     context: str = ""
+
+
+class FourierExportRequest(BaseModel):
+    harmonics: int = 10
+    resolution: int = 14
+    title: str = ""
 
 
 class SIContextChatItem(BaseModel):
@@ -3017,6 +3023,118 @@ def load_cad_stl_file_api(filename: str) -> Dict[str, Any]:
         "svg_url": f"/artifacts/art/{stl_path.stem}_drawing.svg" if (art_dir / f"{stl_path.stem}_drawing.svg").exists() else None,
     }
     return mesh
+
+
+# ---------------------------------------------------------
+# Live Fourier Spectral Visuals of Computation (STEM CAD Engine)
+# ---------------------------------------------------------
+
+def _sample_computation_signal(harmonics: int = 10) -> Dict[str, Any]:
+    """Records measured computation samples (CPU load, a NumPy burst, request latency) and analyzes them."""
+    import psutil
+
+    from loom import metrics
+    from loom.visualization.fourier import computation_signal, measure_microbenchmark
+
+    cpu = float(psutil.cpu_percent(interval=None))
+    burst_ms = measure_microbenchmark()
+    latencies = metrics.recent_latencies(32)
+    latency_ms = (sum(latencies) / len(latencies)) * 1000.0 if latencies else 0.0
+
+    computation_signal.observe(cpu)
+    computation_signal.observe(burst_ms)
+    if latencies:
+        computation_signal.observe(latency_ms)
+
+    analysis = computation_signal.analyze(harmonics=harmonics)
+    analysis["instrumentation"] = {
+        "cpu_percent": round(cpu, 3),
+        "numpy_burst_ms": round(burst_ms, 4),
+        "mean_request_latency_ms": round(latency_ms, 4),
+        "sample_count": len(computation_signal),
+        "provenance": "measured",
+    }
+    return analysis
+
+
+@app.get("/api/visual/fourier")
+def get_fourier_computation_visual(harmonics: int = 10, resolution: int = 14) -> Dict[str, Any]:
+    """Analyses the live measured computation signal and returns its 3D Fourier solid."""
+    from loom.clothos.cad_kernel import generate_fourier_mesh
+    from loom.visualization.fourier import waveform
+
+    analysis = _sample_computation_signal(harmonics)
+    if not analysis.get('ready'):
+        return {"ready": False, "signal": analysis}
+
+    mesh = generate_fourier_mesh(
+        analysis['harmonics'],
+        rings=min(40, max(8, int(resolution) * 2)),
+        segments=min(72, max(12, int(resolution) * 4)),
+    )
+    return {
+        "ready": True,
+        "signal": {
+            'samples': analysis.get('samples', []),
+            'sample_count': analysis.get('sample_count'),
+            'rms': analysis.get('rms'),
+            'mean': analysis.get('mean'),
+            'peak': analysis.get('peak'),
+            'source': analysis.get('source'),
+            'waveform': waveform(analysis['harmonics'], points=96),
+        },
+        "spectrum": {
+            'harmonics': analysis['harmonics'],
+            'dominant_mode': analysis['dominant_mode'],
+            'dominant_frequency': analysis['dominant_frequency'],
+            'spectral_energy': analysis['spectral_energy'],
+        },
+        "mesh": mesh,
+        "instrumentation": analysis["instrumentation"],
+    }
+
+
+@app.post("/api/visual/fourier/export")
+def export_fourier_cad_artifact(req: FourierExportRequest) -> Dict[str, Any]:
+    """Exports the current measured Fourier solid as binary STL and AP214 STEP."""
+    from loom.clothos.cad_kernel import generate_fourier_mesh, write_binary_stl, write_step_ap214
+
+    analysis = _sample_computation_signal(req.harmonics)
+    if not analysis.get('ready'):
+        raise HTTPException(
+            status_code=409,
+            detail=f"not enough measured samples yet ({analysis.get('sample_count', 0)}/{analysis.get('required_samples', 4)})",
+        )
+
+    mesh = generate_fourier_mesh(
+        analysis['harmonics'],
+        rings=min(48, max(8, int(req.resolution) * 2)),
+        segments=min(96, max(16, int(req.resolution) * 4)),
+        title=req.title.strip() or None,
+    )
+    art_dir = Path(WORKSPACE_ROOT) / "artifacts" / "art"
+    art_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+    stl_path = art_dir / f'fourier_spectral_{stamp}.stl'
+    step_path = art_dir / f'fourier_spectral_{stamp}.step'
+    write_binary_stl(stl_path, mesh)
+    write_step_ap214(step_path, mesh, title=mesh.get('title'))
+    mesh["artifact"] = {
+        'id': stl_path.stem,
+        'title': mesh.get('title'),
+        'stl_url': f'/artifacts/art/{stl_path.name}',
+        'step_url': f'/artifacts/art/{step_path.name}',
+    }
+    return {
+        "success": True,
+        **mesh,
+        "spectrum": {
+            'dominant_mode': analysis['dominant_mode'],
+            'dominant_frequency': analysis['dominant_frequency'],
+            'spectral_energy': analysis['spectral_energy'],
+        },
+        "instrumentation": analysis["instrumentation"],
+    }
 
 
 class DeliberateWorkRequest(BaseModel):

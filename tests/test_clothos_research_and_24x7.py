@@ -66,6 +66,7 @@ class TestClothOSContinuousComputeManager:
         assert mgr.research_harvester is not None
         assert mgr.self_evolution is not None
 
+    @pytest.mark.integration
     def test_manager_single_cycle_executes_safely(self, monkeypatch):
         mgr = ClothOSContinuousComputeManager(cycle_interval_s=0.01)
         # Fast path test: mock heavy external network calls in test

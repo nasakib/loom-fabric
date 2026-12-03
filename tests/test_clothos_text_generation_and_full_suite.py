@@ -23,6 +23,11 @@ import pytest
 from loom.clothos.agent_cli import ClothOSAgentEngine, ClothOSAgentREPL, ExecutionMode
 
 
+# Exercises the live engine end to end (local model inference and the gateway),
+# so it is an integration suite rather than a hermetic unit run.
+pytestmark = pytest.mark.integration
+
+
 @pytest.fixture
 def agent_engine():
     with tempfile.TemporaryDirectory() as tmpdir:

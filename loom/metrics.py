@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import threading
 import time
-from typing import Dict
+from collections import deque
+from typing import Deque, Dict, List
 
 import psutil
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -18,6 +19,7 @@ _requests_total = 0
 _errors_total = 0
 _latency_seconds = 0.0
 _in_flight = 0
+_latency_samples: Deque[float] = deque(maxlen=512)
 
 
 class MetricsMiddleware(BaseHTTPMiddleware):
@@ -33,13 +35,17 @@ class MetricsMiddleware(BaseHTTPMiddleware):
                 _in_flight -= 1
                 _requests_total += 1
                 _errors_total += 1
-                _latency_seconds += time.perf_counter() - started
+                elapsed = time.perf_counter() - started
+                _latency_seconds += elapsed
+                _latency_samples.append(elapsed)
             raise
         with _lock:
             _in_flight -= 1
             _requests_total += 1
             _errors_total += 1 if response.status_code >= 500 else 0
-            _latency_seconds += time.perf_counter() - started
+            elapsed = time.perf_counter() - started
+            _latency_seconds += elapsed
+            _latency_samples.append(elapsed)
         return response
 
 
@@ -76,10 +82,20 @@ def render() -> str:
     return "".join(lines)
 
 
+def recent_latencies(limit: int = 64) -> List[float]:
+    """Returns the most recent measured request latencies in seconds."""
+    with _lock:
+        samples = list(_latency_samples)
+    if limit and limit > 0:
+        samples = samples[-int(limit):]
+    return samples
+
+
 def reset() -> None:
     """Reset counters; intended for tests only."""
     global _requests_total, _errors_total, _latency_seconds, _in_flight, _started
     with _lock:
         _requests_total = _errors_total = _in_flight = 0
         _latency_seconds = 0.0
+        _latency_samples.clear()
         _started = time.time()

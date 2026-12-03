@@ -415,6 +415,128 @@ def make_gyroid_tpms_solid(
 
 
 # ---------------------------------------------------------------------------
+# Fourier Spectral Solid (measured computation signal -> CAD geometry)
+# ---------------------------------------------------------------------------
+
+def make_fourier_surface(
+    coefficients: List[Dict[str, Any]],
+    height_mm: float = 48.0,
+    radius_mm: float = 18.0,
+    rings: int = 24,
+    segments: int = 64,
+    modulation: float = 0.42,
+    twist: float = 0.6,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Builds a watertight solid of revolution whose radius is the measured spectrum.
+
+    r(theta, v) = R * profile(v) * (1 + m * spectral_profile(theta + twist * 2*pi*v))
+
+    The radial ripple is the real Fourier series of the caller's measured signal,
+    twisted along the axis so the spectral history is legible in one solid.
+    """
+    from loom.visualization.fourier import spectral_profile
+
+    r_count = max(4, int(rings))
+    s_count = max(8, int(segments))
+    h = max(1.0, float(height_mm))
+    base = max(1.0, float(radius_mm))
+    m = max(0.0, min(0.6, float(modulation)))
+
+    points: List[float] = []
+    for i in range(r_count + 1):
+        v = i / r_count
+        z = (v - 0.5) * h
+        axial = 0.80 + 0.20 * math.cos(2.0 * math.pi * (v - 0.5))
+        for j in range(s_count):
+            theta = 2.0 * math.pi * j / s_count
+            ripple = spectral_profile(coefficients, theta + twist * 2.0 * math.pi * v)
+            r = base * axial * (1.0 + m * ripple)
+            points.extend([r * math.cos(theta), r * math.sin(theta), z])
+
+    verts = np.asarray(points, dtype=float).reshape(-1, 3)
+    tris: List[List[int]] = []
+    for i in range(r_count):
+        for j in range(s_count):
+            a = i * s_count + j
+            b = i * s_count + (j + 1) % s_count
+            c = (i + 1) * s_count + j
+            d = (i + 1) * s_count + (j + 1) % s_count
+            tris.append([a, c, d])
+            tris.append([a, d, b])
+
+    bottom = len(verts)
+    top = bottom + 1
+    verts = np.vstack([verts, [[0.0, 0.0, -h / 2.0], [0.0, 0.0, h / 2.0]]])
+    top_row = r_count * s_count
+    for j in range(s_count):
+        nxt = (j + 1) % s_count
+        tris.append([bottom, nxt, j])
+        tris.append([top, top_row + j, top_row + nxt])
+
+    triangles = np.asarray(tris, dtype=np.int32)
+    triangles = _orient_triangles_outward_around_center(verts, triangles)
+    return verts, triangles
+
+
+def generate_fourier_mesh(
+    coefficients: List[Dict[str, Any]],
+    height_mm: float = 48.0,
+    radius_mm: float = 18.0,
+    rings: int = 24,
+    segments: int = 64,
+    scale_mm: float = 1.0,
+    title: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Returns the canonical ClothOS mesh dict for a measured Fourier spectrum."""
+    if not coefficients:
+        raise ValueError("a non-empty measured spectrum is required")
+    s = max(0.3, min(3.0, float(scale_mm)))
+    verts, tris = make_fourier_surface(
+        coefficients,
+        height_mm=height_mm * s,
+        radius_mm=radius_mm * s,
+        rings=rings,
+        segments=segments,
+    )
+    centroid = (verts.min(axis=0) + verts.max(axis=0)) / 2.0
+    verts = verts - centroid
+    normals = compute_triangle_normals(verts, tris)
+    metrics = compute_mesh_metrics(verts, tris)
+    peak = max(float(row.get('amplitude', 0.0)) for row in coefficients) or 1.0
+    dominant = max(coefficients, key=lambda row: float(row.get('amplitude', 0.0)))
+    label = title or 'Fourier Spectral Solid (measured computation signal)'
+    return {
+        "model_type": "fourier_spectral_solid",
+        "archetype": "FOURIER_SPECTRAL_SOLID",
+        "title": label,
+        "stem_domain": "Spectral_Computation_Geometry",
+        "formula_latex": "r(theta, v) = R (1 + m * sum_n a_n cos(n*theta - phi_n))",
+        "topological_genus": 0,
+        "dimensions": {
+            "height_mm": round(float(height_mm) * s, 3),
+            "radius_mm": round(float(radius_mm) * s, 3),
+            "harmonic_count": len(coefficients),
+        },
+        "spectral_summary": {
+            "harmonic_count": len(coefficients),
+            "dominant_mode": int(dominant.get("mode", 0)),
+            "dominant_amplitude_ratio": round(float(dominant.get("amplitude", 0.0)) / peak, 6),
+        },
+        "vertex_count": metrics["vertex_count"],
+        "face_count": metrics["triangle_count"],
+        "triangle_count": metrics["triangle_count"],
+        "volume_mm3": metrics["volume_mm3"],
+        "surface_area_mm2": metrics["surface_area_mm2"],
+        "bounds": metrics["bounds"],
+        "unit": "mm",
+        "invariant": "Euler-Poincare: chi = V - E + F",
+        "vertices": [[round(float(x), 4), round(float(y), 4), round(float(z), 4)] for x, y, z in verts],
+        "faces": [[int(a), int(b), int(c)] for a, b, c in tris],
+        "normals": [[round(float(nx), 4), round(float(ny), 4), round(float(nz), 4)] for nx, ny, nz in normals],
+    }
+
+
+# ---------------------------------------------------------------------------
 # All 5 ClothOS Parametric STEM Archetypes
 # ---------------------------------------------------------------------------
 
@@ -424,6 +546,7 @@ def generate_archetype_mesh(
     symmetry_r: float = 0.88,
     scale_mm: float = 1.0,
     resolution: int = 16,
+    spectrum: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """
     Constructs a real 3D triangulated CAD mesh for any ClothOS STEM archetype
@@ -433,6 +556,18 @@ def generate_archetype_mesh(
     key = archetype.strip().upper()
     s = max(0.3, min(3.0, float(scale_mm)))
     components: List[Tuple[np.ndarray, np.ndarray]] = []
+
+    if "FOURIER" in key or "SPECTRAL" in key:
+        if not spectrum:
+            raise ValueError(
+                "the Fourier archetype requires a measured spectrum; refusing to invent a signal"
+            )
+        return generate_fourier_mesh(
+            list(spectrum),
+            rings=min(48, max(8, int(resolution) * 2)),
+            segments=min(96, max(16, int(resolution) * 4)),
+            scale_mm=s,
+        )
 
     if "CAVITY" in key or "MICROWAVE" in key:
         arch_id = "MICROWAVE_CAVITY_FILTER"
