@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest]
         python: ["3.10", "3.12"]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -57,6 +57,14 @@ jobs:
         run: >-
           python -m pytest -q --tb=short
           tests/test_security.py
+          tests/test_autostart.py
+          tests/test_cluster_config.py
+          tests/test_platform_compat.py
+          tests/test_metrics.py
+          tests/test_eval.py
+          tests/test_eval_suites.py
+          tests/test_training_sources.py
+          tests/test_redteam_scope.py
           tests/test_allocator.py
           tests/test_structured_pipeline.py
           tests/test_sovereign_tools.py
@@ -93,3 +101,4 @@ jobs:
         run: |
           /tmp/install-test/bin/loom --help > /dev/null
           /tmp/install-test/bin/weft about > /dev/null
+          /tmp/install-test/bin/python -c "from loom.fabric.dashboard_server import app; from loom.gateway.app import app as gateway"
