@@ -66,6 +66,22 @@ card. It polls the endpoint every 2.5 s, renders the solid with a shaded
 painter's-algorithm canvas projection, shows the harmonic bars and the measured
 instrumentation, and links the exported STL/STEP. Drag orbits, wheel zooms.
 
+![Fourier Spectral 3D card on /visuals](media/fourier-visuals-card.png)
+
+The same solid is a first-class archetype in the **3D STEM CAD Workbench**
+(`/#cad-viewer` → 🌊 Fourier Spectral). *Forge STL/STEP* exports it through
+`/api/visual/fourier/export`; the parametric sliders still apply to the
+engineering archetypes, not to the measured spectrum.
+
+![Fourier spectral solid in the CAD workbench](media/fourier-cad-workbench.png)
+
+### Next step (in progress)
+
+*Fourier CAD Instruments*: save the current measured solid as a named
+instrument, overlay two spectra over time to see spectral drift, and expose
+a `weft fourier` command that exports the same solid headlessly for scripting
+and CI snapshots. All driven by the same measured signal pipeline.
+
 ## Tests
 
 `tests/test_fourier_visualization.py` covers DFT amplitude/phase recovery,

@@ -1,7 +1,7 @@
 # NEXT_STEPS - `loom-fabric`
 
 > Running document. Update it when you finish something, not when you remember.
-> **Last updated:** 2026-12-01
+> **Last updated:** 2026-12-04
 
 ---
 
@@ -42,7 +42,10 @@
 
 ## Next
 
-1. Authenticate the remaining mutating dashboard routes (`/api/agent/directive`,
+1. **Fourier CAD instruments** (`docs/FOURIER_VISUALS.md`): named saved
+   instruments over the measured spectrum, a spectral-drift overlay between two
+   captures, and a headless `weft fourier --out` export for scripting and CI.
+2. Authenticate the remaining mutating dashboard routes (`/api/agent/directive`,
    `/api/cluster/action`, `/api/files/analyze`) or restrict them to loopback.
 - Added SI context: durable per-workspace tab/task/chat state (`/api/si/context`),
   dashboard restore, escaped chat rendering, and conversation context on inference.
