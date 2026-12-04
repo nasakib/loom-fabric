@@ -6,6 +6,8 @@ Tests native kernel execution, shell commands, and stateful session integration.
 import sys
 from pathlib import Path
 
+import pytest
+
 # Add loom-fabric workspace to sys.path
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
 if str(WORKSPACE_ROOT) not in sys.path:
@@ -63,6 +65,7 @@ def test_clothos_shell_ujit():
     print("  * 'ujit bench' output:\n" + "    " + res_bench.stdout.replace("\n", "\n    ").strip())
 
 
+@pytest.mark.integration
 def test_code_interpreter_session():
     print("\n[3] Testing Stateful Python Session with JIT...")
     session = StatefulPythonSession()

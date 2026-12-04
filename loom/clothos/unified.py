@@ -11,7 +11,7 @@ from pathlib import Path
 from loom.clothos.opencode_bridge import run_opencode
 
 LOOM_ROOT = Path(__file__).resolve().parents[2]
-START_CLOTHOS_LOOM = LOOM_ROOT / "Start-ClothOS-System.ps1"
+START_CLOTHOS_LOOM = LOOM_ROOT / "scripts" / "windows" / "Start-ClothOS-System.ps1"
 
 # Keep ClothOS/Loom Python and OpenCode Python environments independent.
 STRIPPED_ENV_VARS = ("PYTHONHOME", "PYTHONPATH", "VIRTUAL_ENV")

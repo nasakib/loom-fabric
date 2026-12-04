@@ -23,18 +23,16 @@ from loom.clothos.research_harvester import OSResearchHarvester
 
 def test_platforms_directory_integrity():
     workspace = Path(__file__).resolve().parent.parent
-    riscv_dir = workspace / "platforms" / "clothos-riscv"
-    x86_dir = workspace / "platforms" / "clothos-x86"
+    # The dual-track kernels live in Python; the old platforms/ placeholder
+    # crates were removed on purpose (hardware claims now come from probes).
+    riscv_mod = workspace / 'loom' / 'clothos' / 'riscv_tpu_emulator.py'
+    x86_mod = workspace / 'loom' / 'clothos' / 'x86_hal_emulator.py'
+    builder_mod = workspace / 'loom' / 'clothos' / 'dual_track_boot_builder.py'
 
-    assert riscv_dir.exists(), "RISC-V platform directory missing"
-    assert (riscv_dir / "Cargo.toml").exists(), "RISC-V Cargo.toml missing"
-    assert (riscv_dir / "src" / "main.rs").exists(), "RISC-V main.rs missing"
-
-    assert x86_dir.exists(), "x86 platform directory missing"
-    assert (x86_dir / "Cargo.toml").exists(), "x86 Cargo.toml missing"
-    assert (x86_dir / "src" / "main.rs").exists(), "x86 main.rs missing"
-    assert (x86_dir / "src" / "multiboot.rs").exists(), "x86 multiboot.rs missing"
-    assert (x86_dir / "src" / "paging.rs").exists(), "x86 paging.rs missing"
+    assert riscv_mod.exists(), "RISC-V dual-track emulator missing"
+    assert x86_mod.exists(), "x86 dual-track emulator missing"
+    assert builder_mod.exists(), "dual-track boot builder missing"
+    assert not (workspace / "platforms" / "clothos-riscv").exists(), "removed RISC-V scaffolding reappeared"
 
 
 def test_x86_hal_emulator_pipeline():

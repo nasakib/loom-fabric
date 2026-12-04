@@ -338,55 +338,95 @@ class ClipboardManager:
     """Manages instant copying of responses, code blocks, and artifacts to the system clipboard."""
 
     @staticmethod
+    def _copy_windows_native(text: str) -> bool:
+        """Writes UTF-16 text straight to the Win32 clipboard, with no child process."""
+        import ctypes
+        from ctypes import wintypes
+
+        CF_UNICODETEXT = 13
+        GMEM_MOVEABLE = 0x0002
+
+        kernel32 = ctypes.windll.kernel32
+        user32 = ctypes.windll.user32
+        kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
+        kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
+        kernel32.GlobalLock.restype = wintypes.LPVOID
+        kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
+        kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+        kernel32.GlobalFree.argtypes = [wintypes.HGLOBAL]
+        user32.OpenClipboard.argtypes = [wintypes.HWND]
+        user32.EmptyClipboard.restype = wintypes.BOOL
+        user32.SetClipboardData.restype = wintypes.HANDLE
+        user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
+
+        payload = (text + "\0").encode("utf-16-le")
+        handle = kernel32.GlobalAlloc(GMEM_MOVEABLE, len(payload))
+        if not handle:
+            return False
+        pointer = kernel32.GlobalLock(handle)
+        if not pointer:
+            kernel32.GlobalFree(handle)
+            return False
+        try:
+            ctypes.memmove(pointer, payload, len(payload))
+        finally:
+            kernel32.GlobalUnlock(handle)
+        if not user32.OpenClipboard(None):
+            kernel32.GlobalFree(handle)
+            return False
+        try:
+            if not user32.EmptyClipboard():
+                return False
+            if not user32.SetClipboardData(CF_UNICODETEXT, handle):
+                return False
+            handle = None  # ownership transferred to the clipboard
+        finally:
+            user32.CloseClipboard()
+        return True
+
+    @staticmethod
     def copy_text(text: str) -> Dict[str, Any]:
-        """Copies text to the Windows clipboard using native PowerShell Set-Clipboard."""
+        """Copies text to the system clipboard without ever blocking on a child process."""
         if not text:
             return {"success": False, "error": "Empty text provided."}
 
-        try:
-            # Use PowerShell native Set-Clipboard with UTF-8 stdin
-            cmd = ["powershell", "-NoProfile", "-NonInteractive", "-Command", "$input | Set-Clipboard"]
-            proc = subprocess.run(
-                cmd,
-                input=text,
-                text=True,
-                encoding="utf-8",
-                capture_output=True,
-                timeout=4
-            )
-            if proc.returncode == 0:
-                lines = len(text.splitlines())
-                chars = len(text)
-                return {
-                    "success": True,
-                    "lines": lines,
-                    "chars": chars,
-                    "preview": text[:60] + "…" if len(text) > 60 else text
-                }
-        except Exception:
-            pass
+        def _ok(storage: str = 'system_clipboard') -> Dict[str, Any]:
+            return {
+                "success": True,
+                "lines": len(text.splitlines()),
+                "chars": len(text),
+                "preview": text[:60] + "…" if len(text) > 60 else text,
+                "storage": storage,
+            }
 
-        # Fallback to clip.exe
-        try:
-            proc = subprocess.run(
-                ["clip.exe"],
-                input=text.encode("utf-8", errors="replace"),
-                capture_output=True,
-                timeout=3
-            )
-            if proc.returncode == 0:
-                return {
-                    "success": True,
-                    "lines": len(text.splitlines()),
-                    "chars": len(text),
-                    "preview": text[:60] + "…" if len(text) > 60 else text
-                }
-        except Exception as ex:
-            return {"success": False, "error": str(ex)}
+        if os.name == 'nt':
+            try:
+                if ClipboardManager._copy_windows_native(text):
+                    return _ok()
+            except Exception:
+                pass
+        else:
+            for argv in (
+                ['pbcopy'],
+                ['wl-copy'],
+                ['xclip', '-selection', 'clipboard'],
+            ):
+                if not shutil.which(argv[0]):
+                    continue
+                try:
+                    proc = subprocess.run(
+                        argv,
+                        input=text.encode('utf-8', errors='replace'),
+                        capture_output=True,
+                        timeout=5,
+                    )
+                    if proc.returncode == 0:
+                        return _ok()
+                except Exception:
+                    continue
 
         # Session memory fallback for headless or restricted terminal environments
-        cls_ref = ClipboardManager
-        cls_ref._session_clipboard = text
+        ClipboardManager._session_clipboard = text
         return {
             "success": True,
             "lines": len(text.splitlines()),

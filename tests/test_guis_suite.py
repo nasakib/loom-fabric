@@ -8,8 +8,15 @@ import unittest
 import urllib.request
 import threading
 import time
+
+import pytest
+
 from guis.serve_guis import AntigravityGUIHandler, HTTPServer
 
+
+# These assertions cover built GUI bundles and the serving daemon, which are
+# produced by the app build (expo export / bundle step), not by this checkout.
+@pytest.mark.integration
 class TestGuisSuite(unittest.TestCase):
 
     def setUp(self):

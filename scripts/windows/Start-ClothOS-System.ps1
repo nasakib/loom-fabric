@@ -19,7 +19,17 @@ param(
 )
 
 $ErrorActionPreference = "SilentlyContinue"
+
+# Resolve the repository root whether this script is run from the repo root or
+# from its canonical home in scripts/windows/.
 $RepoRoot = $PSScriptRoot
+$probe = $PSScriptRoot
+for ($i = 0; $i -lt 4; $i++) {
+    if (Test-Path (Join-Path $probe "pyproject.toml")) { $RepoRoot = $probe; break }
+    $parent = Split-Path $probe -Parent
+    if (-not $parent -or $parent -eq $probe) { break }
+    $probe = $parent
+}
 $PythonExe = Join-Path $RepoRoot ".venv\Scripts\python.exe"
 $LogDir = Join-Path $RepoRoot "logs"
 $OutLog = Join-Path $LogDir "dashboard.out.log"

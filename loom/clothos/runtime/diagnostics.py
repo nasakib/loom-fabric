@@ -83,16 +83,18 @@ class ClothOSDiagnosticsAndOps:
         checks: List[DiagnosticCheck] = []
 
         # Check 1: Dual-Track Platform Integrity
-        riscv_toml = self.workspace_root / "platforms" / "clothos-riscv" / "Cargo.toml"
-        x86_toml = self.workspace_root / "platforms" / "clothos-x86" / "Cargo.toml"
-        if riscv_toml.exists() and x86_toml.exists():
+        # The dual-track kernels are Python emulator modules; the old platforms/
+        # scaffolding held placeholder crates that were removed deliberately.
+        riscv_mod = self.workspace_root / 'loom' / 'clothos' / 'riscv_tpu_emulator.py'
+        x86_mod = self.workspace_root / 'loom' / 'clothos' / 'x86_hal_emulator.py'
+        if riscv_mod.exists() and x86_mod.exists():
             checks.append(DiagnosticCheck(
                 check_id="PLATFORM_DUAL_TRACK",
                 subsystem="Bootloader & Platforms",
                 title="RISC-V and x86 Platform Scaffolding",
                 status="PASS",
                 severity="CRITICAL",
-                details="Both RISC-V 64-bit and x86_64 platform configurations are intact.",
+                details="Both RISC-V 64-bit and x86_64 dual-track emulator modules are intact.",
             ))
         else:
             checks.append(DiagnosticCheck(
@@ -101,7 +103,7 @@ class ClothOSDiagnosticsAndOps:
                 title="RISC-V and x86 Platform Scaffolding",
                 status="FAIL",
                 severity="CRITICAL",
-                details="Missing platform files in platforms/ directory.",
+                details="Missing dual-track emulator modules under loom/clothos/.",
                 remediation_action="rebuild_platform_manifests",
             ))
 

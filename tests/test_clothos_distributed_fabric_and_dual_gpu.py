@@ -17,6 +17,7 @@ from loom.clothos.skill_evolver import SkillEvolver, ClothOSSkill
 # DualGPURunner Test Suite
 # ==============================================================================
 
+@pytest.mark.hardware
 def test_dual_gpu_topology_and_vram_pooling():
     topo = ClothOSDualGPURunner.get_topology()
     assert topo["status"] == "PAIRED_ONLINE"

@@ -4675,6 +4675,7 @@ def serve_dashboard_ui() -> Any:
                         <button class="btn" onclick="loadCadMesh('rotor')">⚙️ Epicyclic Rotor</button>
                         <button class="btn" onclick="loadCadMesh('gyroid')">🧬 Gyroid TPMS</button>
                         <button class="btn" onclick="loadCadMesh('microfluidic')">💧 Microfluidic</button>
+                        <button class="btn" onclick="loadFourierCadMesh()" title="Live measured computation spectrum as a watertight solid">🌊 Fourier Spectral</button>
                     </div>
                 </div>
 
@@ -7583,7 +7584,28 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
             }
         }
 
+        async function loadFourierCadMesh() {
+            activeCadModel = 'fourier';
+            cadZoom = 1.0;
+            cadPan = { x: 0, y: 0 };
+            showToast('Measuring live computation spectrum...');
+            try {
+                const res = await fetch('/api/visual/fourier?harmonics=10&resolution=14');
+                if (!res.ok) { throw new Error(`HTTP ${res.status}`); }
+                const data = await res.json();
+                if (!data.ready) {
+                    showToast(`Collecting measured samples (${(data.signal || {}).sample_count || 0}/4)...`);
+                    return;
+                }
+                applyLoadedCadMesh(data.mesh);
+                showToast(`Fourier solid: ${data.mesh.triangle_count} triangles, dominant mode ${data.spectrum.dominant_mode}`);
+            } catch (err) {
+                showToast('Fourier CAD error: ' + err.message);
+            }
+        }
+
         async function previewCustomCadMesh() {
+            if (activeCadModel === 'fourier') { return loadFourierCadMesh(); }
             const q = getCadParamsQuery();
             const qs = `freq_mhz=${encodeURIComponent(q.freq_mhz)}&symmetry_r=${encodeURIComponent(q.symmetry_r)}&scale_mm=${encodeURIComponent(q.scale_mm)}&resolution=${encodeURIComponent(q.resolution)}`;
             try {
@@ -7606,6 +7628,22 @@ Beneath the operator's fingers, the copper did not feel cold. It thrummed with a
             const arch = archMap[activeCadModel] || activeCadModel.toUpperCase();
             showToast(`Forging parametric BREP (.step) & triangulated .stl for ${arch}...`);
             try {
+                if (activeCadModel === 'fourier') {
+                    const fres = await fetch('/api/visual/fourier/export', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ harmonics: 10, resolution: 14 })
+                    });
+                    if (!fres.ok) {
+                        showToast(fres.status === 409 ? 'Collecting measured samples; try again in a moment.' : `Export failed (HTTP ${fres.status})`);
+                        return;
+                    }
+                    const fdata = await fres.json();
+                    applyLoadedCadMesh(fdata);
+                    await refreshCadStlList();
+                    showToast(`Exported ${fdata.artifact.id} (${fdata.triangle_count} triangles)`);
+                    return;
+                }
                 const res = await fetch('/api/cad/synthesize', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },

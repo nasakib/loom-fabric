@@ -131,3 +131,14 @@ def test_fourier_visual_requires_a_token_off_loopback():
 
     remote = TestClient(app, client=('203.0.113.9', 50000))
     assert remote.get('/api/visual/fourier').status_code == 401
+
+
+def test_dashboard_cad_workbench_offers_the_fourier_solid():
+    from loom.fabric.dashboard_server import app
+
+    client = TestClient(app, client=('127.0.0.1', 50000))
+    html = client.get('/').text
+    assert 'Fourier Spectral' in html
+    assert 'loadFourierCadMesh' in html
+    assert '/api/visual/fourier/export' in html
+

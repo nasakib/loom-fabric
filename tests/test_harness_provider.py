@@ -154,7 +154,10 @@ def test_parse_providers_merges_builtins_and_infers_key_source():
         parse_providers({"broken": {"bogus": True}})
 
 
-def test_write_api_key_roundtrip(tmp_path):
+def test_write_api_key_roundtrip(tmp_path, monkeypatch):
+    # An earlier test may leave OPENROUTER_API_KEY in the environment;
+    # the key-file roundtrip must be verified against the file alone.
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     target = tmp_path / "nested" / "openrouter.key"
     written = write_api_key("  sk-or-roundtrip  ", target)
     assert written == target

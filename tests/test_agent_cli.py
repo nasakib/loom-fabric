@@ -1925,7 +1925,14 @@ def test_glowing_aura_and_activity_details_tracking(workspace_root):
 
     glyph = GlowActivityIndicator.get_pulse_glyph()
 
-    assert any(g in glyph for g in ["■", "▲", "◆", "►", "◈", "●", "✦", "█"])
+    # The pulse glyph comes from the active theme's palette as Rich markup;
+    # assert it renders exactly one non-ASCII symbol rather than pinning a palette.
+    import re as _re
+
+    plain = _re.sub(r"\[[^\]]*\]", "", glyph).strip()
+    assert plain
+    assert len(plain) == 1
+    assert not plain.isascii()
 
 
 

@@ -50,7 +50,7 @@ def test_diagnostics_scan_and_repair():
 def test_desktop_frontend_artifact_integrity():
     workspace = Path(__file__).resolve().parent.parent
     html_file = workspace / "deliverables" / "desktop" / "clothos_desktop.html"
-    bat_file = workspace / "Launch-ClothOS-Desktop.bat"
+    bat_file = workspace / "scripts" / "windows" / "Launch-ClothOS-Desktop.bat"
 
     assert html_file.exists()
     assert html_file.stat().st_size > 5000

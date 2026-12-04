@@ -112,6 +112,7 @@ class TestClothOSUnifiedAutonomousEngine:
         # Should return deliverable or None cleanly
         assert del_name is None or isinstance(del_name, str)
 
+    @pytest.mark.integration
     def test_single_supervised_cycle_full_pipeline(self, engine, monkeypatch):
         # Prevent live LLM API call during test cycle
         monkeypatch.setattr(engine, "step_phase1_drain_tasks", lambda max_tasks=1: 0)

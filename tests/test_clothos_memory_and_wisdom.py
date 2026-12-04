@@ -81,6 +81,7 @@ class TestClothOSMemoryAndWisdom:
         assert restored["salience_score"] == 0.88
         assert "TEST-ROT-001" not in wisdom_engine.rotated_nullspace
 
+    @pytest.mark.integration
     def test_autonomous_evolution_cycle_with_cognitive_loop(self):
         engine = AutonomousSelfEvolutionEngine()
         iteration = engine.run_evolution_cycle(iteration_num=99)
