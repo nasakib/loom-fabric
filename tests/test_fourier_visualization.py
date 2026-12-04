@@ -142,3 +142,111 @@ def test_dashboard_cad_workbench_offers_the_fourier_solid():
     assert 'loadFourierCadMesh' in html
     assert '/api/visual/fourier/export' in html
 
+
+
+def _seed_measured_signal(count: int = 6) -> None:
+    from loom.visualization.fourier import computation_signal
+
+    computation_signal._samples.clear()
+    for value in range(1, count + 1):
+        computation_signal.observe(float(value))
+
+
+def test_spectral_drift_reports_modal_and_dominant_change():
+    from loom.visualization.fourier import spectral_drift
+
+    baseline = [{'mode': 2, 'amplitude': 5.0}, {'mode': 3, 'amplitude': 1.0}]
+    current = [{'mode': 2, 'amplitude': 1.0}, {'mode': 3, 'amplitude': 6.0}]
+    drift = spectral_drift(baseline, current)
+    assert drift['dominant_mode_baseline'] == 2
+    assert drift['dominant_mode_current'] == 3
+    assert drift['dominant_shifted'] is True
+    assert drift['total_drift'] == pytest.approx(9.0 / 7.0, abs=1e-6)
+    assert [row['mode'] for row in drift['modes']] == [2, 3]
+
+
+def test_instrument_names_reject_paths():
+    from loom.visualization.fourier import validate_instrument_name
+
+    assert validate_instrument_name('  morning baseline ') == 'morning baseline'
+    for bad in ('../escape', '', 'a/b', 'x' * 60):
+        with pytest.raises(ValueError):
+            validate_instrument_name(bad)
+
+
+def test_instrument_store_round_trip(tmp_path):
+    from loom.visualization.fourier import InstrumentStore
+
+    store = InstrumentStore(tmp_path / 'instruments.json', limit=2)
+    harmonics = [{'mode': 2, 'amplitude': 3.5, 'phase': 0.4}, {'mode': 5, 'amplitude': 0.75, 'phase': -1.1}]
+    record = store.save('baseline', harmonics, {'cpu_percent': 12.5})
+    assert record['provenance'] == 'measured'
+    assert store.list()[0]['name'] == 'baseline'
+    saved = store.get('baseline')
+    assert saved['harmonics'][0]['amplitude'] == pytest.approx(3.5)
+    assert store.save('second', harmonics)
+    assert store.save('third', harmonics)
+    assert [row['name'] for row in store.list()] == ['second', 'third']
+    assert store.drift('second', harmonics)['total_drift'] == pytest.approx(0.0, abs=1e-9)
+    assert store.delete('second') is True
+    assert store.delete('second') is False
+    assert store.get('missing') is None
+
+
+def test_instrument_endpoints_save_list_drift_and_delete(tmp_path, monkeypatch):
+    from loom.fabric import dashboard_server
+    from loom.visualization.fourier import InstrumentStore
+
+    store = InstrumentStore(tmp_path / 'instruments.json')
+    monkeypatch.setattr(dashboard_server, '_fourier_store', lambda: store)
+    _seed_measured_signal()
+
+    client = TestClient(dashboard_server.app, client=('127.0.0.1', 50000))
+    assert client.get('/api/visual/fourier/instruments').json() == {'instruments': []}
+
+    saved = client.post('/api/visual/fourier/instruments', json={'name': 'baseline', 'harmonics': 6})
+    assert saved.status_code == 200
+    assert saved.json()['instrument']['name'] == 'baseline'
+
+    listed = client.get('/api/visual/fourier/instruments').json()['instruments']
+    assert [row['name'] for row in listed] == ['baseline']
+
+    drift = client.get('/api/visual/fourier/instruments/baseline/drift?harmonics=6')
+    assert drift.status_code == 200
+    assert drift.json()['ready'] is True
+
+    assert client.get('/api/visual/fourier/instruments/nope/drift').status_code == 404
+    assert client.post('/api/visual/fourier/instruments', json={'name': '../evil'}).status_code == 400
+    assert client.delete('/api/visual/fourier/instruments/baseline').status_code == 200
+    assert client.delete('/api/visual/fourier/instruments/baseline').status_code == 404
+
+
+def test_fourier_cli_saves_drifts_and_exports(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from loom.harness.cli import app as cli
+    from loom.visualization.fourier import InstrumentStore
+
+    store = InstrumentStore(tmp_path / 'instruments.json')
+    monkeypatch.setattr('loom.harness.fourier_cmd._store', lambda: store)
+    runner = CliRunner()
+
+    saved = runner.invoke(cli, ['fourier', 'save', 'cli-baseline'])
+    assert saved.exit_code == 0, saved.output
+    listed = runner.invoke(cli, ['fourier', 'list'])
+    assert 'cli-baseline' in listed.output
+
+    drift = runner.invoke(cli, ['fourier', 'drift', 'cli-baseline'])
+    assert drift.exit_code == 0, drift.output
+    assert 'drift' in drift.output
+
+    stem = tmp_path / 'out' / 'spectral'
+    exported = runner.invoke(cli, ['fourier', 'export', '--out', str(stem), '--resolution', '6'])
+    assert exported.exit_code == 0, exported.output
+    assert stem.with_suffix('.stl').exists()
+    assert 'ISO-10303-21' in stem.with_suffix('.step').read_text(encoding='utf-8')
+
+    deleted = runner.invoke(cli, ['fourier', 'delete', 'cli-baseline'])
+    assert deleted.exit_code == 0
+    assert runner.invoke(cli, ['fourier', 'drift', 'cli-baseline']).exit_code == 1
+

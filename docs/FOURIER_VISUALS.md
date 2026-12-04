@@ -75,12 +75,47 @@ engineering archetypes, not to the measured spectrum.
 
 ![Fourier spectral solid in the CAD workbench](media/fourier-cad-workbench.png)
 
-### Next step (in progress)
+## Fourier CAD instruments
 
-*Fourier CAD Instruments*: save the current measured solid as a named
-instrument, overlay two spectra over time to see spectral drift, and expose
-a `weft fourier` command that exports the same solid headlessly for scripting
-and CI snapshots. All driven by the same measured signal pipeline.
+A *capture* is the measured spectrum plus its instrumentation, stored under the
+state directory (`fourier_instruments.json`, 24 most recent, names restricted to
+letters, digits, spaces, dots, underscores and hyphens, 1-48 characters).
+
+| Endpoint | Purpose |
+| --- | --- |
+| `GET /api/visual/fourier/instruments` | List saved captures |
+| `POST /api/visual/fourier/instruments` | Save `{name, harmonics}` from a fresh measurement |
+| `GET /api/visual/fourier/instruments/{name}/drift?harmonics=10` | Compare the capture against a fresh measurement |
+| `DELETE /api/visual/fourier/instruments/{name}` | Remove a capture |
+
+*Drift* is `sum(|current - baseline|) / max(sum(baseline), sum(current))` over the
+mode amplitudes, plus the dominant mode on each side and a `dominant_shifted`
+flag. It is a measured distance, not a prediction: two captures of an idle
+machine score near zero, and a busy machine shifts modal energy even when the
+dominant mode stays put.
+
+The `/visuals` card exposes the same surface: name + **Save**, a capture picker
+with **Drift** and **✕** delete.
+
+![Fourier CAD instruments](media/fourier-instruments.png)
+
+### Headless CLI
+
+`weft fourier` drives the identical pipeline without a browser:
+
+```powershell
+weft fourier status                      # record one sample, print the spectrum
+weft fourier save baseline               # capture the current spectrum
+weft fourier list                        # saved captures
+weft fourier drift baseline              # drift a capture against now
+weft fourier export -o artifacts/art/x --resolution 16   # write .stl and .step
+weft fourier delete baseline
+```
+
+`--json` is available on `status`, `list`, `drift` and `export`'s siblings for
+scripting; `export` is always on disk. A fresh process has an empty ring buffer,
+so the commands record warmup observations first and only report `ready` once at
+least four measured samples exist.
 
 ## Tests
 

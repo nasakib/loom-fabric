@@ -42,10 +42,7 @@
 
 ## Next
 
-1. **Fourier CAD instruments** (`docs/FOURIER_VISUALS.md`): named saved
-   instruments over the measured spectrum, a spectral-drift overlay between two
-   captures, and a headless `weft fourier --out` export for scripting and CI.
-2. Authenticate the remaining mutating dashboard routes (`/api/agent/directive`,
+1. Authenticate the remaining mutating dashboard routes (`/api/agent/directive`,
    `/api/cluster/action`, `/api/files/analyze`) or restrict them to loopback.
 - Added SI context: durable per-workspace tab/task/chat state (`/api/si/context`),
   dashboard restore, escaped chat rendering, and conversation context on inference.
@@ -53,6 +50,9 @@
   Modelfile export), and the QLoRA continual-training run (`weft-4b-v2`).
 - Added LoRA/six-tool `weft` tools to the harness (`loom_gen_image`,
   `loom_gen_video`, `loom_jit`, `loom_models`, `loom_status`).
+- Added Fourier CAD instruments (`docs/FOURIER_VISUALS.md`): named measured-spectrum
+  captures, spectral drift against a fresh measurement, dashboard controls, and a
+  headless `weft fourier status|save|list|drift|export|delete` CLI.
 - Added `loomcode --tui` (Textual) and `integrations/opencode` (Loom provider via
   the gateway on :8002) plus `integrations/free-code` local-only notes.
 2. Delete or quarantine the simulation layer (`loom/si`, `loom/neuro`) and its dashboard panels.

@@ -105,6 +105,11 @@ class FourierExportRequest(BaseModel):
     title: str = ""
 
 
+class FourierInstrumentRequest(BaseModel):
+    name: str = ""
+    harmonics: int = 10
+
+
 class SIContextChatItem(BaseModel):
     sender: str = ""
     text: str = ""
@@ -3031,30 +3036,9 @@ def load_cad_stl_file_api(filename: str) -> Dict[str, Any]:
 
 def _sample_computation_signal(harmonics: int = 10) -> Dict[str, Any]:
     """Records measured computation samples (CPU load, a NumPy burst, request latency) and analyzes them."""
-    import psutil
+    from loom.visualization.fourier import measured_observation
 
-    from loom import metrics
-    from loom.visualization.fourier import computation_signal, measure_microbenchmark
-
-    cpu = float(psutil.cpu_percent(interval=None))
-    burst_ms = measure_microbenchmark()
-    latencies = metrics.recent_latencies(32)
-    latency_ms = (sum(latencies) / len(latencies)) * 1000.0 if latencies else 0.0
-
-    computation_signal.observe(cpu)
-    computation_signal.observe(burst_ms)
-    if latencies:
-        computation_signal.observe(latency_ms)
-
-    analysis = computation_signal.analyze(harmonics=harmonics)
-    analysis["instrumentation"] = {
-        "cpu_percent": round(cpu, 3),
-        "numpy_burst_ms": round(burst_ms, 4),
-        "mean_request_latency_ms": round(latency_ms, 4),
-        "sample_count": len(computation_signal),
-        "provenance": "measured",
-    }
-    return analysis
+    return measured_observation(harmonics)
 
 
 @app.get("/api/visual/fourier")
@@ -3092,6 +3076,65 @@ def get_fourier_computation_visual(harmonics: int = 10, resolution: int = 14) ->
         "mesh": mesh,
         "instrumentation": analysis["instrumentation"],
     }
+
+
+def _fourier_store():
+    from loom.visualization.fourier import InstrumentStore
+
+    return InstrumentStore()
+
+
+@app.get("/api/visual/fourier/instruments")
+def list_fourier_instruments() -> Dict[str, Any]:
+    """Lists named captures of the measured spectrum."""
+    return {"instruments": _fourier_store().list()}
+
+
+@app.get("/api/visual/fourier/instruments/{name}/drift")
+def get_fourier_instrument_drift(name: str, harmonics: int = 10) -> Dict[str, Any]:
+    """Records a fresh measured sample and drifts it against the named capture."""
+    store = _fourier_store()
+    try:
+        baseline = store.get(name)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if baseline is None:
+        raise HTTPException(status_code=404, detail=f"unknown instrument: {name}")
+    analysis = _sample_computation_signal(harmonics)
+    if not analysis.get('ready'):
+        return {"ready": False, "signal": analysis}
+    from loom.visualization.fourier import spectral_drift
+
+    drift = spectral_drift(baseline.get('harmonics') or [], analysis['harmonics'])
+    return {"ready": True, "name": baseline.get("name"), "captured_at": baseline.get("captured_at"), **drift}
+
+
+@app.post("/api/visual/fourier/instruments")
+def save_fourier_instrument(req: FourierInstrumentRequest) -> Dict[str, Any]:
+    """Saves the current measured spectrum as a named instrument."""
+    analysis = _sample_computation_signal(req.harmonics)
+    if not analysis.get('ready'):
+        raise HTTPException(
+            status_code=409,
+            detail=f"not enough measured samples yet ({analysis.get('sample_count', 0)}/{analysis.get('required_samples', 4)})",
+        )
+    try:
+        record = _fourier_store().save(req.name, analysis['harmonics'], analysis.get('instrumentation'))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"success": True, "instrument": {"name": record["name"], "captured_at": record["captured_at"], "harmonics": len(record["harmonics"])}}
+
+
+@app.delete("/api/visual/fourier/instruments/{name}")
+def delete_fourier_instrument(name: str) -> Dict[str, Any]:
+    """Removes a named instrument capture."""
+    try:
+        removed = _fourier_store().delete(name)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not removed:
+        raise HTTPException(status_code=404, detail=f"unknown instrument: {name}")
+    return {"success": True}
 
 
 @app.post("/api/visual/fourier/export")

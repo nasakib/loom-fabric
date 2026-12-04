@@ -383,6 +383,17 @@
 <button class="btn" onclick="exportFourierSolid()" title="Write the current measured spectrum to STL and STEP">⬇ Export STL / STEP</button>
 </div>
 <div id="fourier-export-links" style="font-size: 11px; margin-top: 6px;"></div>
+<div style="border-top: 1px solid var(--border); margin-top: 10px; padding-top: 8px;">
+<div style="font-size: 10px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 6px;">FOURIER INSTRUMENTS</div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+<input id="fourier-instrument-name" type="text" maxlength="48" placeholder="instrument name" style="font-size: 11px; padding: 4px 6px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-primary); width: 118px; min-width: 0;">
+<button class="btn" onclick="saveFourierInstrument()" title="Capture the current measured spectrum">💾 Save</button>
+<select id="fourier-instrument-select" style="font-size: 11px; padding: 4px 6px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-primary); max-width: 100%;"><option value="">-- instrument --</option></select>
+<button class="btn" onclick="driftFourierInstrument()" title="Compare a saved capture against the current measured spectrum">↗ Drift</button>
+<button class="btn" onclick="deleteFourierInstrument()" title="Remove the selected instrument">✕</button>
+</div>
+<div id="fourier-instrument-status" style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary); margin-top: 6px;">&mdash;</div>
+</div>
 </div>
 </div>
 </div>
@@ -2783,6 +2794,73 @@
         }
     };
 
+    const INST_STATUS = document.getElementById('fourier-instrument-status');
+    const INST_SELECT = document.getElementById('fourier-instrument-select');
+
+    function instrumentStatus(text) {
+        if (INST_STATUS) INST_STATUS.innerText = text;
+    }
+
+    async function refreshFourierInstruments() {
+        if (!INST_SELECT) return;
+        try {
+            const res = await fetch('/api/visual/fourier/instruments');
+            if (!res.ok) return;
+            const data = await res.json();
+            const prev = INST_SELECT.value;
+            INST_SELECT.innerHTML = '<option value="">-- instrument --</option>';
+            (data.instruments || []).forEach(function (row) {
+                const opt = document.createElement('option');
+                opt.value = row.name;
+                opt.textContent = row.name + ' (' + row.harmonics + ' modes, ' + row.captured_at + ')';
+                INST_SELECT.appendChild(opt);
+            });
+            if (prev) INST_SELECT.value = prev;
+        } catch (err) { /* polling keeps going */ }
+    }
+
+    window.saveFourierInstrument = async function () {
+        const input = document.getElementById('fourier-instrument-name');
+        const name = input ? input.value.trim() : '';
+        if (!name) { instrumentStatus('Name an instrument first.'); return; }
+        try {
+            const res = await fetch('/api/visual/fourier/instruments', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: name, harmonics: 10 })
+            });
+            const data = await res.json();
+            if (!res.ok) { instrumentStatus(data.detail || 'Save failed.'); return; }
+            instrumentStatus('Saved ' + data.instrument.name + ' · ' + data.instrument.harmonics + ' modes');
+            if (input) input.value = '';
+            await refreshFourierInstruments();
+        } catch (err) { instrumentStatus(String(err)); }
+    };
+
+    window.driftFourierInstrument = async function () {
+        const name = INST_SELECT ? INST_SELECT.value : '';
+        if (!name) { instrumentStatus('Select an instrument first.'); return; }
+        try {
+            const res = await fetch('/api/visual/fourier/instruments/' + encodeURIComponent(name) + '/drift?harmonics=10');
+            const data = await res.json();
+            if (!res.ok || data.ready === false) { instrumentStatus(data.detail || 'Not enough measured samples yet.'); return; }
+            const before = data.dominant_mode_baseline;
+            const after = data.dominant_mode_current;
+            instrumentStatus('Drift ' + Number(data.total_drift).toFixed(4) + ' · dominant ' + before + ' → ' + after + (data.dominant_shifted ? ' (shifted)' : ' (stable)'));
+        } catch (err) { instrumentStatus(String(err)); }
+    };
+
+    window.deleteFourierInstrument = async function () {
+        const name = INST_SELECT ? INST_SELECT.value : '';
+        if (!name) { instrumentStatus('Select an instrument first.'); return; }
+        try {
+            const res = await fetch('/api/visual/fourier/instruments/' + encodeURIComponent(name), { method: 'DELETE' });
+            if (!res.ok) { instrumentStatus('Delete failed.'); return; }
+            instrumentStatus('Deleted ' + name);
+            await refreshFourierInstruments();
+        } catch (err) { instrumentStatus(String(err)); }
+    };
+
     canvas.addEventListener('mousedown', function (e) {
         view.dragging = true;
         view.lastX = e.clientX;
@@ -2823,6 +2901,8 @@
     requestAnimationFrame(animate);
     pollFourier();
     setInterval(pollFourier, 2500);
+    refreshFourierInstruments();
+    setInterval(refreshFourierInstruments, 15000);
 })();
 </script>
 </body>

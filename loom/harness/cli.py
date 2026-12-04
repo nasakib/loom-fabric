@@ -305,6 +305,11 @@ def list_providers(
         print(f"{marker} {name:<14} {spec.type:<7} {model:<44} {status}")
 
 
+from loom.harness.fourier_cmd import app as fourier_app
+
+app.add_typer(fourier_app, name="fourier")
+
+
 @app.callback(invoke_without_command=True)
 def run(
     ctx: typer.Context,
