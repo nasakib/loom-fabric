@@ -105,6 +105,7 @@ class TestWorkerProcessLock:
 
 
 class TestUsefulComputeWorkEngine:
+    @pytest.mark.integration
     def test_hygiene_code_audit_pytest_distillation_and_briefing(self, tmp_path, monkeypatch):
         monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
 
@@ -290,6 +291,7 @@ class TestMoltbookAndExperimentationDiversity:
 
 
 class TestDeliverableGatingAndSelfTraining:
+    @pytest.mark.integration
     def test_deliverable_gating_and_self_training_dedup(self, tmp_path, monkeypatch):
         monkeypatch.setattr(Path, "home", classmethod(lambda cls: tmp_path))
         store = HypothesisStore(db_path=tmp_path / "gate.db", workspace_root=tmp_path)

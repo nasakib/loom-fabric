@@ -61,6 +61,8 @@ jobs:
           tests/test_cluster_config.py
           tests/test_platform_compat.py
           tests/test_metrics.py
+          tests/test_fourier_visualization.py
+          tests/test_diffusion_backend.py
           tests/test_eval.py
           tests/test_eval_suites.py
           tests/test_training_sources.py

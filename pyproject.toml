@@ -52,6 +52,14 @@ dev = [
 embeddings = [
     "onnxruntime>=1.18.0",
 ]
+diffusion = [
+    "torch>=2.2",
+    "diffusers>=0.31",
+    "transformers>=4.44",
+    "accelerate>=1.0",
+    "safetensors>=0.4",
+    "huggingface_hub>=0.26",
+]
 tui = [
     "textual>=0.80",
 ]

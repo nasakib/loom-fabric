@@ -927,6 +927,8 @@ try {{
             "md_file": str(md_path.relative_to(self.workspace_root)).replace("\\", "/"),
             "preview_url": f"/artifacts/art/{html_path.name}",
             "svg_preview": vis_res["svg_preview"],
+            "image_backend": vis_res.get("image_backend", "procedural"),
+            "image_meta": vis_res.get("image_meta", {}),
             "content_excerpt": f"{vis_res['algorithm']} seed={vis_res['seed']} {vis_res['width']}x{vis_res['height']}",
         }
 

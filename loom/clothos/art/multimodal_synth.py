@@ -301,17 +301,45 @@ def synthesize_high_res_image(
     real_seed = int(seed if seed is not None else digest)
     real_hue = float(hue if hue is not None else ((real_seed % 1000) / 1000.0))
 
-    algos = list(_IMAGE_RENDERERS.keys())
-    chosen_algo = algorithm if algorithm in _IMAGE_RENDERERS else algos[real_seed % len(algos)]
-    renderer = _IMAGE_RENDERERS[chosen_algo]
-
-    img = renderer(width, height, real_seed, real_hue)
     png_path = out_dir / f"{art_id}.png"
     webp_path = out_dir / f"{art_id}.webp"
     svg_path = out_dir / f"{art_id}.svg"
 
-    img.save(str(png_path), format="PNG", optimize=True)
-    img.save(str(webp_path), format="WEBP", quality=92)
+    diffusion_meta = None
+    diffusion_reason = ""
+    try:
+        from loom.gen import diffusion as _diffusion
+
+        state = _diffusion.status()
+        if state["enabled"] and not state["missing_packages"]:
+            try:
+                diffusion_meta = _diffusion.generate_image(
+                    title,
+                    png_path,
+                    size=(width, height),
+                    seed=real_seed,
+                )
+            except _diffusion.DiffusionUnavailable as exc:
+                diffusion_reason = str(exc)
+        else:
+            diffusion_reason = state["reason"]
+    except Exception as exc:  # noqa: BLE001 - optional backend
+        diffusion_reason = str(exc)
+
+    if diffusion_meta is not None:
+        chosen_algo = f"diffusion:{diffusion_meta['model']}"
+        from PIL import Image
+
+        img = Image.open(png_path)
+        img.save(str(webp_path), format="WEBP", quality=92)
+    else:
+        algos = list(_IMAGE_RENDERERS.keys())
+        chosen_algo = algorithm if algorithm in _IMAGE_RENDERERS else algos[real_seed % len(algos)]
+        renderer = _IMAGE_RENDERERS[chosen_algo]
+
+        img = renderer(width, height, real_seed, real_hue)
+        img.save(str(png_path), format="PNG", optimize=True)
+        img.save(str(webp_path), format="WEBP", quality=92)
 
     # Unique procedural companion SVG preview referencing distinct geometry
     svg_elems: List[str] = []
@@ -346,8 +374,12 @@ def synthesize_high_res_image(
     )
     svg_path.write_text(svg_content, encoding="utf-8")
 
+    if diffusion_meta is None and not diffusion_reason:
+        diffusion_reason = "diffusion gate is off"
     return {
         "algorithm": chosen_algo,
+        "image_backend": "diffusion" if diffusion_meta is not None else "procedural",
+        "image_meta": diffusion_meta or {"reason": diffusion_reason},
         "seed": real_seed,
         "width": width,
         "height": height,

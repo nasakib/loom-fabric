@@ -621,6 +621,7 @@ def test_agentic_brain_cns_and_self_teaching(agent_engine):
 
 
 
+@pytest.mark.integration
 def test_jarvis_and_self_training_knowledge_engine(agent_engine):
 
     # 1. Test Jarvis Briefing
@@ -701,6 +702,7 @@ def test_jarvis_and_self_training_knowledge_engine(agent_engine):
 
 
 
+@pytest.mark.integration
 def test_idle_art_and_closed_loop_learning_feedback(agent_engine):
 
     # 1. Test Art Creation tool

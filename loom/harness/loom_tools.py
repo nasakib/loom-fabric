@@ -37,12 +37,22 @@ def register_loom_tools(tools: WorkspaceTools) -> None:
     def loom_gen_image(prompt: str, path: Optional[str] = None, size: int = 768) -> ToolResult:
         if tools.permission == "read-only":
             raise ToolError("image generation writes files; workspace is read-only")
-        from loom.gen.image import generate_image
+        from loom.gen.image import render_image
 
         size = max(64, min(2048, int(size)))
         target = tools.resolve(path or f"generated/{_slug(prompt)}-{int(time.time())}.png", for_write=True)
-        generate_image(prompt, target, size=(size, size))
-        return ToolResult(ok=True, output=f"image: {target}", meta={"path": str(target)})
+        result = render_image(prompt, target, size=(size, size))
+        backend = result.get('provenance', 'procedural')
+        detail = backend
+        if backend == 'diffusion':
+            detail = f"diffusion ({result.get('model')}, {result.get('steps')} steps, {result.get('elapsed_s')}s)"
+        elif result.get('reason'):
+            detail = f"procedural ({result['reason']})"
+        return ToolResult(
+            ok=True,
+            output=f"image: {target} [{detail}]",
+            meta={"path": str(target), "backend": backend, "image": result},
+        )
 
     def loom_gen_video(
         prompt: str,

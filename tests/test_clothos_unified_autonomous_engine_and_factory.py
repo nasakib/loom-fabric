@@ -92,6 +92,7 @@ class TestClothOSUnifiedAutonomousEngine:
         assert isinstance(crystallized, int)
         assert len(engine.skill_evolver.list_skills()) >= 5
 
+    @pytest.mark.integration
     def test_crystallize_problem_resolution_and_distillation_link(self, engine):
         res = engine.crystallize_problem_resolution(
             problem="VFS /etc directory missing",

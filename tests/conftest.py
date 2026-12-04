@@ -120,3 +120,35 @@ def requires_nvidia_ml():
 @pytest.fixture(autouse=False)
 def requires_torch():
     pytest.importorskip("torch")
+
+
+# ---------------------------------------------------------------------------
+# Hermetic network boundary
+# ---------------------------------------------------------------------------
+
+@pytest.fixture(autouse=True)
+def hermetic_network_guard(request, monkeypatch):
+    """Fail fast when a non-integration test reaches for the network.
+
+    Hangs in this suite have come from tests that quietly call a model endpoint
+    whose host is unreachable: urllib waits for its own long timeout while pytest
+    waits for a shorter one. Only loopback is allowed here; anything else must be
+    marked ``integration`` (or ``hardware``) and then runs unguarded.
+    """
+    if request.node.get_closest_marker('integration') or request.node.get_closest_marker('hardware'):
+        yield
+        return
+    import socket
+
+    original = socket.socket.connect
+
+    def guarded_connect(self, address):
+        host = address[0] if isinstance(address, tuple) else ''
+        if host not in ('127.0.0.1', '::1', 'localhost', ''):
+            raise OSError(
+                f'hermetic test attempted network access to {host!r}; mark the test integration'
+            )
+        return original(self, address)
+
+    monkeypatch.setattr(socket.socket, 'connect', guarded_connect)
+    yield

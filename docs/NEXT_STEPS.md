@@ -1,19 +1,24 @@
 # NEXT_STEPS - `loom-fabric`
 
 > Running document. Update it when you finish something, not when you remember.
-> **Last updated:** 2026-12-04
+> **Last updated:** 2026-12-03
+> **New to the project?** Start with `docs/MASTER_CONTEXT_HANDOFF.md` - it is the canonical
+> onboarding document and links back here for the live task list.
 
 ---
 
 ## Status
 
 - **Release:** v0.3.0 on `master` (PR #2, `98d441fe`), plus the post-release consolidation below.
-- **Health:** hermetic harness/gen/distill tests: 18 passed. Core CI subset: see workflow.
+- **Health:** hermetic suite `571 passed, 36 deselected`; CI green on `9e8620b3`;
+  `ruff --select E9,F821,F811,F823` clean.
 - **Runtime:** dashboard on `:8087` restarted with the current tree; 24/7 worker supervised by
   `Start-24-7-Compute.bat` (canonical module path).
 
 ## Done recently
 
+- Added `docs/MASTER_CONTEXT_HANDOFF.md`: single onboarding/context document (architecture,
+  runtime topology, feature status, boundaries, security, testing, providers, open work).
 - Added `loom/harness` (`loomcode`): workspace-jailed tools, Ollama tool loop, redacted sessions,
   permission modes; `clothos code` dispatches to it.
 - Added `loom/gen` (`loom gen text|image|video|code`) with deterministic procedural PNG/GIF output.
@@ -53,10 +58,16 @@
 - Added Fourier CAD instruments (`docs/FOURIER_VISUALS.md`): named measured-spectrum
   captures, spectral drift against a fresh measurement, dashboard controls, and a
   headless `weft fourier status|save|list|drift|export|delete` CLI.
+- Added an opt-in HuggingFace diffusion backend (`docs/DIFFUSION.md`): `loom/gen/diffusion.py`
+  loads a Stable Diffusion pipeline from the hub cache, honours an explicit offline mode,
+  and reports provenance so procedural plates are never presented as model output.
+  `loom gen backend`, `loom gen fetch`, and `loom gen image --backend` expose it; the media
+  studio and `loom_gen_image` tool carry the backend in their records. Verified with a real
+  512px, 8-step `segmind/tiny-sd` render on CPU (39.8 s).
 - Added `loomcode --tui` (Textual) and `integrations/opencode` (Loom provider via
   the gateway on :8002) plus `integrations/free-code` local-only notes.
 2. Delete or quarantine the simulation layer (`loom/si`, `loom/neuro`) and its dashboard panels.
 2. Split `loom/fabric/dashboard_server.py` into routers; move harness/gen endpoints into it.
 3. Make the full suite hermetic and green; remove 45 s timeout flakes.
-4. Add a real diffusion backend (or keep images procedural and say so) and ffmpeg video export.
+4. Add ffmpeg video export (the diffusion backend and its provenance rules landed in `docs/DIFFUSION.md`).
 5. Replace distillation with an actual fine-tuning run on a GPU runner.

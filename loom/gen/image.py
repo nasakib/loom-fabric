@@ -1,11 +1,11 @@
-"""Deterministic procedural image generation."""
+"""Image generation: measured diffusion models when enabled, procedural otherwise."""
 
 from __future__ import annotations
 
 import hashlib
 import random
 from pathlib import Path
-from typing import Tuple
+from typing import Any, Dict, Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -96,3 +96,61 @@ def generate_image(
     out_path.parent.mkdir(parents=True, exist_ok=True)
     final.save(out_path, format="PNG")
     return out_path
+
+
+def render_image(
+    prompt: str,
+    out: Path | str,
+    *,
+    size: Tuple[int, int] = (1024, 1024),
+    seed: Optional[int] = None,
+    backend: str = "auto",
+    steps: Optional[int] = None,
+    model: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Renders an image and reports which backend actually produced it.
+
+    ``backend`` is ``auto`` (diffusion when enabled and installed, procedural
+    otherwise), ``procedural`` (never touches the model) or ``diffusion``
+    (requires the model; raises ``DiffusionUnavailable`` instead of falling back).
+    The returned dict always carries ``provenance`` so callers never present a
+    procedural gradient as a model render.
+    """
+    if backend not in {"auto", "procedural", "diffusion"}:
+        raise ValueError("backend must be auto, procedural or diffusion")
+    fallback_reason = "procedural backend requested"
+    if backend != "procedural":
+        from loom.gen import diffusion
+
+        state = diffusion.status()
+        attempt = backend == "diffusion" or state["enabled"]
+        if attempt:
+            try:
+                result = diffusion.generate_image(
+                    prompt,
+                    out,
+                    size=size,
+                    seed=seed,
+                    steps=steps,
+                    model=model,
+                    force=(backend == "diffusion"),
+                )
+                return {**result, "requested_backend": backend}
+            except diffusion.DiffusionUnavailable as exc:
+                if backend == "diffusion":
+                    raise
+                fallback_reason = str(exc)
+        else:
+            fallback_reason = state["reason"] or "diffusion unavailable"
+
+    path = generate_image(prompt, out, size=size, seed=seed)
+    return {
+        "png_file": str(path),
+        "width": size[0],
+        "height": size[1],
+        "seed": _seed(prompt, seed),
+        "provenance": "procedural",
+        "reason": fallback_reason,
+        "requested_backend": backend,
+    }
+
