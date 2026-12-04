@@ -48,6 +48,10 @@ dev = [
     "pytest-timeout>=2.2",
     "black>=23.9.0",
     "ruff>=0.1.0",
+    # FastAPI 0.165's telemetry bridge calls opentelemetry's get_logger with the
+    # pre-1.46 signature; pin the test environment until upstream catches up.
+    "opentelemetry-api<1.46",
+    "opentelemetry-sdk<1.46",
 ]
 embeddings = [
     "onnxruntime>=1.18.0",
