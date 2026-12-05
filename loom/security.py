@@ -117,6 +117,18 @@ def _client_is_loopback(request: Request) -> bool:
     return bool(client) and is_loopback_host(client.host)
 
 
+def require_loopback_or_token(request: Request) -> None:
+    """Requires loopback trust or a valid fabric token; fails closed when unconfigured."""
+    if trust_loopback() and _client_is_loopback(request):
+        return
+    from fastapi import HTTPException
+
+    expected = get_master_token()
+    presented = _presented_token(request)
+    if not expected or not presented or not hmac.compare_digest(presented, expected):
+        raise HTTPException(status_code=401, detail="missing or invalid X-Fabric-Token")
+
+
 class TokenGuardMiddleware(BaseHTTPMiddleware):
     """Requires the Loom token for every non-loopback client."""
 

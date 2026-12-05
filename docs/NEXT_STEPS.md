@@ -1,7 +1,7 @@
 # NEXT_STEPS - `loom-fabric`
 
 > Running document. Update it when you finish something, not when you remember.
-> **Last updated:** 2026-12-03
+> **Last updated:** 2026-12-05
 > **New to the project?** Start with `docs/MASTER_CONTEXT_HANDOFF.md` - it is the canonical
 > onboarding document and links back here for the live task list.
 
@@ -47,8 +47,8 @@
 
 ## Next
 
-1. Authenticate the remaining mutating dashboard routes (`/api/agent/directive`,
-   `/api/cluster/action`, `/api/files/analyze`) or restrict them to loopback.
+1. ~~Authenticate the remaining mutating dashboard routes (`/api/agent/directive`,
+   `/api/cluster/action`, `/api/files/analyze`)~~ (Done 2026-12-05).
 - Added SI context: durable per-workspace tab/task/chat state (`/api/si/context`),
   dashboard restore, escaped chat rendering, and conversation context on inference.
 - Added `loom dataset` (versioned store), `loom train` (Axolotl/llama.cpp/
@@ -66,6 +66,12 @@
   512px, 8-step `segmind/tiny-sd` render on CPU (39.8 s).
 - Added `loomcode --tui` (Textual) and `integrations/opencode` (Loom provider via
   the gateway on :8002) plus `integrations/free-code` local-only notes.
+- Authenticated the remaining mutating dashboard routes (`/api/agent/directive`,
+  `/api/cluster/action`, `/api/files/analyze`) with `require_loopback_or_token`
+  (`loom/security.py`), keeping loopback unaffected unless `LOOM_TRUST_LOOPBACK=0`;
+  verified in `tests/test_security.py` and documented in `SECURITY.md` / `docs/ENVIRONMENT.md`.
+
+## Next
 2. Delete or quarantine the simulation layer (`loom/si`, `loom/neuro`) and its dashboard panels.
 2. Split `loom/fabric/dashboard_server.py` into routers; move harness/gen endpoints into it.
 3. Make the full suite hermetic and green; remove 45 s timeout flakes.

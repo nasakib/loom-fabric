@@ -202,9 +202,10 @@ Read this before repeating claims:
 - Loopback (`127.0.0.1`/`::1`) is trusted. Non-loopback clients must send
   `X-Fabric-Token: <master token>`; comparison is constant-time and **fail-closed**.
 - `.loom_master_token` is the shared secret (also used by `tools/sync_nodes.py`).
-- `/api/os/shell/exec` is guarded; **open task:** the remaining mutating routes
-  (`/api/agent/directive`, `/api/cluster/action`, `/api/files/analyze`) still need the same
-  treatment - loopback-only by intent but not yet enforced.
+- `/api/os/shell/exec` is guarded; the remaining mutating dashboard routes
+  (`/api/agent/directive`, `/api/cluster/action`, `/api/files/analyze`) now
+  also enforce `require_loopback_or_token` (loopback unaffected unless
+  `LOOM_TRUST_LOOPBACK=0`; non-loopback without a valid token fails closed with 401).
 - The in-process code interpreter is full-trust. The env var is a guard-rail, not a sandbox.
 
 ---
@@ -266,6 +267,7 @@ Windows notes that have caused real failures:
 
 | Commit | Summary |
 | --- | --- |
+| *(pending)* | Security P0: `require_loopback_or_token` enforced on `/api/agent/directive`, `/api/cluster/action`, and `/api/files/analyze` (`tests/test_security.py`, `SECURITY.md`, `docs/ENVIRONMENT.md`) |
 | `a4c57e4a` | HuggingFace diffusion backend: opt-in gate, provenance, CLI, media/tool wiring |
 | `9e8620b3` | Fourier CAD instruments: named captures, spectral drift, dashboard controls, `weft fourier` CLI |
 | `043b2836` | Docs: Fourier screenshots + next-step note |
@@ -287,10 +289,9 @@ gateway metrics, VFS/shell token guards, Node 2 sync.
 
 ### P0 - security
 
-1. **Authenticate the remaining mutating dashboard routes**
-   (`/api/agent/directive`, `/api/cluster/action`, `/api/files/analyze`).
-   *Acceptance:* non-loopback requests without `X-Fabric-Token` return 401; loopback
-   unaffected; tests cover both; `docs/ENVIRONMENT.md` / `SECURITY.md` updated.
+- *(Done)* Authenticated the remaining mutating dashboard routes
+  (`/api/agent/directive`, `/api/cluster/action`, `/api/files/analyze`) with
+  `require_loopback_or_token` and added regression tests in `tests/test_security.py`.
 
 ### P1 - remove fiction
 

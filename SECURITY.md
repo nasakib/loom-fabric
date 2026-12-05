@@ -31,6 +31,11 @@ dashboard (`:8087`) both bind loopback and trust local clients.
   from any non-loopback client. Do not expose the dashboard port publicly: the
   endpoint is capable of arbitrary commands for an authenticated caller. The weft
   harness blocks machine-wide destructive commands and never uses `shell=True`.
+- **Mutating dashboard routes.** `/api/agent/directive`, `/api/cluster/action`,
+  and `/api/files/analyze` enforce `require_loopback_or_token`: loopback callers
+  are trusted unless `LOOM_TRUST_LOOPBACK=0`, while non-loopback callers must
+  present `X-Fabric-Token` or `Authorization: Bearer <token>` and fail closed
+  with `401` when no token is configured.
 - **Python execution.** The agent's code interpreter and the experimental sandbox
   evaluator are disabled by default. `LOOM_ENABLE_CODE_EXEC=1` enables full-trust
   in-process execution; it is not a security boundary, so use it only in a

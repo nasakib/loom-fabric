@@ -38,6 +38,7 @@ What it does with the data:
 - No file content is read; git only reports root/branch/dirty.
 - Every probe fails soft: offline or missing tools produce notes, not errors.
 - Nothing is written; the snapshot is ephemeral.
+- Mutating dashboard routes (`/api/agent/directive`, `/api/cluster/action`, `/api/files/analyze`) require loopback or `X-Fabric-Token` / `Authorization: Bearer <token>` (see `SECURITY.md`).
 
 ## Next signals worth adding
 

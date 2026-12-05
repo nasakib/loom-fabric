@@ -44,7 +44,7 @@ from loom.fabric.unified_gpu_mesh import unified_gpu_mesh
 from loom.postcomputational.pipeline_engine import postcomputational_pipeline
 from loom.torque.enclave import TorqueEnclave
 from loom.fabric.port_manager import port_manager
-from loom.security import TokenGuardMiddleware, cors_origins, exposure_notice
+from loom.security import TokenGuardMiddleware, cors_origins, exposure_notice, require_loopback_or_token
 from loom.metrics import MetricsMiddleware, render as render_metrics
 from starlette.responses import PlainTextResponse
 from loom import cluster_config
@@ -248,8 +248,9 @@ def control_agent(req: AgentControlRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/agent/directive")
-def add_agent_directive(req: AgentDirectiveRequest) -> Dict[str, Any]:
+def add_agent_directive(request: Request, req: AgentDirectiveRequest) -> Dict[str, Any]:
     """Dispatches a new user directive into the autonomous ClothOS inbox (.agent/DIRECTIVES.md)."""
+    require_loopback_or_token(request)
     from loom.clothos.agent_controller import agent_controller
     agent_controller.add_directive(req.directive)
     return {"status": "SUCCESS", "directive": req.directive, "agent": agent_controller.get_status()}
@@ -320,6 +321,7 @@ async def analyze_uploaded_or_local_file(
     - Multipart file upload (`file=...`)
     - JSON payload (`{"file_path": "..."}`)
     """
+    require_loopback_or_token(request)
     from loom.clothos.universal_file_analyzer import analyze_any_file
 
     target_path: Optional[Path] = None
@@ -924,9 +926,9 @@ def get_keys_status_api() -> Dict[str, Any]:
 
 
 @app.post("/api/cluster/action")
-
-def trigger_cluster_action(req: ClusterActionRequest) -> Dict[str, Any]:
+def trigger_cluster_action(request: Request, req: ClusterActionRequest) -> Dict[str, Any]:
     """Executes high-level cluster orchestration commands headlessly."""
+    require_loopback_or_token(request)
     from loom.gui import CrossPlatformClusterController
 
     controller = CrossPlatformClusterController()
