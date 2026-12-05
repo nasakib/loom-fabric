@@ -104,17 +104,22 @@ def node2_exec(command: str, timeout: int = 180) -> dict:
         headers={"Content-Type": "application/json", "X-Fabric-Token": token},
         method="POST",
     )
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    with opener.open(request, timeout=timeout) as response:
         return json.loads(response.read().decode("utf-8"))
 
 
 def deploy() -> dict:
     if not BUNDLE.exists():
         build_bundle()
+    token = get_master_token()
+    if not token:
+        raise RuntimeError("no fabric token configured; cannot download bundle from Node 1")
     download = (
         "$ProgressPreference='SilentlyContinue'; "
         f"$dst='{NODE2_REPO}'; $zip=Join-Path $dst 'sync_bundle.zip'; "
-        f"Invoke-WebRequest -UseBasicParsing '{NODE1_URL}/api/cluster/sync_bundle.zip' -OutFile $zip -TimeoutSec 120; "
+        f"$hdr=@{{'X-Fabric-Token'='{token}'}}; "
+        f"Invoke-WebRequest -UseBasicParsing '{NODE1_URL}/api/cluster/sync_bundle.zip' -Headers $hdr -OutFile $zip -TimeoutSec 120; "
         "Write-Output ('DOWNLOADED=' + (Get-Item $zip).Length)"
     )
     result = node2_exec(download, timeout=120)
