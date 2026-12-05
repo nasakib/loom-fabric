@@ -139,7 +139,7 @@ def main() -> int:
                 candidates.append((p, p.stat().st_size if p.is_file() else size_recursive(p)))
 
     if args.include_build:
-        for spec in ("tests/__pycache__", "platforms/clothos-x86/target", "platforms/clothos-riscv/target"):
+        for spec in ("tests/__pycache__",):
             p = ROOT / spec
             if p.exists():
                 candidates.append((p, size_recursive(p)))
