@@ -1004,6 +1004,14 @@ app.include_router(anthropic_router)
 app.include_router(sovereign_router)
 
 
+@app.get("/v1/tools/diagnostics")
+async def api_tools_diagnostics() -> Dict[str, Any]:
+    """Runs live self-diagnostics across all SovereignToolbox precision instruments."""
+    from loom.tools.toolbox import toolbox
+
+    return toolbox.run_self_diagnostics()
+
+
 
 
 

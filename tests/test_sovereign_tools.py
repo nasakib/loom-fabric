@@ -328,3 +328,83 @@ def test_epistemic_audit_detects_pseudoscience_and_physical_violations():
     res_good = gauge.audit_hypothesis(good_claim)
     assert res_good.is_grounded is True
     assert res_good.rubbish_score < 0.10
+
+
+def test_professional_grade_upgrades_and_diagnostics(tmp_path):
+    """Verify upgraded validation, CRC32 framing, concurrency locks, WORM verify, and diagnostics."""
+    import threading
+    from loom.tools.hammer import HammerForge
+    from loom.tools.vise import freeze_state
+
+    # 1. Caliper Linf enforcement + secret detection + negative prob guard
+    cal = CaliperGauge()
+    with pytest.raises(ValueError):
+        cal.gauge_routing_entropy([0.5, -0.1])
+    secret_check = cal.verify_pii_purity("key=sk-proj-1234567890abcdef123456 ssn=123-45-6789")
+    assert secret_check["is_pure"] is False
+    assert secret_check["leaked_secrets_count"] >= 2
+
+    # 2. Chisel decorator preservation + AST replacement
+    ch = ChiselAblator()
+    src = "@staticmethod\ndef greet():\n    return 'hi'\n"
+    sliced = ch.slice_ast_definition(src, "greet")
+    assert sliced is not None and "@staticmethod" in sliced
+    replaced = ch.replace_ast_definition(src, "greet", "@staticmethod\ndef greet():\n    return 'hello'\n")
+    assert "return 'hello'" in replaced
+
+    # 3. Vise per-resource concurrency & immutable snapshot
+    vise = ViseLock()
+    entered_b = threading.Event()
+    def _worker_b():
+        with vise.clamp("res_b", timeout_sec=1.0):
+            entered_b.set()
+    with vise.clamp("res_a", timeout_sec=1.0):
+        t = threading.Thread(target=_worker_b)
+        t.start()
+        t.join(timeout=1.0)
+        assert entered_b.is_set()
+    snap = freeze_state({"a": [1, 2]})
+    with pytest.raises(TypeError):
+        snap["a"] = 3
+
+    # 4. TapDie CRC32 tamper rejection & validation
+    td = TapDieThreader()
+    with pytest.raises(ValueError):
+        td.tap_socket_endpoint("127.0.0.1", 99999)
+    frame = bytearray(td.die_payload({"x": 42}))
+    frame[-1] ^= 0xFF
+    assert td.verify_and_unwrap(bytes(frame))[0] is False
+
+    # 5. Wrench raw markdown JSON clamping
+    wr = WrenchCoupler()
+    clamped = wr.tighten_schema('```json\n{"name": "Fenced", "confidence": 0.91, "junk": 1}\n```', SampleRigidModel)
+    assert clamped.name == "Fenced"
+
+    # 6. Winch real offloaded execution
+    wn = WinchHoist()
+    off = wn.execute_offloaded("calc-1", lambda x, y: x * y, 6, 7)
+    assert off["result"] == 42 and off["simulated"] is False
+
+    # 7. Hammer dequantize, verify_rivet & deterministic dead_blow
+    hm = HammerForge()
+    w = np.ones((4, 4), dtype=np.float32) * 2.5
+    hm.forge(w, bits=8, tensor_id="w8")
+    assert hm.dequantize("w8").shape == (4, 4)
+    hm.rivet("R_1", {"a": 1})
+    assert hm.verify_rivet("R_1", {"a": 1}) is True
+    assert hm.verify_rivet("R_1", {"a": 2}) is False
+    d1 = hm.dead_blow(np.array([1.0, 2.0]), seed=7)
+    d2 = hm.dead_blow(np.array([1.0, 2.0]), seed=7)
+    assert d1.perturbed_norm == d2.perturbed_norm
+
+    # 8. Ratchet verify_integrity & Drill live telemetry
+    rat = RatchetEngine(workspace_root=tmp_path, ledger_file=tmp_path / "r.json", home_ledger=tmp_path / "hr.json")
+    assert rat.click("AX_T1", "Theorem test", "proof-abc", 0.95) is True
+    assert rat.verify_integrity()["valid"] is True
+    dr = DrillInspector()
+    assert dr.bore_vertical_trace("hi")["hardware_live_telemetry"] is True
+
+    # 9. Unified self-diagnostics
+    diag = SovereignToolbox.get_instance().run_self_diagnostics()
+    assert diag["healthy"] is True
+    assert diag["passed_count"] == diag["total_count"]

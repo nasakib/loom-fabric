@@ -112,7 +112,7 @@ def test_require_loopback_or_token_fails_closed_without_configured_token():
 
 @pytest.fixture
 def mutating_dashboard_setup(tmp_path, monkeypatch):
-    from loom.clothos.agent_controller import agent_controller
+    from loom.clothos.agent.controller import agent_controller
     from loom.fabric import dashboard_server
 
     monkeypatch.setattr(agent_controller, "add_directive", lambda _d: None)

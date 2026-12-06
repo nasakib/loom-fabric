@@ -467,7 +467,7 @@ def analyze_any_file(file_path: Union[str, Path], chunk_size: int = 1500) -> Dic
             meta, body_text = _analyze_notebook(path)
         elif ext in _DOC_EXTS or magic.startswith("PDF"):
             category = "document"
-            from loom.clothos.doc_parser import parse_document_text_only
+            from loom.clothos.text.doc_parser import parse_document_text_only
             doc_res = parse_document_text_only(path, chunk_size=chunk_size)
             meta = {k: v for k, v in doc_res.items() if k not in ("chunks", "full_text", "raw_text")}
             body_text = "\n".join(doc_res.get("chunks", [])) or str(doc_res)

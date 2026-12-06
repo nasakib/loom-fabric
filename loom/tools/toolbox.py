@@ -21,7 +21,11 @@ Unifies all 10 mechanical computing tools:
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, Optional
+import time
+from typing import Any, Callable, Dict, Optional
+
+import numpy as np
+from pydantic import BaseModel
 
 from loom.tools.caliper import CaliperGauge
 from loom.tools.chisel import ChiselAblator
@@ -46,7 +50,7 @@ logger = logging.getLogger("loom.tools.toolbox")
 class SovereignToolbox:
     """The complete mechanical, mathematical, epistemic, and genetic tool suite for Fabric, Loom & ClothOS."""
 
-    _instance: Optional[SovereignToolbox] = None
+    _instance: Optional["SovereignToolbox"] = None
 
     def __init__(self):
         # 1. Drive & Security
@@ -132,6 +136,52 @@ class SovereignToolbox:
             "software_genetics": self.genetics.get_status(),
             "truth_imagination": self.imagination.get_status(),
             "temporal_cognition": self.cognition.get_status(),
+        }
+
+    def run_self_diagnostics(self) -> Dict[str, Any]:
+        """Exercise every sovereign tool end-to-end and report per-tool health & latency."""
+        checks: Dict[str, Dict[str, Any]] = {}
+
+        def _probe(name: str, fn: Callable[[], Any]) -> None:
+            t0 = time.perf_counter()
+            try:
+                detail = fn()
+                checks[name] = {
+                    "ok": True,
+                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    "detail": detail,
+                }
+            except Exception as exc:
+                checks[name] = {
+                    "ok": False,
+                    "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+                    "error": str(exc),
+                }
+
+        class _DiagSchema(BaseModel, frozen=True):
+            name: str
+
+        _probe("torque", lambda: self.torque.vault.snapshot() is not None and True)
+        _probe("caliper", lambda: self.caliper.measure_error_margin([1.0, 0.0], [1.0, 0.0])["within_tolerance"])
+        _probe("chisel", lambda: "def f" in (self.chisel.slice_ast_definition("def f():\n    return 1\n", "f") or ""))
+        _probe("vise", lambda: self.vise.lock_pmp_napot()["clamped"])
+        _probe("drill", lambda: self.drill.bore_vertical_trace("diagnostic", "qwen2.5:7b")["depth_layers_count"] == 5)
+        _probe("tap_die", lambda: self.tap_die.verify_and_unwrap(self.tap_die.die_payload({"ok": True}))[0])
+        _probe("wrench", lambda: self.wrench.tighten_schema({"name": "ok", "extra": 1}, _DiagSchema).name == "ok")
+        _probe("winch", lambda: self.winch.execute_offloaded("diag", lambda x: x + 1, 1)["result"] == 2)
+        _probe("hammer", lambda: self.hammer.verify_rivet("diag", {"v": 1}) if self.hammer.get_rivet("diag") else (self.hammer.rivet("diag", {"v": 1}) is not None))
+        _probe("ratchet", lambda: self.ratchet.verify_integrity()["valid"])
+        _probe("lathe", lambda: float(np.linalg.norm(self.lathe.turn_embeddings(np.array([[1.0, 2.0]], dtype=np.float32))[0])) > 0.99)
+        _probe("fiduciary", lambda: self.fiduciary.audit_action("run math benchmark").is_fiduciary_aligned)
+        _probe("epistemic_gauge", lambda: self.epistemic_gauge.audit_hypothesis("Energy is conserved in closed systems").is_grounded)
+
+        passed = sum(1 for item in checks.values() if item["ok"])
+        total = len(checks)
+        return {
+            "healthy": passed == total,
+            "passed_count": passed,
+            "total_count": total,
+            "checks": checks,
         }
 
 

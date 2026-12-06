@@ -322,7 +322,7 @@ async def analyze_uploaded_or_local_file(
     - JSON payload (`{"file_path": "..."}`)
     """
     require_loopback_or_token(request)
-    from loom.clothos.universal_file_analyzer import analyze_any_file
+    from loom.clothos.text.file_analyzer import analyze_any_file
 
     target_path: Optional[Path] = None
     if file is not None and file.filename:

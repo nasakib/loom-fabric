@@ -34,34 +34,62 @@ Rust Migration Blueprint:
 from __future__ import annotations
 
 import re
+import threading
 import uuid
 from typing import Dict, List, Pattern, Tuple
 from loom.config import get_settings
 from loom.types import ScrubbedPayload, ScrubberProtocol
 
+_EXTRA_SECRET_PATTERNS: Tuple[Tuple[str, Pattern[str]], ...] = (
+    ("PEM_KEY", re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----")),
+    ("JWT", re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b")),
+    ("API_KEY", re.compile(r"\b(?:sk-(?:proj-|ant-|live_|test_)?[A-Za-z0-9_-]{16,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})\b")),
+    ("SSN", re.compile(r"\b\d{3}-\d{2}-\d{4}\b")),
+)
+_CARD_CANDIDATE_RE = re.compile(r"\b(?:\d[ -]*?){13,19}\b")
+
+
+def _luhn_check(digits: str) -> bool:
+    if not (13 <= len(digits) <= 19) or not digits.isdigit():
+        return False
+    total = 0
+    for idx, ch in enumerate(reversed(digits)):
+        d = ord(ch) - 48
+        if idx % 2 == 1:
+            d *= 2
+            if d > 9:
+                d -= 9
+        total += d
+    return total % 10 == 0
+
 
 class RehydrationVault:
-    """Stateful, thread-safe vault mapping synthetic tokens to sensitive source entities."""
+    """Thread-safe vault mapping synthetic tokens to sensitive source entities."""
 
     def __init__(self) -> None:
         """Initializes empty vault store."""
+        self._lock = threading.RLock()
         self._store: Dict[str, str] = {}
 
     def insert(self, token: str, original_entity: str) -> None:
         """Stores a token-to-entity mapping."""
-        self._store[token] = original_entity
+        with self._lock:
+            self._store[token] = original_entity
 
     def get(self, token: str) -> str:
         """Retrieves the original entity corresponding to the given token."""
-        return self._store.get(token, token)
+        with self._lock:
+            return self._store.get(token, token)
 
     def snapshot(self) -> Dict[str, str]:
         """Returns an immutable copy of the active vault mapping."""
-        return dict(self._store)
+        with self._lock:
+            return dict(self._store)
 
     def clear(self) -> None:
         """Wipes the vault memory."""
-        self._store.clear()
+        with self._lock:
+            self._store.clear()
 
 
 class TorqueScrubber:
@@ -117,16 +145,27 @@ class TorqueScrubber:
             self.vault.insert(synthetic_token, term)
             counter += len(matches)
 
-        # 2. Anonymize PII and Secrets
-        for tag, pattern in self._pii_patterns:
+        # 2. Anonymize Structured Secrets (PEM, JWT, API keys, SSN) + Luhn Cards + Configured PII
+        combined_patterns: List[Tuple[str, Pattern[str]]] = list(_EXTRA_SECRET_PATTERNS) + list(self._pii_patterns)
+        for tag, pattern in combined_patterns:
             matches = list(pattern.finditer(scrubbed))
             for match in matches:
                 matched_val = match.group(0)
-                # Avoid re-tokenizing an existing synthetic token
                 if matched_val.startswith("<<") and matched_val.endswith(">>"):
                     continue
                 synthetic_token = f"<<SEC_{tag}_{uuid.uuid4().hex[:6]}>>"
-                # Safe precise replacement
+                scrubbed = scrubbed.replace(matched_val, synthetic_token)
+                token_map[synthetic_token] = matched_val
+                self.vault.insert(synthetic_token, matched_val)
+                counter += 1
+
+        for match in list(_CARD_CANDIDATE_RE.finditer(scrubbed)):
+            matched_val = match.group(0)
+            if matched_val.startswith("<<") and matched_val.endswith(">>"):
+                continue
+            digits = "".join(ch for ch in matched_val if ch.isdigit())
+            if _luhn_check(digits):
+                synthetic_token = f"<<SEC_CARD_{uuid.uuid4().hex[:6]}>>"
                 scrubbed = scrubbed.replace(matched_val, synthetic_token)
                 token_map[synthetic_token] = matched_val
                 self.vault.insert(synthetic_token, matched_val)

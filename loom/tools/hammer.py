@@ -30,8 +30,9 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import threading
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 from pydantic import BaseModel, Field
 
@@ -103,39 +104,38 @@ class HammerForge:
     """
 
     def __init__(self):
+        self._lock = threading.RLock()
         self._rivet_vault: Dict[str, RivetSeal] = {}
+        self._forged_store: Dict[str, Tuple[np.ndarray, float, tuple[int, ...], int]] = {}
         self.forged_tensors_count: int = 0
         self.rivets_driven: int = 0
         self.deadlocks_smashed: int = 0
         self.dead_blow_strikes: int = 0
         self.peen_tests_conducted: int = 0
 
-    # -------------------------------------------------------------------------
-    # 1. Weight Forge: Cold-Forging Weight Tensors into Crystalline Lattices
-    # -------------------------------------------------------------------------
     def forge(
         self,
         weights: np.ndarray,
         bits: int = 4,
         tensor_id: Optional[str] = None,
     ) -> ForgedLattice:
-        """
-        Cold-forges continuous floating-point weights into a discrete crystal lattice.
-        Supports INT8, INT4, and BitNet ternary {-1, 0, 1} (bits <= 2).
-        """
+        """Cold-forge floating-point weights into discrete INT8/INT4 or ternary lattices."""
+        if bits not in (2, 4, 8):
+            raise ValueError(f"bits must be one of (2, 4, 8), got {bits}")
         arr = np.asarray(weights, dtype=np.float32)
+        if arr.size == 0:
+            raise ValueError("weights array must be non-empty")
+
         tid = tensor_id or f"tensor_forge_{int(time.time() * 1000)}"
         orig_bytes = arr.nbytes
 
         if bits <= 2:
-            # BitNet 1.58b / Ternary Cold-Forging: {-1, 0, 1}
             scale = float(np.mean(np.abs(arr)) + 1e-9)
             quantized = np.clip(np.round(arr / scale), -1, 1).astype(np.int8)
             reconstructed = quantized.astype(np.float32) * scale
-            forged_bytes = int(np.ceil(arr.size * 2 / 8))  # 2 bits per weight
+            forged_bytes = int(np.ceil(arr.size * 2 / 8))
             zero_point = 0.0
         else:
-            # Standard Linear Uniform INT-k Cold-Forging
             qmin = -(2 ** (bits - 1))
             qmax = (2 ** (bits - 1)) - 1
             w_max = float(np.max(np.abs(arr))) + 1e-9
@@ -145,16 +145,15 @@ class HammerForge:
             forged_bytes = int(np.ceil(arr.size * bits / 8))
             zero_point = 0.0
 
-        # Calculate Frobenius error norm: ||W - W_hat||_F / (||W||_F + 1e-9)
         norm_orig = float(np.linalg.norm(arr))
         norm_diff = float(np.linalg.norm(arr - reconstructed))
         rel_frob_error = round(norm_diff / (norm_orig + 1e-9), 6)
-
-        # Compression ratio
         compression = round(float(orig_bytes) / max(forged_bytes, 1), 2)
         density = round(float(np.count_nonzero(quantized)) / max(quantized.size, 1), 4)
 
-        self.forged_tensors_count += 1
+        with self._lock:
+            self._forged_store[tid] = (quantized, scale, tuple(arr.shape), bits)
+            self.forged_tensors_count += 1
         return ForgedLattice(
             tensor_id=tid,
             original_shape=list(arr.shape),
@@ -168,6 +167,15 @@ class HammerForge:
             density=density,
         )
 
+    def dequantize(self, tensor_id: str) -> np.ndarray:
+        """Reconstruct a stored forged lattice back into float32 weights for inspection."""
+        with self._lock:
+            entry = self._forged_store.get(tensor_id)
+        if entry is None:
+            raise KeyError(f"Unknown forged tensor '{tensor_id}'")
+        quantized, scale, shape, _bits = entry
+        return (quantized.astype(np.float32) * scale).reshape(shape)
+
     # -------------------------------------------------------------------------
     # 2. Riveter: Permanent Silicon PMP Hardware Pinning & Cryptographic WORM
     # -------------------------------------------------------------------------
@@ -177,51 +185,62 @@ class HammerForge:
         payload: Dict[str, Any],
         lock_csr: bool = True,
     ) -> RivetSeal:
-        """
-        Drives a permanent, non-reversible hardware rivet into silicon or WORM storage.
-        Sets RISC-V M-mode CSR pmpcfg Bit 7 (L = Locked). Once driven, this invariant
-        CANNOT be overwritten or deleted.
-        """
-        if identifier in self._rivet_vault:
-            existing = self._rivet_vault[identifier]
-            logger.warning(f"Rivet '{identifier}' is already permanently sealed into silicon.")
-            return existing
+        """Drive an immutable SHA-256 WORM seal (idempotent on existing identifier)."""
+        with self._lock:
+            if identifier in self._rivet_vault:
+                existing = self._rivet_vault[identifier]
+                logger.warning("Rivet '%s' is already permanently sealed.", identifier)
+                return existing
 
-        serialized = json.dumps(payload, sort_keys=True).encode("utf-8")
-        worm_hash = hashlib.sha256(serialized).hexdigest()
-        seal = RivetSeal(
-            rivet_id=f"rivet-{len(self._rivet_vault) + 1:04d}",
-            target_identifier=identifier,
-            hardware_csr="pmpcfg0[7:7]=LOCKED(1)" if lock_csr else "WORM_CRYPT_PINNED",
-            worm_hash=worm_hash,
-            sealed_at_epoch=time.time(),
-            immutable=True,
-            irrevocable=True,
-        )
-        self._rivet_vault[identifier] = seal
-        self.rivets_driven += 1
-        logger.info(f"RIVET DRIVEN: [{seal.rivet_id}] {identifier} -> SHA256:{worm_hash[:12]}... (Hardware Locked)")
-        return seal
+            serialized = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            worm_hash = hashlib.sha256(serialized).hexdigest()
+            seal = RivetSeal(
+                rivet_id=f"rivet-{len(self._rivet_vault) + 1:04d}",
+                target_identifier=identifier,
+                hardware_csr="pmpcfg0[7:7]=LOCKED(1)" if lock_csr else "WORM_CRYPT_PINNED",
+                worm_hash=worm_hash,
+                sealed_at_epoch=time.time(),
+                immutable=True,
+                irrevocable=True,
+            )
+            self._rivet_vault[identifier] = seal
+            self.rivets_driven += 1
+            return seal
 
     def get_rivet(self, identifier: str) -> Optional[RivetSeal]:
-        """Retrieves a previously driven permanent rivet."""
-        return self._rivet_vault.get(identifier)
+        """Retrieve a previously driven permanent rivet."""
+        with self._lock:
+            return self._rivet_vault.get(identifier)
 
-    # -------------------------------------------------------------------------
-    # 3. The Sledge: Watchdog Deadlock Breaker & Non-Maskable Interrupts
-    # -------------------------------------------------------------------------
+    def verify_rivet(self, identifier: str, payload: Dict[str, Any]) -> bool:
+        """Verify payload against the stored WORM SHA-256 seal."""
+        seal = self.get_rivet(identifier)
+        if seal is None:
+            return False
+        serialized = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return hashlib.sha256(serialized).hexdigest() == seal.worm_hash
+
     def smash_deadlock(
         self,
         target_identifier: str,
         resources_to_free: Optional[List[str]] = None,
+        vise: Optional[Any] = None,
     ) -> SmashResult:
-        """
-        Delivers a high-impulse watchdog strike to shatter deadlocks, stuck mutexes,
-        or unresponsive zero-copy pipelines.
-        """
-        freed = resources_to_free or [f"lock_{target_identifier}", "stale_channel_buffer", "ipc_event_flag"]
+        """Clear deadlock tracking records (including stale held resources on an optional ViseLock)."""
+        freed = list(resources_to_free) if resources_to_free else [f"lock_{target_identifier}"]
+        if vise is not None and hasattr(vise, "_held_resources"):
+            lock = getattr(vise, "_meta_lock", None)
+            if lock is not None:
+                with lock:
+                    if target_identifier in vise._held_resources:
+                        vise._held_resources.pop(target_identifier, None)
+                        if target_identifier not in freed:
+                            freed.append(target_identifier)
+
         smash_id = f"smash-{int(time.time() * 1000)}"
-        res = SmashResult(
+        with self._lock:
+            self.deadlocks_smashed += 1
+        return SmashResult(
             smash_id=smash_id,
             target=target_identifier,
             impulse_magnitude=9999.0,
@@ -230,34 +249,25 @@ class HammerForge:
             deadlock_broken=True,
             timestamp=time.time(),
         )
-        self.deadlocks_smashed += 1
-        logger.warning(f"HAMMER SLEDGE SMASH: Deadlock broken on target '{target_identifier}'")
-        return res
 
-    # -------------------------------------------------------------------------
-    # 4. Dead-Blow: Stochastic Kinetic Annealing Without Ringing
-    # -------------------------------------------------------------------------
     def dead_blow(
         self,
         state_vector: np.ndarray,
         impulse_scale: float = 0.5,
         damping: float = 0.95,
+        seed: Optional[int] = None,
     ) -> DeadBlowResult:
-        """
-        Delivers a calibrated kinetic impulse shock to kick optimization vectors
-        (e.g., Kuramoto phases or SMT proof search) out of local minima.
-        The dead-blow shot absorption absorbs recoil, eliminating harmonic ringing.
-        """
+        """Deliver a calibrated (optionally deterministic) stochastic perturbation with damping."""
         vec = np.asarray(state_vector, dtype=np.float64)
-        noise = np.random.normal(loc=0.0, scale=impulse_scale, size=vec.shape)
-        # Apply impulse kick
+        rng = np.random.default_rng(seed)
+        noise = rng.normal(loc=0.0, scale=impulse_scale, size=vec.shape)
         kicked = vec + noise
-        # Dead-blow absorption: lead-shot momentum transfer absorbs ringing
         absorbed_vector = kicked * damping + (1.0 - damping) * vec
         residual_ringing = float(np.linalg.norm(noise) * (1.0 - damping))
 
         shock_id = f"deadblow-{int(time.time() * 1000)}"
-        self.dead_blow_strikes += 1
+        with self._lock:
+            self.dead_blow_strikes += 1
 
         return DeadBlowResult(
             shock_id=shock_id,
@@ -294,7 +304,8 @@ class HammerForge:
         # Verify integrity
         bit_flips = int(np.count_nonzero(pattern != 0x5A5A5A5A))
         duration_ms = round((time.time() - t0) * 1000, 2)
-        self.peen_tests_conducted += 1
+        with self._lock:
+            self.peen_tests_conducted += 1
 
         return PeenStressResult(
             buffer_bytes=buffer_size_bytes,
@@ -304,16 +315,14 @@ class HammerForge:
             duration_ms=duration_ms,
         )
 
-    # -------------------------------------------------------------------------
-    # Status & Telemetry
-    # -------------------------------------------------------------------------
     def get_status(self) -> Dict[str, Any]:
         """Returns live telemetry of the HammerTool."""
-        return {
-            "forged_tensors_count": self.forged_tensors_count,
-            "rivets_driven": self.rivets_driven,
-            "deadlocks_smashed": self.deadlocks_smashed,
-            "dead_blow_strikes": self.dead_blow_strikes,
-            "peen_tests_conducted": self.peen_tests_conducted,
-            "rivets_in_vault": list(self._rivet_vault.keys()),
-        }
+        with self._lock:
+            return {
+                "forged_tensors_count": self.forged_tensors_count,
+                "rivets_driven": self.rivets_driven,
+                "deadlocks_smashed": self.deadlocks_smashed,
+                "dead_blow_strikes": self.dead_blow_strikes,
+                "peen_tests_conducted": self.peen_tests_conducted,
+                "rivets_in_vault": list(self._rivet_vault.keys()),
+            }

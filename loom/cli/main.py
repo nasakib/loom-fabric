@@ -2131,6 +2131,39 @@ def chat_cmd(
     agent_cmd(prompt=prompt, plan=None, sandbox=sandbox, full_access=full_access, model=model, anthropic=anthropic, think=think)
 
 
+@cli.command("doctor")
+def doctor_cmd():
+    """Run full SovereignToolbox self-diagnostics, SQLite WAL state check, and gateway health check."""
+    import httpx
+    from loom.fabric.state_store import state_store
+    from loom.tools.toolbox import toolbox
+
+    diag = toolbox.run_self_diagnostics()
+    wal = state_store.get_wal_status()
+    endpoints = {}
+    with httpx.Client(trust_env=False, timeout=1.5) as client:
+        for name, url in (("gateway_8002", "http://127.0.0.1:8002/health"), ("ollama_11434", "http://127.0.0.1:11434/api/tags")):
+            try:
+                r = client.get(url)
+                endpoints[name] = r.status_code == 200
+            except Exception:
+                endpoints[name] = False
+
+    report = {
+        "healthy": bool(diag["healthy"] and wal.get("journal_mode") == "WAL"),
+        "tools": {
+            "passed": diag["passed_count"],
+            "total": diag["total_count"],
+            "failed": [k for k, v in diag["checks"].items() if not v["ok"]],
+        },
+        "wal": wal,
+        "local_endpoints": endpoints,
+    }
+    console.print_json(data=report)
+    if not report["healthy"]:
+        raise typer.Exit(1)
+
+
 app = cli
 
 

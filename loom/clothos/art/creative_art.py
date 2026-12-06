@@ -42,7 +42,7 @@ ART_DIR.mkdir(parents=True, exist_ok=True)
 DELIVERABLE_ART_DIR.mkdir(parents=True, exist_ok=True)
 
 
-from loom.clothos.art_differential import (
+from loom.clothos.art.differential import (
     art_differential_engine,
     stem_cad_engine,
     stem_svg_engine,

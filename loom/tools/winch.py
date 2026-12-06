@@ -3,32 +3,32 @@
 #
 # Part of Pillar 1 & 2: FABRIC / CLOTHOS / LOOM PRECISION TOOLCHAIN.
 """
-Winch Hoist — Distributed Compute Mechanical Advantage & Workload Elevation.
-
-Mechanics:
-- Uses compound mechanical advantage to lift heavy computational tasks from edge APUs
-  (Node 2 Ryzen 7) up to high-throughput accelerators (Node 1 RTX 3060 / RX 580) or Cloud.
-- Spools back compact token results down the cable without saturating local RAM/VRAM.
+Winch Hoist — Distributed Compute Elevation & Thread-Pool / HTTP Execution Offloading.
 """
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import logging
+import threading
 import time
-from typing import Any, Dict
+from typing import Any, Callable, Dict
+
+import httpx
 
 logger = logging.getLogger("loom.tools.winch")
 
 
 class WinchHoist:
-    """Workload elevation and mechanical advantage compute arbitrage engine."""
+    """Thread-safe workload offload dispatcher (planning manifest + real execution)."""
 
-    def __init__(self):
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
         self.hoists_executed: int = 0
         self.spools_completed: int = 0
 
     def calculate_mechanical_advantage(self, source_tier: str, target_tier: str) -> float:
-        """Calculates compute ratio multiplier between tiers."""
+        """Calculate expected compute multiplier between hardware tiers."""
         multipliers = {
             "tier_0_edge_cpu": 1.0,
             "tier_1_local_rapid": 4.5,
@@ -47,11 +47,11 @@ class WinchHoist:
         source_tier: str = "tier_0_edge_cpu",
         target_tier: str = "tier_1_local_rapid",
     ) -> Dict[str, Any]:
-        """Hoists heavy matrix / inference workload from edge node up to GPU cluster."""
-        self.hoists_executed += 1
+        """Build an elevation routing manifest for compute tier selection."""
+        with self._lock:
+            self.hoists_executed += 1
         adv = self.calculate_mechanical_advantage(source_tier, target_tier)
-
-        hoist_manifest = {
+        return {
             "task_id": task_id,
             "source_tier": source_tier,
             "target_tier": target_tier,
@@ -62,12 +62,63 @@ class WinchHoist:
             "dispatch_mode": "routing_manifest",
             "simulated": True,
         }
-        logger.info(f"🏗 [Winch Hoisted]: Task {task_id} lifted {source_tier} -> {target_tier} ({adv:.1f}x leverage).")
-        return hoist_manifest
+
+    def execute_offloaded(
+        self,
+        task_id: str,
+        fn: Callable[..., Any],
+        *args: Any,
+        timeout_sec: float = 30.0,
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        """Execute a callable on a bounded worker thread with strict timeout & timing."""
+        with self._lock:
+            self.hoists_executed += 1
+        t0 = time.perf_counter()
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            fut = pool.submit(fn, *args, **kwargs)
+            result = fut.result(timeout=timeout_sec)
+        latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
+        with self._lock:
+            self.spools_completed += 1
+        return {
+            "task_id": task_id,
+            "ok": True,
+            "latency_ms": latency_ms,
+            "result": result,
+            "cable_status": "SPOOLED_REST",
+            "simulated": False,
+        }
+
+    def dispatch_remote_http(
+        self,
+        task_id: str,
+        endpoint_url: str,
+        payload: Dict[str, Any],
+        timeout_sec: float = 15.0,
+    ) -> Dict[str, Any]:
+        """Dispatch a JSON task over HTTP with env proxy bypass (`trust_env=False`)."""
+        with self._lock:
+            self.hoists_executed += 1
+        t0 = time.perf_counter()
+        with httpx.Client(trust_env=False, timeout=timeout_sec) as client:
+            resp = client.post(endpoint_url, json=payload)
+            resp.raise_for_status()
+            body = resp.json()
+        with self._lock:
+            self.spools_completed += 1
+        return {
+            "task_id": task_id,
+            "ok": True,
+            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+            "result": body,
+            "simulated": False,
+        }
 
     def spool_down(self, task_id: str, result_data: Any, destination_tier: str = "tier_0_edge_cpu") -> Dict[str, Any]:
-        """Spools completed compute tokens back down to edge requester with zero overhead."""
-        self.spools_completed += 1
+        """Package completed compute results back to requester."""
+        with self._lock:
+            self.spools_completed += 1
         return {
             "task_id": task_id,
             "destination_tier": destination_tier,
@@ -77,7 +128,8 @@ class WinchHoist:
         }
 
     def get_status(self) -> Dict[str, Any]:
-        return {
-            "hoists_executed": self.hoists_executed,
-            "spools_completed": self.spools_completed,
-        }
+        with self._lock:
+            return {
+                "hoists_executed": self.hoists_executed,
+                "spools_completed": self.spools_completed,
+            }

@@ -45,20 +45,20 @@ import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
-from loom.clothos.brand import BrandInsight, ClothOSBrand, get_brand
-from loom.clothos.dual_gpu_runner import DualGPURunner, GPUSpec
-from loom.clothos.hal import get_hal
+from loom.clothos.personas.brand import BrandInsight, ClothOSBrand, get_brand
+from loom.clothos.distributed.dual_gpu import DualGPURunner, GPUSpec
+from loom.clothos.kernel.hal import get_hal
 from loom.clothos.polymorphic_radix import (
     PolymorphicRadixEngine,
     RadixRecommendation,
     get_polymorphic_radix_engine,
 )
-from loom.clothos.progenetic_agent import (
+from loom.clothos.agent.progenetic import (
     HardwareAllocationPlan,
     ProgeneticAgent,
     get_progenetic_agent,
 )
-from loom.clothos.riscv_tpu_emulator import (
+from loom.clothos.riscv.tpu_emulator import (
     RiscvTpuHardwareEmulator,
     get_riscv_tpu_emulator,
 )

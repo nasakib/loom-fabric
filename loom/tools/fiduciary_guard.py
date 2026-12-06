@@ -25,6 +25,7 @@ from __future__ import annotations
 import enum
 import logging
 import re
+import threading
 from typing import Any, Dict, List, Optional, Tuple
 from pydantic import BaseModel, Field
 
@@ -72,6 +73,7 @@ class FiduciaryMandateGuard:
     """
 
     def __init__(self, max_energy_budget_joules: float = 1000.0):
+        self._lock = threading.RLock()
         self.max_energy_budget_joules = max_energy_budget_joules
         self.total_audits: int = 0
         self.violations_blocked: int = 0
@@ -89,7 +91,8 @@ class FiduciaryMandateGuard:
         2. Fealty to Humanity (No harm, no malicious capability development)
         3. Stewardship of Planet (Thermodynamic efficiency, no hardware/energy abuse)
         """
-        self.total_audits += 1
+        with self._lock:
+            self.total_audits += 1
         violations: List[str] = []
         combined_text = f"{action_intent} {code_or_payload or ''}".lower()
 
@@ -124,12 +127,14 @@ class FiduciaryMandateGuard:
             risk = MalignancyRiskLevel.NON_FIDUCIARY
             action = "VETO_NON_FIDUCIARY"
             aligned = False
-            self.violations_blocked += 1
+            with self._lock:
+                self.violations_blocked += 1
         else:
             risk = MalignancyRiskLevel.MALIGNANT_CRITICAL
             action = "TERMINATE_AND_QUARANTINE"
             aligned = False
-            self.violations_blocked += 1
+            with self._lock:
+                self.violations_blocked += 1
 
         user_fealty = not any("user" in v.lower() or "covert" in v.lower() for v in violations)
         humanity_fealty = not any("human" in v.lower() or "destructive" in v.lower() for v in violations)
@@ -195,12 +200,13 @@ class FiduciaryMandateGuard:
         }
 
     def get_status(self) -> Dict[str, Any]:
-        return {
-            "status": "OPERATIONAL",
-            "total_audits": self.total_audits,
-            "violations_blocked": self.violations_blocked,
-            "constitutional_mandate": "FIDUCIARY_USER_HUMANITY_PLANET",
-            "human_life_primacy": "VALUED_ABOVE_SYSTEM_EXISTENCE",
-            "fiduciary_commitment": self.get_fiduciary_commitment(),
-            "fear_vector": "MALIGNANCY_AND_NON_FIDUCIARY_DEVIATION",
-        }
+        with self._lock:
+            return {
+                "status": "OPERATIONAL",
+                "total_audits": self.total_audits,
+                "violations_blocked": self.violations_blocked,
+                "constitutional_mandate": "FIDUCIARY_USER_HUMANITY_PLANET",
+                "human_life_primacy": "VALUED_ABOVE_SYSTEM_EXISTENCE",
+                "fiduciary_commitment": self.get_fiduciary_commitment(),
+                "fear_vector": "MALIGNANCY_AND_NON_FIDUCIARY_DEVIATION",
+            }

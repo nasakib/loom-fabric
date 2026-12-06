@@ -41,8 +41,8 @@ from pathlib import Path
 import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from loom.clothos.dual_gpu_runner import DualGPURunner
-from loom.clothos.hal import get_hal
+from loom.clothos.distributed.dual_gpu import DualGPURunner
+from loom.clothos.kernel.hal import get_hal
 from loom.config import get_settings
 from loom.genetics.compiler import CompiledPhenotype, GeneticCompiler
 from loom.genetics.crispr import CrisprImmuneMemory

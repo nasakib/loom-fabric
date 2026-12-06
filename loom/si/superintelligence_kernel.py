@@ -28,9 +28,9 @@ from typing import Any, Dict, List, Optional, Tuple
 import urllib.request
 import urllib.error
 
-from loom.clothos.occipital_stream import occipital_engine
-from loom.clothos.riscv_tpu_emulator import riscv_tpu_emulator
-from loom.clothos.working_memory import working_memory_engine
+from loom.clothos.runtime.occipital_stream import occipital_engine
+from loom.clothos.riscv.tpu_emulator import riscv_tpu_emulator
+from loom.clothos.runtime.working_memory import working_memory_engine
 from loom.si.digital_brain import get_digital_brain, BrainRegionId
 from loom.si.unified_pool import get_unified_computation_pool
 from loom.models.distillation_trainer import distillation_trainer

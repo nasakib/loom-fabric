@@ -151,16 +151,14 @@ class RatchetEngine:
                 "last_updated": time.time(),
             }
             serialized = json.dumps(data, indent=2)
-            try:
-                self.ledger_file.parent.mkdir(parents=True, exist_ok=True)
-                self.ledger_file.write_text(serialized, encoding="utf-8")
-            except Exception:
-                pass
-            try:
-                self.home_ledger.parent.mkdir(parents=True, exist_ok=True)
-                self.home_ledger.write_text(serialized, encoding="utf-8")
-            except Exception:
-                pass
+            for dst in (self.ledger_file, self.home_ledger):
+                try:
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    tmp_p = dst.with_name(f"{dst.name}.tmp")
+                    tmp_p.write_text(serialized, encoding="utf-8")
+                    os.replace(tmp_p, dst)
+                except Exception:
+                    pass
 
     def click(
         self,
@@ -259,10 +257,32 @@ class RatchetEngine:
         logger.debug(f"⛔ [Ratchet Diode]: Regressive mutation blocked (dFE={delta_free_energy:+.3f}, dr={delta_coherence:+.3f})")
         return False
 
+    def verify_integrity(self) -> Dict[str, Any]:
+        """Verify monotonic tooth_index ordering and valid SHA-256 proof_hash digests."""
+        with self._lock:
+            ordered = sorted(self.axioms.values(), key=lambda ax: ax.tooth_index)
+            prev_tooth = 0
+            for ax in ordered:
+                if ax.tooth_index <= prev_tooth:
+                    return {
+                        "valid": False,
+                        "checked_axioms": len(ordered),
+                        "reason": f"Non-monotonic tooth_index {ax.tooth_index} after {prev_tooth}",
+                    }
+                if len(ax.proof_hash) != 64 or any(c not in "0123456789abcdef" for c in ax.proof_hash.lower()):
+                    return {
+                        "valid": False,
+                        "checked_axioms": len(ordered),
+                        "reason": f"Invalid SHA-256 proof_hash on {ax.axiom_id}",
+                    }
+                prev_tooth = ax.tooth_index
+            return {"valid": True, "checked_axioms": len(ordered), "tooth_count": self.tooth_count}
+
     def get_status(self) -> Dict[str, Any]:
-        return {
-            "tooth_count": self.tooth_count,
-            "cemented_axioms": len(self.axioms),
-            "current_root_key_preview": f"{self.current_root_key[:12]}...",
-            "has_active_catch": self.catch_file.exists(),
-        }
+        with self._lock:
+            return {
+                "tooth_count": self.tooth_count,
+                "cemented_axioms": len(self.axioms),
+                "current_root_key_preview": f"{self.current_root_key[:12]}...",
+                "has_active_catch": self.catch_file.exists(),
+            }

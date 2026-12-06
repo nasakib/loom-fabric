@@ -17,7 +17,7 @@ from pathlib import Path
 import time
 from typing import Any, Dict, List, Optional
 
-from loom.clothos.creative_art import creative_art_engine
+from loom.clothos.art.creative_art import creative_art_engine
 
 logger = logging.getLogger("clothos.agent_controller")
 

@@ -42,7 +42,7 @@ DOCUMENTS_ROOT = LOOM_ROOT.parent
 if str(LOOM_ROOT) not in sys.path:
     sys.path.insert(0, str(LOOM_ROOT))
 
-from loom.clothos.clothos_agi import get_clothos_agi
+from loom.clothos.agent.agi import get_clothos_agi
 from loom.clothos.ujit_engine import clothos_jit
 from loom.governance.ring_p0 import RingP0GovernanceController
 from loom.si.sovereign_judge import get_sovereign_judge
